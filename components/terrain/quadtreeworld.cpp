@@ -491,6 +491,11 @@ namespace Terrain
 
         const float cellWorldSize = static_cast<float>(ESM::getCellSize(mWorldspace));
 
+        // Expose only the view selected by this traversal. The callback checks that the
+        // requested camera and already prepared entries are suitable before seeding.
+        if (mPreparedViewCallback && isCullVisitor && !needsUpdate && !vd->hasChanged())
+            mPreparedViewCallback(static_cast<osgUtil::CullVisitor&>(nv), *vd);
+
         for (unsigned int i = 0; i < vd->getNumEntries(); ++i)
         {
             ViewDataEntry& entry = vd->getEntry(i);

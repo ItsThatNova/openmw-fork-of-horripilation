@@ -30,6 +30,14 @@ namespace Settings
         SettingValue<bool> mOcclusionCulling{ mIndex, "Camera", "occlusion culling" };
         SettingValue<bool> mOcclusionCullingTerrain{ mIndex, "Camera", "occlusion culling terrain" };
         SettingValue<bool> mOcclusionCullingStatics{ mIndex, "Camera", "occlusion culling statics" };
+        SettingValue<bool> mOcclusionCullingPlanes{ mIndex, "Camera", "occlusion culling planes" };
+        SettingValue<bool> mOcclusionCullingEarlyPlanes{ mIndex, "Camera", "occlusion culling early planes" };
+        SettingValue<bool> mOcclusionCullingSupplementalMeshes{ mIndex, "Camera", "occlusion culling supplemental meshes" };
+        SettingValue<bool> mOcclusionCullingPagedChunks{ mIndex, "Camera", "occlusion culling paged chunks" };
+        SettingValue<bool> mOcclusionCullingCameraNearClip{ mIndex, "Camera", "occlusion culling camera near clip" };
+        SettingValue<bool> mOcclusionCullingAsyncTerrain{ mIndex, "Camera", "occlusion culling async terrain" };
+        SettingValue<bool> mOcclusionCullingShadowCasters{ mIndex, "Camera", "occlusion culling shadow casters" };
+        SettingValue<bool> mOcclusionCullingDiagnostics{ mIndex, "Camera", "occlusion culling diagnostics" };
         SettingValue<int> mOcclusionBufferWidth{ mIndex, "Camera", "occlusion buffer width",
             makeClampSanitizerInt(64, 2048) };
         SettingValue<int> mOcclusionBufferHeight{ mIndex, "Camera", "occlusion buffer height",

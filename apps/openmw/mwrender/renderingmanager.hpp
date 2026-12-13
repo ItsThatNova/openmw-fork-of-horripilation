@@ -127,6 +127,7 @@ namespace MWRender
         osgUtil::IncrementalCompileOperation* getIncrementalCompileOperation();
 
         MWRender::Objects& getObjects() override;
+        void setOcclusionPlaneCache(OcclusionPlaneCache cache);
 
         Resource::ResourceSystem* getResourceSystem();
 
@@ -165,6 +166,7 @@ namespace MWRender
         void removeCell(const MWWorld::CellStore* store);
 
         void enableTerrain(bool enable, ESM::RefId worldspace);
+        void setOcclusionCullingWorldspace(ESM::RefId worldspace);
 
         void updatePtr(const MWWorld::Ptr& old, const MWWorld::Ptr& updated);
 

@@ -4,6 +4,7 @@
 #include "terraingrid.hpp"
 
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <mutex>
 
@@ -14,6 +15,11 @@ namespace osg
     class NodeVisitor;
     class Group;
     class Stats;
+}
+
+namespace osgUtil
+{
+    class CullVisitor;
 }
 
 namespace Terrain
@@ -38,6 +44,8 @@ namespace Terrain
         ~QuadTreeWorld();
 
         void accept(osg::NodeVisitor& nv);
+        using PreparedViewCallback = std::function<void(osgUtil::CullVisitor&, const ViewData&)>;
+        void setPreparedViewCallback(PreparedViewCallback callback) { mPreparedViewCallback = std::move(callback); }
 
         void enable(bool enabled) override;
 
@@ -97,6 +105,7 @@ namespace Terrain
         std::unique_ptr<ViewDataMap> mViewDataMap;
 
         std::vector<ChunkManager*> mChunkManagers;
+        PreparedViewCallback mPreparedViewCallback;
 
         std::mutex mQuadTreeMutex;
         bool mQuadTreeBuilt;

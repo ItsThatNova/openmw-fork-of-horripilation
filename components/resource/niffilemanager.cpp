@@ -24,10 +24,16 @@ namespace Resource
         if (Nif::NIFFilePtr cached = mCache->getRefFromObjectCache(name))
             return cached;
 
+        auto file = loadUncached(name);
+        mCache->addEntryToObjectCache(name.value(), file);
+        return file;
+    }
+
+    Nif::NIFFilePtr NifFileManager::loadUncached(VFS::Path::NormalizedView name) const
+    {
         auto file = std::make_shared<Nif::NIFFile>(name);
         Nif::Reader reader(*file, mEncoder);
         reader.parse(mVFS->get(name));
-        mCache->addEntryToObjectCache(name.value(), file);
         return file;
     }
 

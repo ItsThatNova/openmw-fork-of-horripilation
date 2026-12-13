@@ -12,8 +12,15 @@ namespace Resource
     class SceneManager;
 }
 
+namespace SceneUtil
+{
+    class OcclusionCuller;
+}
+
 namespace MWRender
 {
+    class Objects;
+    class EarlyPlaneCollector;
 
     typedef std::tuple<osg::Vec2f, float, bool> ChunkId; // Center, Size, ActiveGrid
 
@@ -47,8 +54,16 @@ namespace MWRender
 
         void getPagedRefnums(const osg::Vec4i& activeGrid, std::vector<ESM::RefNum>& out);
 
+        // Called before this world starts building chunks. The cache stays read-only while chunks are live.
+        void setOcclusionCuller(SceneUtil::OcclusionCuller* culler) { mOcclusionCuller = culler; }
+        void setOcclusionPlaneObjects(const Objects& objects);
+        static void seedEarlyOccluders(SceneUtil::OcclusionCuller& culler, osgUtil::CullVisitor& cv,
+            const Terrain::ViewData& view, EarlyPlaneCollector& collector);
+
     private:
         Resource::SceneManager* mSceneManager;
+        SceneUtil::OcclusionCuller* mOcclusionCuller = nullptr;
+        const Objects* mOcclusionPlaneObjects = nullptr;
         bool mActiveGrid;
         bool mDebugBatches;
         float mMergeFactor;

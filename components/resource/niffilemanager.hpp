@@ -28,6 +28,9 @@ namespace Resource
         /// to be done in advance by other managers accessing the NifFileManager.
         Nif::NIFFilePtr get(VFS::Path::NormalizedView name);
 
+        /// Read the effective VFS file without retaining the parsed records in the resource cache.
+        Nif::NIFFilePtr loadUncached(VFS::Path::NormalizedView name) const;
+
         void reportStats(unsigned int frameNumber, osg::Stats* stats) const override;
     };
 
