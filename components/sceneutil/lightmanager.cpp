@@ -383,6 +383,9 @@ namespace SceneUtil
             hasLoggedWarnings = true;
         }
 
+        // Goes into the source of all lit shaders, also with clustered lighting.
+        setMaxLights(settings.mMaxLights);
+
         if (settings.mClusteredLighting && mSupportsClustered)
             initClustered();
         else
