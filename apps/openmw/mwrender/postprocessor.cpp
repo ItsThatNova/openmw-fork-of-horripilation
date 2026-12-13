@@ -665,7 +665,9 @@ namespace MWRender
                 int subTexUnit = texUnit;
                 Fx::DispatchNode::SubPass subPass;
 
-                pass->prepareStateSet(subPass.mStateSet, technique->getName());
+                pass->prepareStateSet(subPass.mStateSet,
+                    mRendering.getResourceSystem()->getSceneManager()->getShaderManager().createProgram(),
+                    technique->getName());
 
                 node.mHandle = technique;
 

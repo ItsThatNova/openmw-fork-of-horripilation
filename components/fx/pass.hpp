@@ -9,6 +9,7 @@
 
 #include <osg/BlendEquation>
 #include <osg/BlendFunc>
+#include <osg/Program>
 #include <osg/Shader>
 #include <osg/Vec4f>
 #include <osg/ref_ptr>
@@ -48,7 +49,7 @@ namespace Fx
 
         const std::array<std::string, 3>& getRenderTargets() const { return mRenderTargets; }
 
-        void prepareStateSet(osg::StateSet* stateSet, const std::string& name) const;
+        void prepareStateSet(osg::StateSet* stateSet, osg::ref_ptr<osg::Program> program, const std::string& name) const;
 
         std::string getName() const { return mName; }
 

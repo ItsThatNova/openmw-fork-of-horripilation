@@ -239,3 +239,15 @@ Shaders Settings
    .. warning::
 
       Experimental and may cause visual oddities.
+
+.. omw-setting::
+   :title: program cache
+   :type: boolean
+   :range: true, false
+   :default: false
+
+   Keeps compiled shader programs in the ``shader-cache`` directory of the user data directory.
+   Later sessions load them from there instead of compiling them again, which shortens the stutter when they are first needed.
+
+   Programs are compiled again by themselves when the shaders, the settings, the graphics card or the driver change.
+   Has no effect if the driver cannot save compiled programs. The directory can be deleted at any time while the game is not running.

@@ -22,6 +22,7 @@ namespace osgViewer
 namespace Shader
 {
     struct HotReloadManager;
+    class ProgramBinaryCache;
     /// @brief Reads shader template files and turns them into a concrete shader, based on a list of define's.
     /// @par Shader templates can get the value of a define with the syntax @define.
     class ShaderManager
@@ -53,6 +54,12 @@ namespace Shader
         osg::ref_ptr<osg::Program> getProgram(osg::ref_ptr<osg::Shader> vertexShader,
             osg::ref_ptr<osg::Shader> fragmentShader, const osg::Program* programTemplate = nullptr,
             const SamplerBindingMap& samplers = {});
+
+        /// Keep linked programs in this directory, for later sessions. Applies to programs created after this call.
+        void enableProgramCache(const std::filesystem::path& directory);
+
+        /// Create an empty program that uses the program cache, if enabled, but is not managed by the ShaderManager.
+        osg::ref_ptr<osg::Program> createProgram() const;
 
         const osg::Program* getProgramTemplate() const { return mProgramTemplate; }
         void setProgramTemplate(const osg::Program* program) { mProgramTemplate = program; }
@@ -124,6 +131,8 @@ namespace Shader
         std::mutex mMutex;
 
         osg::ref_ptr<const osg::Program> mProgramTemplate;
+
+        std::shared_ptr<ProgramBinaryCache> mProgramCache;
 
         int mMaxTextureUnits = 0;
         int mReservedTextureUnits = 0;

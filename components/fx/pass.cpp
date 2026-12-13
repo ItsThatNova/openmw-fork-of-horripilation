@@ -311,9 +311,9 @@ float omw_EstimateFogCoverageFromUV(vec2 uv)
         return header;
     }
 
-    void Pass::prepareStateSet(osg::StateSet* stateSet, const std::string& name) const
+    void Pass::prepareStateSet(
+        osg::StateSet* stateSet, osg::ref_ptr<osg::Program> program, const std::string& name) const
     {
-        osg::ref_ptr<osg::Program> program = new osg::Program;
         if (mType == Type::Pixel)
         {
             program->addShader(new osg::Shader(*mVertex));

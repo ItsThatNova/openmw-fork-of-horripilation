@@ -1,5 +1,7 @@
 #include "shadermanager.hpp"
 
+#include "programbinarycache.hpp"
+
 #include <algorithm>
 #include <cassert>
 #include <chrono>
@@ -298,6 +300,18 @@ namespace Shader
 
     ShaderManager::~ShaderManager() = default;
 
+    void ShaderManager::enableProgramCache(const std::filesystem::path& directory)
+    {
+        mProgramCache = std::make_shared<ProgramBinaryCache>(directory);
+    }
+
+    osg::ref_ptr<osg::Program> ShaderManager::createProgram() const
+    {
+        if (mProgramCache == nullptr)
+            return new osg::Program;
+        return new CachedProgram(mProgramCache);
+    }
+
     void ShaderManager::setShaderPath(const std::filesystem::path& path)
     {
         mPath = path;
@@ -577,13 +591,13 @@ namespace Shader
         return shaderIt->second;
     }
 
-    class SamplerProgram : public osg::Program
+    class SamplerProgram : public CachedProgram
     {
     public:
         SamplerProgram() = default;
-        explicit SamplerProgram(const ShaderManager::SamplerBindingMap& samplers);
-        SamplerProgram(
-            const ShaderManager::SamplerBindingMap& samplers, const osg::Program& other, const osg::CopyOp& copyop);
+        SamplerProgram(std::weak_ptr<ProgramBinaryCache> cache, const ShaderManager::SamplerBindingMap& samplers);
+        SamplerProgram(std::weak_ptr<ProgramBinaryCache> cache, const ShaderManager::SamplerBindingMap& samplers,
+            const osg::Program& other, const osg::CopyOp& copyop);
         SamplerProgram(const SamplerProgram& other, const osg::CopyOp& copyop = osg::CopyOp::SHALLOW_COPY);
 
         META_Object(Shader, SamplerProgram)
@@ -599,15 +613,17 @@ namespace Shader
         mutable osg::buffered_value<const PerContextProgram*> mApplied;
     };
 
-    SamplerProgram::SamplerProgram(const ShaderManager::SamplerBindingMap& samplers)
+    SamplerProgram::SamplerProgram(
+        std::weak_ptr<ProgramBinaryCache> cache, const ShaderManager::SamplerBindingMap& samplers)
+        : CachedProgram(std::move(cache))
     {
         for (const auto& [name, unit] : samplers)
             mSamplers.emplace_back(new osg::Uniform(name.c_str(), unit));
     }
 
-    SamplerProgram::SamplerProgram(
+    SamplerProgram::SamplerProgram(std::weak_ptr<ProgramBinaryCache> cache,
         const ShaderManager::SamplerBindingMap& samplers, const osg::Program& other, const osg::CopyOp& copyop)
-        : osg::Program(other, copyop)
+        : CachedProgram(std::move(cache), other, copyop)
     {
         for (const auto& [name, index] : other.getUniformBlockBindingList())
             addBindUniformBlock(name, index);
@@ -616,9 +632,11 @@ namespace Shader
     }
 
     SamplerProgram::SamplerProgram(const SamplerProgram& other, const osg::CopyOp& copyop)
-        : SamplerProgram({}, other, copyop)
+        : CachedProgram(other, copyop)
+        , mSamplers(other.mSamplers)
     {
-        mSamplers = other.mSamplers;
+        for (const auto& [name, index] : other.getUniformBlockBindingList())
+            addBindUniformBlock(name, index);
     }
 
     bool SamplerProgram::hasSamplers(const ShaderManager::SamplerBindingMap& samplers) const
@@ -684,8 +702,8 @@ namespace Shader
             if (!programTemplate)
                 programTemplate = mProgramTemplate;
             osg::ref_ptr<SamplerProgram> program = programTemplate
-                ? new SamplerProgram(samplers, *programTemplate, osg::CopyOp::SHALLOW_COPY)
-                : new SamplerProgram(samplers);
+                ? new SamplerProgram(mProgramCache, samplers, *programTemplate, osg::CopyOp::SHALLOW_COPY)
+                : new SamplerProgram(mProgramCache, samplers);
             program->addShader(vertexShader);
             program->addShader(fragmentShader);
             addLinkedShaders(vertexShader, program);
