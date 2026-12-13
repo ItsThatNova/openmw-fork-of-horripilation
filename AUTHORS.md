@@ -108,6 +108,7 @@ Programmers
     holorat
     hristoast
     Internecine
+    ItsThatNova
     Ivan Beloborodov (myrix)
     Jackerty
     Jacob Essex (Yacoby)
@@ -137,6 +138,7 @@ Programmers
     julianko
     Julien Voisin (jvoisin/ap0)
     Karl-Felix Glatzer (k1ll)
+    kartoffels123
     Kevin Poitra (PuppyKevin)
     Kirill Blagodarov (blagish)
     Koncord
@@ -361,3 +363,6 @@ for creating the icon used for the Data Files tab of the OpenMW Launcher.
 
 Thanks to DejaVu team,
 for their DejaVuLGCSansMono fontface, see DejaVuFontLicense.txt for their license terms.
+
+Thanks to Intel Corporation,
+for Masked Software Occlusion Culling, used in this fork under the Apache License 2.0, see extern/maskedoc/license.txt.

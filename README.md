@@ -1,6 +1,8 @@
 OpenMW
 ======
 
+> **This is a modified version of OpenMW 0.52.0 RC2**, with optional occlusion culling and a saved shader cache. It is not an official OpenMW release. See [FORK-NOTES.md](FORK-NOTES.md) for what changed, credits and licenses.
+
 OpenMW is an open-source open-world RPG game engine that supports playing Morrowind by Bethesda Softworks. You need to own the game for OpenMW to play Morrowind.
 
 OpenMW also comes with OpenMW-CS, a replacement for Bethesda's Construction Set.
