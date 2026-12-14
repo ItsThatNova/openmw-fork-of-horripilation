@@ -49,7 +49,8 @@ namespace Fx
 
         const std::array<std::string, 3>& getRenderTargets() const { return mRenderTargets; }
 
-        void prepareStateSet(osg::StateSet* stateSet, osg::ref_ptr<osg::Program> program, const std::string& name) const;
+        void prepareStateSet(
+            osg::StateSet* stateSet, osg::ref_ptr<osg::Program> program, const std::string& name) const;
 
         std::string getName() const { return mName; }
 

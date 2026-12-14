@@ -355,9 +355,24 @@ namespace MWRender
 
         if (Settings::camera().mOcclusionCulling)
         {
-            const int bufW = Settings::camera().mOcclusionBufferWidth;
-            const int bufH = Settings::camera().mOcclusionBufferHeight;
-            mOcclusionCuller = new SceneUtil::OcclusionCuller(bufW, bufH);
+            if (!SceneUtil::OcclusionCuller::isSupported())
+                Log(Debug::Info) << "Occlusion culling: not available in this build (needs x86-64 and "
+                                    "OPENMW_USE_MOC); running without it";
+            else
+            {
+                const int bufW = Settings::camera().mOcclusionBufferWidth;
+                const int bufH = Settings::camera().mOcclusionBufferHeight;
+                mOcclusionCuller = new SceneUtil::OcclusionCuller(bufW, bufH);
+                if (!mOcclusionCuller->isActive())
+                {
+                    Log(Debug::Warning)
+                        << "Occlusion culling: could not create the occlusion buffer; running without it";
+                    mOcclusionCuller = nullptr;
+                }
+            }
+        }
+        if (mOcclusionCuller)
+        {
             const bool diagnostics = Settings::camera().mOcclusionCullingDiagnostics;
             mOcclusionCuller->setDiagnosticsEnabled(diagnostics);
             const bool enablePlanes = Settings::camera().mOcclusionCullingPlanes && !Stereo::getStereo();
@@ -387,10 +402,11 @@ namespace MWRender
             {
                 if (auto* world = dynamic_cast<Terrain::QuadTreeWorld*>(mTerrain))
                 {
-                    world->setPreparedViewCallback([culler = mOcclusionCuller, collector = EarlyPlaneCollector{}](
-                                                       osgUtil::CullVisitor& cv, const Terrain::ViewData& view) mutable {
-                        ObjectPaging::seedEarlyOccluders(*culler, cv, view, collector);
-                    });
+                    world->setPreparedViewCallback(
+                        [culler = mOcclusionCuller, collector = EarlyPlaneCollector{}](
+                            osgUtil::CullVisitor& cv, const Terrain::ViewData& view) mutable {
+                            ObjectPaging::seedEarlyOccluders(*culler, cv, view, collector);
+                        });
                 }
             }
 
@@ -402,10 +418,10 @@ namespace MWRender
             const int radius = Settings::camera().mOcclusionTerrainRadius;
             const bool enableTerrain = Settings::camera().mOcclusionCullingTerrain;
             const bool debugOverlay = Settings::camera().mOcclusionDebugOverlay;
-            // Trial 27: skip main-view shadow casters whose shadow is hidden down to the terrain. The terrain
-            // floor comes from the terrain occluder, so terrain occlusion is required. Both shadow settings must be
-            // on at startup (0.52 can change them in game: turning either off stops the callback each frame, turning
-            // them on later leaves shadow caster culling off until restart).
+            // Shadow caster culling: skip main-view shadow casters whose shadow is hidden down to the terrain. The
+            // terrain floor comes from the terrain occluder, so terrain occlusion is required. Both shadow settings
+            // must be on at startup (0.52 can change them in game: turning either off stops the callback each frame,
+            // turning them on later leaves shadow caster culling off until restart).
             const bool shadowCasterCulling = Settings::camera().mOcclusionCullingShadowCasters && enableTerrain
                 && Settings::shadows().mEnableShadows && Settings::shadows().mTerrainShadows && !Stereo::getStereo();
             if (Settings::camera().mOcclusionCullingShadowCasters || diagnostics)

@@ -91,9 +91,8 @@ namespace MWRender
         osg::ref_ptr<SceneUtil::OcclusionPlaneSet> findOcclusionPlanes(
             const VFS::Path::Normalized& model, const osg::Node& node) const;
 
-        void setOcclusionCuller(SceneUtil::OcclusionCuller* culler, float occluderMinRadius,
-            float occluderMaxRadius, float occluderShrinkFactor, bool enableStaticOccluders, bool enablePlaneOccluders,
-            bool enableEarlyPlanes);
+        void setOcclusionCuller(SceneUtil::OcclusionCuller* culler, float occluderMinRadius, float occluderMaxRadius,
+            float occluderShrinkFactor, bool enableStaticOccluders, bool enablePlaneOccluders, bool enableEarlyPlanes);
         void collectEarlyOccluders(const osg::Node& sceneRoot, EarlyPlaneCollector& collector) const;
 
     private:

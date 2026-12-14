@@ -275,8 +275,8 @@ namespace Terrain
             const float spacing = (extent.x() - origin.x()) / static_cast<float>(coarsePerSide - 1);
             if (spacing > 0.f && std::isfinite(spacing))
             {
-                out.mGrid.assign(static_cast<std::size_t>(coarsePerSide) * coarsePerSide,
-                    std::numeric_limits<float>::max());
+                out.mGrid.assign(
+                    static_cast<std::size_t>(coarsePerSide) * coarsePerSide, std::numeric_limits<float>::max());
                 bool complete = true;
                 for (const osg::Vec3f& p : out.mPositions)
                 {

@@ -23,11 +23,15 @@ namespace
 
     // Model-space horizontal directions. A placed instance's rotation is applied later.
     constexpr double Diagonal = 0.7071067811865475;
-    constexpr std::array<std::array<double, 2>, 4> PerimeterAxes{
-        { { 1., 0. }, { 0., 1. }, { Diagonal, Diagonal }, { Diagonal, -Diagonal } }
-    };
+    constexpr std::array<std::array<double, 2>, 4> PerimeterAxes{ { { 1., 0. }, { 0., 1. }, { Diagonal, Diagonal },
+        { Diagonal, -Diagonal } } };
 
-    enum class Winding { CounterClockwise, Clockwise, Both };
+    enum class Winding
+    {
+        CounterClockwise,
+        Clockwise,
+        Both
+    };
 
     // Use only property types whose geometry/depth behavior is established by the 0.51 Morrowind NIF loader.
     bool readOpaqueProperties(const Nif::NiAVObject& node, Winding& winding)
@@ -196,8 +200,8 @@ namespace
     // True when every point lies on the convex patch, on the same plane. Points within a
     // hundredth of a unit of an edge count as inside, so dropping a covered patch can lose
     // at most a sliver of coverage and never adds any.
-    bool patchContains(const SceneUtil::OcclusionPlane& outer, const osg::Vec3d& outerNormal,
-        const osg::Vec3f* points, unsigned int pointCount)
+    bool patchContains(const SceneUtil::OcclusionPlane& outer, const osg::Vec3d& outerNormal, const osg::Vec3f* points,
+        unsigned int pointCount)
     {
         constexpr double tolerance = 0.01;
         const auto loop = boundaryLoop(outer);
@@ -255,8 +259,8 @@ namespace
             auto plane = (--end)->mPlane;
             // A surface proxy and the source pair it was built from, or a joined band and its
             // parts, cover the same pixels. Spend the per-mesh cap on distinct coverage only.
-            if (coveredBySelected(selected, plane.mVertices.data(), vertexCount(plane), faceNormal(plane),
-                    plane.mTwoSided))
+            if (coveredBySelected(
+                    selected, plane.mVertices.data(), vertexCount(plane), faceNormal(plane), plane.mTwoSided))
                 continue;
             const bool first = addUniqueFace(sourceFace(plane, 0));
             const bool second = plane.mHasSecondTriangle && addUniqueFace(sourceFace(plane, 1));
@@ -313,8 +317,8 @@ namespace
                 // Also skip triangles inside a selected proxy or joined patch.
                 const osg::Vec3d normal = (b - a) ^ (c - a);
                 if (areaSquared > 0.
-                    && coveredBySelected(selected, vertices.data(), 3, normal / std::sqrt(areaSquared),
-                        candidate.mPlane.mTwoSided))
+                    && coveredBySelected(
+                        selected, vertices.data(), 3, normal / std::sqrt(areaSquared), candidate.mPlane.mTwoSided))
                     continue;
                 // Keep each selected triangle and its winding exactly as extracted from the source.
                 const auto moveEnd = std::min(end, largest.end() - 1);
@@ -481,8 +485,7 @@ namespace
                     continue;
                 const auto loop = boundaryLoop(candidates[i].mPlane);
                 for (std::uint32_t e = 0; e < 4; ++e)
-                    edges.push_back(
-                        { hashKey(makeKey(loop[e], loop[(e + 1) % 4])), static_cast<std::uint32_t>(i), e });
+                    edges.push_back({ hashKey(makeKey(loop[e], loop[(e + 1) % 4])), static_cast<std::uint32_t>(i), e });
             }
             std::sort(edges.begin() + sortedEnd, edges.end());
             std::inplace_merge(edges.begin(), edges.begin() + sortedEnd, edges.end());
@@ -559,8 +562,8 @@ namespace
                             continue;
 
                         SceneUtil::OcclusionPlane plane;
-                        plane.mVertices = { osg::Vec3f(loop[0]), osg::Vec3f(loop[1]), osg::Vec3f(loop[3]),
-                            osg::Vec3f(loop[2]) };
+                        plane.mVertices
+                            = { osg::Vec3f(loop[0]), osg::Vec3f(loop[1]), osg::Vec3f(loop[3]), osg::Vec3f(loop[2]) };
                         plane.mHasSecondTriangle = true;
                         plane.mTwoSided = a.mPlane.mTwoSided;
                         if (!isConvexPair(plane.mVertices, normal))
@@ -697,7 +700,7 @@ namespace
                 if ((triangle.mNormal * normal) < 0.999999
                     || std::abs((osg::Vec3d(positions[triangle.mIndices[0]])
                                     - osg::Vec3d(positions[wallTriangles[component.front()].mIndices[0]]))
-                            * normal)
+                           * normal)
                         > 0.01)
                 {
                     planar = false;
@@ -744,7 +747,8 @@ namespace
                         nonManifold = true;
                         break;
                     }
-                    if (edge.mCount == 2 && findRoot(edge.mTriangle, findRoot) == findRoot(edge.mOtherTriangle, findRoot))
+                    if (edge.mCount == 2
+                        && findRoot(edge.mTriangle, findRoot) == findRoot(edge.mOtherTriangle, findRoot))
                         continue;
                     boundary.push_back({ start, end });
                 }
@@ -831,8 +835,8 @@ namespace
         }
     }
 
-    void appendCandidatePlanes(const Nif::NiTriShapeData& data, const osg::Matrixd& transform, Winding winding,
-        std::vector<Candidate>& output)
+    void appendCandidatePlanes(
+        const Nif::NiTriShapeData& data, const osg::Matrixd& transform, Winding winding, std::vector<Candidate>& output)
     {
         std::vector<osg::Vec3f> positions;
         positions.reserve(data.mVertices.size());
@@ -884,7 +888,8 @@ namespace
                 SceneUtil::OcclusionPlane plane;
                 plane.mVertices = { positions[previous.mIndices[(edge.mStart + 2) % 3]], positions[b], positions[a],
                     positions[triangle.mIndices[(j + 2) % 3]] };
-                if (std::abs((osg::Vec3d(plane.mVertices[3]) - osg::Vec3d(plane.mVertices[1])) * previous.mNormal) > 0.01
+                if (std::abs((osg::Vec3d(plane.mVertices[3]) - osg::Vec3d(plane.mVertices[1])) * previous.mNormal)
+                        > 0.01
                     || !isConvexPair(plane.mVertices, previous.mNormal))
                     continue;
                 plane.mHasSecondTriangle = true;
@@ -935,9 +940,10 @@ namespace
         else if (node.mRecordType == Nif::RC_NiTriShape)
         {
             const auto& shape = static_cast<const Nif::NiTriShape&>(node);
-            if (shape.mSkin.empty() && shape.mShaderProperty.empty() && shape.mAlphaProperty.empty() && !shape.mData.empty()
-                && shape.mData->mRecordType == Nif::RC_NiTriShapeData)
-                appendCandidatePlanes(static_cast<const Nif::NiTriShapeData&>(shape.mData.get()), transform, winding, output);
+            if (shape.mSkin.empty() && shape.mShaderProperty.empty() && shape.mAlphaProperty.empty()
+                && !shape.mData.empty() && shape.mData->mRecordType == Nif::RC_NiTriShapeData)
+                appendCandidatePlanes(
+                    static_cast<const Nif::NiTriShapeData&>(shape.mData.get()), transform, winding, output);
         }
     }
 }

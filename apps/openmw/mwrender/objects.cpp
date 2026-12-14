@@ -25,8 +25,8 @@
 #include <components/sceneutil/userdata.hpp>
 #include <components/vfs/manager.hpp>
 
-#include "../mwworld/class.hpp"
 #include "../mwworld/cellstore.hpp"
+#include "../mwworld/class.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/ptr.hpp"
 
@@ -69,7 +69,8 @@ namespace MWRender
             cellnode = new osg::Group;
             cellnode->setName("Cell Root");
             if (mOcclusionCuller)
-                cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller, mOccluderMinRadius, mOccluderMaxRadius, mOccluderShrinkFactor, mEnableStaticOccluders));
+                cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller, mOccluderMinRadius,
+                    mOccluderMaxRadius, mOccluderShrinkFactor, mEnableStaticOccluders));
             mRootNode->addChild(cellnode);
             mCellSceneNodes[ptr.getCell()] = cellnode;
         }
@@ -255,7 +256,8 @@ namespace MWRender
         {
             cellnode = new osg::Group;
             if (mOcclusionCuller)
-                cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller, mOccluderMinRadius, mOccluderMaxRadius, mOccluderShrinkFactor, mEnableStaticOccluders));
+                cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller, mOccluderMinRadius,
+                    mOccluderMaxRadius, mOccluderShrinkFactor, mEnableStaticOccluders));
             mRootNode->addChild(cellnode);
             mCellSceneNodes[newCell] = cellnode;
         }
@@ -326,7 +328,8 @@ namespace MWRender
     void Objects::registerEarlyPlaneSource(const MWWorld::Ptr& ptr)
     {
         const auto* cell = ptr.getCell();
-        if (!cell || !cell->getCell()->isExterior() || cell->getCell()->getWorldSpace() != ESM::Cell::sDefaultWorldspaceId)
+        if (!cell || !cell->getCell()->isExterior()
+            || cell->getCell()->getWorldSpace() != ESM::Cell::sDefaultWorldspaceId)
             return;
         auto* source = ptr.getRefData().getBaseNode();
         if (const auto* transform = dynamic_cast<const SceneUtil::PositionAttitudeTransform*>(source);
@@ -369,8 +372,8 @@ namespace MWRender
                     continue;
                 const osg::Node& model = *transform.getChild(0);
                 const auto* callback = model.getCullCallback();
-                if (callback && (!dynamic_cast<const SceneUtil::LightListCallback*>(callback)
-                                     || callback->getNestedCallback()))
+                if (callback
+                    && (!dynamic_cast<const SceneUtil::LightListCallback*>(callback) || callback->getNestedCallback()))
                     continue;
                 if (!collector.validMask(model))
                     continue;
@@ -402,8 +405,8 @@ namespace MWRender
         // Use at most half of the hardware threads to leave the rest of the machine responsive.
         const std::size_t workerCount = std::min<std::size_t>(
             std::max(1u, std::thread::hardware_concurrency() / 2), std::max<std::size_t>(1, meshes.size()));
-        Log(Debug::Info) << "OcclusionPlanes: precaching " << meshes.size() << " static NIF paths on "
-                         << workerCount << " threads";
+        Log(Debug::Info) << "OcclusionPlanes: precaching " << meshes.size() << " static NIF paths on " << workerCount
+                         << " threads";
         listener.setLabel(cacheSupplementalMeshes ? "Preparing static occlusion planes and meshes"
                                                   : "Preparing static occlusion planes");
         listener.setProgressRange(meshes.size());

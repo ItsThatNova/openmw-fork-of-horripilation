@@ -2,7 +2,11 @@
 
 #include "occlusionplanes.hpp"
 
+#ifdef OPENMW_USE_MOC
 #include <MaskedOcclusionCulling.h>
+#else
+#include "mocunavailable.hpp"
+#endif
 #include <osg/Node>
 #include <osg/Vec4d>
 
@@ -44,12 +48,12 @@ namespace
         return (b.x() - a.x()) * (c.y() - a.y()) - (b.y() - a.y()) * (c.x() - a.x());
     }
 
-    bool projectOccluderVertex(const osg::Vec3f& vertex, const osg::Matrixd& localToClip, osg::Vec2d& projected,
-        float* clipPosition)
+    bool projectOccluderVertex(
+        const osg::Vec3f& vertex, const osg::Matrixd& localToClip, osg::Vec2d& projected, float* clipPosition)
     {
         const osg::Vec4d clip = osg::Vec4d(vertex.x(), vertex.y(), vertex.z(), 1.) * localToClip;
-        if (!(clip.w() >= MocNearClipPlane && clip.z() >= -clip.w() && clip.z() <= clip.w())
-            || !std::isfinite(clip.w()) || !std::isfinite(clip.x()) || !std::isfinite(clip.y()))
+        if (!(clip.w() >= MocNearClipPlane && clip.z() >= -clip.w() && clip.z() <= clip.w()) || !std::isfinite(clip.w())
+            || !std::isfinite(clip.x()) || !std::isfinite(clip.y()))
             return false;
         projected.set(clip.x() / clip.w(), clip.y() / clip.w());
         // Move proxy depth slightly away from the camera without changing its projected coverage.
@@ -60,11 +64,12 @@ namespace
         return std::isfinite(clipPosition[0]) && std::isfinite(clipPosition[1]) && std::isfinite(clipPosition[2]);
     }
 
-    bool hasUsefulFootprint(const std::array<osg::Vec2d, 4>& projected, bool pair, unsigned int width,
-        unsigned int height)
+    bool hasUsefulFootprint(
+        const std::array<osg::Vec2d, 4>& projected, bool pair, unsigned int width, unsigned int height)
     {
         // Clip the actual polygon to the screen for the size check. A clipped convex quad has at most eight vertices.
-        std::array<osg::Vec2d, 8> vertices{ projected[0], projected[1], pair ? projected[3] : projected[2], projected[2] };
+        std::array<osg::Vec2d, 8> vertices{ projected[0], projected[1], pair ? projected[3] : projected[2],
+            projected[2] };
         unsigned int count = pair ? 4 : 3;
         for (unsigned int edge = 0; edge < 4 && count > 0; ++edge)
         {
@@ -83,7 +88,8 @@ namespace
                 {
                     if (clippedCount == clipped.size())
                         return false;
-                    clipped[clippedCount++] = previous + (current - previous) * (previousDistance / (previousDistance - distance));
+                    clipped[clippedCount++]
+                        = previous + (current - previous) * (previousDistance / (previousDistance - distance));
                 }
                 if (distance >= 0.)
                 {
@@ -217,8 +223,8 @@ namespace
         // MOC treats (x,y,z) as (x,y,w_component) and transforms via the VP matrix
         MaskedOcclusionCulling::VertexLayout vtxLayout(12, 4, 8);
 
-        const auto result = moc.RenderTriangles(reinterpret_cast<const float*>(worldPositions.data()),
-            rasterIndices, rasterTriangleCount, viewProjection,
+        const auto result = moc.RenderTriangles(reinterpret_cast<const float*>(worldPositions.data()), rasterIndices,
+            rasterTriangleCount, viewProjection,
             MaskedOcclusionCulling::BACKFACE_NONE, // terrain can be seen from below at edges
             MaskedOcclusionCulling::CLIP_PLANE_ALL, vtxLayout);
         return { rasterTriangleCount, result != MaskedOcclusionCulling::VIEW_CULLED };
@@ -420,6 +426,15 @@ namespace SceneUtil
 
 namespace SceneUtil
 {
+    bool OcclusionCuller::isSupported()
+    {
+#ifdef OPENMW_USE_MOC
+        return true;
+#else
+        return false;
+#endif
+    }
+
     OcclusionCuller::OcclusionCuller(unsigned int bufferWidth, unsigned int bufferHeight)
         : mMOC(nullptr)
     {
@@ -444,8 +459,8 @@ namespace SceneUtil
             MaskedOcclusionCulling::Destroy(mMOC);
     }
 
-    void OcclusionCuller::beginFrame(const osg::Matrixd& viewMatrix, const osg::Matrixd& projectionMatrix,
-        const osg::NodeVisitor* visitor)
+    void OcclusionCuller::beginFrame(
+        const osg::Matrixd& viewMatrix, const osg::Matrixd& projectionMatrix, const osg::NodeVisitor* visitor)
     {
         endFrame();
         if (!mMOC)
@@ -457,8 +472,7 @@ namespace SceneUtil
         if (usesCameraNearClip())
         {
             double left, right, bottom, top, nearClip, farClip;
-            if (mPerspectiveProjection
-                && projectionMatrix.getFrustum(left, right, bottom, top, nearClip, farClip)
+            if (mPerspectiveProjection && projectionMatrix.getFrustum(left, right, bottom, top, nearClip, farClip)
                 && std::isfinite(nearClip) && nearClip > 0. && nearClip < std::numeric_limits<float>::max())
             {
                 mPagedNearClip = std::max<double>(MocNearClipPlane, nearClip);
@@ -466,8 +480,8 @@ namespace SceneUtil
                     mPagedChunkVisitor = visitor;
                 // Clip occluders at the paged near plane (camera near, floored at the MOC minimum), which
                 // paged-chunk tests also use.
-                mMOC->SetNearClipPlane(std::nextafter(static_cast<float>(mPagedNearClip),
-                    std::numeric_limits<float>::infinity()));
+                mMOC->SetNearClipPlane(
+                    std::nextafter(static_cast<float>(mPagedNearClip), std::numeric_limits<float>::infinity()));
             }
             else
                 mMOC->SetNearClipPlane(MocNearClipPlane);
@@ -534,8 +548,8 @@ namespace SceneUtil
         if (!mShadowPassReady || mShadowPassActive || !mMOC)
             return false;
         // Every test sweeps along mShadowLightTravel; a shadow camera looking more than ~0.26 degrees away is not
-        // lit by that light, so its pass is left alone. Trial 26 measured agreement 1 throughout. The swept volume
-        // is widened for the remaining angle (shadowSidewaysSlope).
+        // lit by that light, so its pass is left alone. In practice the agreement is 1 (diagnostics report the
+        // minimum). The swept volume is widened for the remaining angle (shadowSidewaysSlope).
         constexpr float minLightAgreement = 0.99999f;
         const float agreement = shadowCameraDirection * mShadowLightTravel;
         if (mShadowSampling)
@@ -685,15 +699,6 @@ namespace SceneUtil
                 entry.mCameraHidden = hidden(testShadowVolume(worldBB, -1.f));
                 if (entry.mCameraHidden)
                 {
-                    // Trial 20's fixed rule, for comparison on sample frames only; it never decides a skip.
-                    constexpr float longDrop = 2048.f;
-                    const float descent = -mShadowLightTravel.z();
-                    if (mShadowSampling && descent >= 0.05f)
-                    {
-                        const float longSweep = (worldBB.zMax() - worldBB.zMin() + longDrop) / descent;
-                        if (std::isfinite(longSweep) && longSweep <= 16384.f)
-                            entry.mVerdict.mLongDropSkip = hidden(testShadowVolume(worldBB, longSweep));
-                    }
                     float sweep = 0.f;
                     const ShadowCasterResult ground = testGroundShadow(worldBB, sweep);
                     entry.mVerdict.mGroundSkip = hidden(ground);
@@ -715,7 +720,6 @@ namespace SceneUtil
         ShadowCasterCounts& counts = paged ? mShadowMeasure.mPaged : mShadowMeasure.mLive;
         ++counts.mVisits;
         counts.mCameraHidden += entry.mCameraHidden ? 1 : 0;
-        counts.mHiddenLongDrop += entry.mVerdict.mLongDropSkip ? 1 : 0;
         counts.mHiddenGround += entry.mVerdict.mGroundSkip ? 1 : 0;
         counts.mNoFloor += entry.mNoFloor ? 1 : 0;
         counts.mUntestable += entry.mUntestable ? 1 : 0;
@@ -725,8 +729,6 @@ namespace SceneUtil
     void OcclusionCuller::addShadowSkipTime(const ShadowCasterVerdict& verdict, bool paged, std::uint64_t nanoseconds)
     {
         ShadowCasterCounts& counts = paged ? mShadowMeasure.mPaged : mShadowMeasure.mLive;
-        if (verdict.mLongDropSkip)
-            counts.mLongDropSkipNanoseconds += nanoseconds;
         if (verdict.mGroundSkip)
             counts.mGroundSkipNanoseconds += nanoseconds;
     }
@@ -771,29 +773,54 @@ namespace SceneUtil
         // 12 triangles (6 faces x 2 tris)
         static const unsigned int indices[36] = {
             // -Z face
-            0, 1, 3, 0, 3, 2,
+            0,
+            1,
+            3,
+            0,
+            3,
+            2,
             // +Z face
-            4, 6, 7, 4, 7, 5,
+            4,
+            6,
+            7,
+            4,
+            7,
+            5,
             // -Y face
-            0, 4, 5, 0, 5, 1,
+            0,
+            4,
+            5,
+            0,
+            5,
+            1,
             // +Y face
-            2, 3, 7, 2, 7, 6,
+            2,
+            3,
+            7,
+            2,
+            7,
+            6,
             // -X face
-            0, 2, 6, 0, 6, 4,
+            0,
+            2,
+            6,
+            0,
+            6,
+            4,
             // +X face
-            1, 5, 7, 1, 7, 3,
+            1,
+            5,
+            7,
+            1,
+            7,
+            3,
         };
 
         MaskedOcclusionCulling::VertexLayout vtxLayout(12, 4, 8);
 
-        const auto result = mMOC->RenderTriangles(
-            reinterpret_cast<const float*>(verts),
-            indices,
-            12,
-            mVPFloat,
+        const auto result = mMOC->RenderTriangles(reinterpret_cast<const float*>(verts), indices, 12, mVPFloat,
             MaskedOcclusionCulling::BACKFACE_NONE, // both sides, nearest depth wins
-            MaskedOcclusionCulling::CLIP_PLANE_ALL,
-            vtxLayout);
+            MaskedOcclusionCulling::CLIP_PLANE_ALL, vtxLayout);
 
         if (mDiagnosticsEnabled)
         {
@@ -853,7 +880,8 @@ namespace SceneUtil
 
     EarlyPlaneStats& OcclusionCuller::getEarlyPlaneStats(PlaneOccluderSource source)
     {
-        return source == PlaneOccluderSource::PagedStatic ? mFrameStats.mEarlyPagedPlanes : mFrameStats.mEarlyLivePlanes;
+        return source == PlaneOccluderSource::PagedStatic ? mFrameStats.mEarlyPagedPlanes
+                                                          : mFrameStats.mEarlyLivePlanes;
     }
 
     PlaneRasterBudgetStatus OcclusionCuller::getPlaneRasterBudgetStatus() const
@@ -864,8 +892,8 @@ namespace SceneUtil
             mFrameStats.mPagedPlaneSubmissions >= MaxPagedPlaneSubmissionsPerFrame };
     }
 
-    bool OcclusionCuller::rasterizePlaneOccluders(const OcclusionPlaneSet& planes, const osg::Matrixd& localToWorld,
-        PlaneOccluderSource source, bool early)
+    bool OcclusionCuller::rasterizePlaneOccluders(
+        const OcclusionPlaneSet& planes, const osg::Matrixd& localToWorld, PlaneOccluderSource source, bool early)
     {
         const auto withinBudget = [&] { return early ? canRasterizeEarlyPlanes(source) : canRasterizePlanes(source); };
         if (!withinBudget())
@@ -955,7 +983,8 @@ namespace SceneUtil
     void OcclusionCuller::rasterizeSupplementalMesh(
         const OcclusionPlaneSet& planes, const osg::Matrixd& localToWorld, PlaneOccluderSource source)
     {
-        if (!mSupplementalMeshesEnabled || !mFrameActive || !mEarlyPlaneVisitor || planes.mSupplementalTriangles.empty())
+        if (!mSupplementalMeshesEnabled || !mFrameActive || !mEarlyPlaneVisitor
+            || planes.mSupplementalTriangles.empty())
             return;
         const bool paged = source == PlaneOccluderSource::PagedStatic;
         auto& stats = paged ? mFrameStats.mPagedSupplementalMeshes : mFrameStats.mLiveSupplementalMeshes;
@@ -1013,8 +1042,7 @@ namespace SceneUtil
             ++stats.mContributingSources;
     }
 
-    bool OcclusionCuller::testVisibleAABB(
-        const osg::BoundingBox& worldBB, OcclusionTestType testType) const
+    bool OcclusionCuller::testVisibleAABB(const osg::BoundingBox& worldBB, OcclusionTestType testType) const
     {
         // Every test sees the frame's terrain: merge the worker's buffer before the first one.
         finishAsyncTerrain();
@@ -1102,8 +1130,7 @@ namespace SceneUtil
         return false;
     }
 
-    bool OcclusionCuller::testVisiblePagedChunk(
-        const osg::BoundingBox& worldBB, PagedChunkOcclusionStats* sample) const
+    bool OcclusionCuller::testVisiblePagedChunk(const osg::BoundingBox& worldBB, PagedChunkOcclusionStats* sample) const
     {
         finishAsyncTerrain();
         if (!canTestPagedChunk(mPagedChunkVisitor) || !worldBB.valid())

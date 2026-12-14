@@ -32,7 +32,8 @@ namespace Settings
         SettingValue<bool> mOcclusionCullingStatics{ mIndex, "Camera", "occlusion culling statics" };
         SettingValue<bool> mOcclusionCullingPlanes{ mIndex, "Camera", "occlusion culling planes" };
         SettingValue<bool> mOcclusionCullingEarlyPlanes{ mIndex, "Camera", "occlusion culling early planes" };
-        SettingValue<bool> mOcclusionCullingSupplementalMeshes{ mIndex, "Camera", "occlusion culling supplemental meshes" };
+        SettingValue<bool> mOcclusionCullingSupplementalMeshes{ mIndex, "Camera",
+            "occlusion culling supplemental meshes" };
         SettingValue<bool> mOcclusionCullingPagedChunks{ mIndex, "Camera", "occlusion culling paged chunks" };
         SettingValue<bool> mOcclusionCullingCameraNearClip{ mIndex, "Camera", "occlusion culling camera near clip" };
         SettingValue<bool> mOcclusionCullingAsyncTerrain{ mIndex, "Camera", "occlusion culling async terrain" };

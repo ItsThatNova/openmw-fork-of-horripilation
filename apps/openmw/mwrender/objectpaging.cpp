@@ -123,7 +123,7 @@ namespace MWRender
             }
             return (cullingMask & osg::CullingSet::SMALL_FEATURE_CULLING) == 0
                 || (bound.center() * cullingSet.getPixelSizeVector()) * cullingSet.getSmallFeatureCullingPixelSize()
-                    <= bound.radius();
+                <= bound.radius();
         }
 
         // Check the final drawable subtree after merging. Static record type and data variance alone
@@ -253,7 +253,8 @@ namespace MWRender
                     const auto start = SceneUtil::startOcclusionTimer(sample != nullptr);
                     const osg::NodePath& path = cv->getNodePath();
                     const osg::Matrixd chunkToWorld = osg::computeLocalToWorld(path);
-                    const osg::Node* earlyWrapper = mCuller->isEarlyPlaneFrame(cv) && path.size() >= 2 && path.back() == chunk
+                    const osg::Node* earlyWrapper
+                        = mCuller->isEarlyPlaneFrame(cv) && path.size() >= 2 && path.back() == chunk
                         ? path[path.size() - 2]
                         : nullptr;
                     // Skip only the aggregate whose own source actually seeded this prepared view.
@@ -331,8 +332,9 @@ namespace MWRender
                         const osg::Node& model = *source.mInstance->getChild(i);
                         const auto* callback = model.getCullCallback();
                         visibleChildren = collector.validMask(model)
-                            && (!callback || (dynamic_cast<const SceneUtil::LightListCallback*>(callback)
-                                                && !callback->getNestedCallback()));
+                            && (!callback
+                                || (dynamic_cast<const SceneUtil::LightListCallback*>(callback)
+                                    && !callback->getNestedCallback()));
                     }
                     if (visibleChildren)
                         collector.add(chunk, *source.mInstance, *source.mPlanes, &wrapper, offset);
@@ -428,8 +430,8 @@ namespace MWRender
         collector.begin(cv);
         for (unsigned int i = 0; i < view.getNumEntries(); ++i)
         {
-            const auto* wrapper = dynamic_cast<const SceneUtil::PositionAttitudeTransform*>(
-                view.getEntry(i).mRenderingNode.get());
+            const auto* wrapper
+                = dynamic_cast<const SceneUtil::PositionAttitudeTransform*>(view.getEntry(i).mRenderingNode.get());
             if (!wrapper || wrapper->getReferenceFrame() != osg::Transform::RELATIVE_RF || wrapper->getCullCallback()
                 || wrapper->getAttitude() != osg::Quat() || wrapper->getScale() != osg::Vec3f(1, 1, 1)
                 || !collector.inView(*wrapper))
@@ -441,7 +443,7 @@ namespace MWRender
                 if (!chunk || (chunk->getNodeMask() & Mask_Static) == 0)
                     continue;
                 for (const osg::Callback* callback = chunk->getCullCallback(); callback;
-                     callback = callback->getNestedCallback())
+                    callback = callback->getNestedCallback())
                 {
                     if (const auto* occlusion = dynamic_cast<const PagedOcclusionCallback*>(callback))
                     {
@@ -1228,16 +1230,16 @@ namespace MWRender
                 if (allInputsStatic && attached && !instance.mChunkStatic)
                     allInputsStatic = false;
                 // Unmerged copies retain the actual transform and visible subtree on this chunk.
-                if (attached && !merge && instance.mPlanes && trans->getNumChildren() != 0
-                    && trans->getBound().valid() && std::isfinite(trans->getBound().radius()))
+                if (attached && !merge && instance.mPlanes && trans->getNumChildren() != 0 && trans->getBound().valid()
+                    && std::isfinite(trans->getBound().radius()))
                     planeSources.push_back({ static_cast<const SceneUtil::PositionAttitudeTransform*>(trans.get()),
                         instance.mPlanes, {} });
                 // Merged copies lose their transform to the optimizer below. Keep the same transform and
                 // the copied subtree's bound now; the merged geometry is drawn whenever the chunk is.
                 // Plane sets exist only for active-grid statics without LOD, switch or billboard nodes,
                 // so the copy is the full model the planes were extracted from.
-                if (attached && merge && instance.mPlanes && trans->getNumChildren() != 0
-                    && trans->getBound().valid() && std::isfinite(trans->getBound().radius()))
+                if (attached && merge && instance.mPlanes && trans->getNumChildren() != 0 && trans->getBound().valid()
+                    && std::isfinite(trans->getBound().radius()))
                 {
                     MergedPlaneInstance merged;
                     merged.mLocalToChunk.makeIdentity();
@@ -1324,9 +1326,8 @@ namespace MWRender
         }
         if ((testPagedChunks && group->getNumChildren() != 0) || !planeSources.empty())
         {
-            std::stable_sort(planeSources.begin(), planeSources.end(), [](const auto& a, const auto& b) {
-                return a.radius() > b.radius();
-            });
+            std::stable_sort(planeSources.begin(), planeSources.end(),
+                [](const auto& a, const auto& b) { return a.radius() > b.radius(); });
             group->addCullCallback(new PagedOcclusionCallback(
                 mOcclusionCuller, std::move(planeSources), testPagedChunks, activeGrid, chunkBounds));
         }

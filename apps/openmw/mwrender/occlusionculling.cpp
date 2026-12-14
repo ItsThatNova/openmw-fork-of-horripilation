@@ -16,7 +16,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <sstream>
 #include <components/debug/debuglog.hpp>
 #include <components/misc/constants.hpp>
 #include <components/sceneutil/occlusionculling.hpp>
@@ -24,6 +23,7 @@
 #include <components/sceneutil/positionattitudetransform.hpp>
 #include <components/settings/values.hpp>
 #include <components/terrain/terrainoccluder.hpp>
+#include <sstream>
 
 #include "daynightcallback.hpp"
 #include "objectpaging.hpp"
@@ -44,9 +44,9 @@ namespace MWRender
             constexpr float maxInsetWidth = 800.f;
             constexpr float viewportFraction = 0.4f;
             const float imageAspect = static_cast<float>(imageWidth) / static_cast<float>(imageHeight);
-            const float displayWidth = std::min({ maxInsetWidth,
-                static_cast<float>(sceneViewport->width()) * viewportFraction,
-                static_cast<float>(sceneViewport->height()) * viewportFraction * imageAspect });
+            const float displayWidth
+                = std::min({ maxInsetWidth, static_cast<float>(sceneViewport->width()) * viewportFraction,
+                    static_cast<float>(sceneViewport->height()) * viewportFraction * imageAspect });
             const float displayHeight = displayWidth / imageAspect;
             if (displayWidth < 1.f || displayHeight < 1.f)
                 return nullptr;
@@ -241,10 +241,9 @@ namespace MWRender
         mVisitor = nullptr;
     }
 
-    SceneOcclusionCallback::SceneOcclusionCallback(
-        SceneUtil::OcclusionCuller* culler, Terrain::TerrainOccluder* occluder, int radiusCells,
-        bool enableTerrainOccluder, bool enableDebugOverlay, bool enableDiagnostics,
-        const Objects* earlyPlaneObjects, bool mayPagePlanes, bool shadowCasterCulling)
+    SceneOcclusionCallback::SceneOcclusionCallback(SceneUtil::OcclusionCuller* culler,
+        Terrain::TerrainOccluder* occluder, int radiusCells, bool enableTerrainOccluder, bool enableDebugOverlay,
+        bool enableDiagnostics, const Objects* earlyPlaneObjects, bool mayPagePlanes, bool shadowCasterCulling)
         : mCuller(culler)
         , mTerrainOccluder(occluder)
         , mRadiusCells(radiusCells)
@@ -431,8 +430,8 @@ namespace MWRender
             return;
         }
 
-        const bool timingSample = mEnableDiagnostics
-            && (!mHasReportedFrameSummary || (mDiagnosticFrameCount + 1) % 300 == 0);
+        const bool timingSample
+            = mEnableDiagnostics && (!mHasReportedFrameSummary || (mDiagnosticFrameCount + 1) % 300 == 0);
         mCuller->setTimingEnabled(timingSample);
 
         // Begin occlusion frame with camera matrices
@@ -471,15 +470,14 @@ namespace MWRender
             Terrain::TerrainOccluder* occluder = mTerrainOccluder;
             const osg::Vec3f eye = cv->getEyePoint();
             const int radius = mRadiusCells;
-            asyncTerrain = mCuller->beginAsyncTerrain(
-                [occluder, eye, radius](const std::vector<osg::Vec3f>*& positions,
-                    const std::vector<unsigned int>*& indices) {
-                    if (!occluder->update(eye, radius, maxNewTerrainCellsPerFrame))
-                        return false;
-                    positions = &occluder->getPositions();
-                    indices = &occluder->getIndices();
-                    return true;
-                });
+            asyncTerrain = mCuller->beginAsyncTerrain([occluder, eye, radius](const std::vector<osg::Vec3f>*& positions,
+                                                          const std::vector<unsigned int>*& indices) {
+                if (!occluder->update(eye, radius, maxNewTerrainCellsPerFrame))
+                    return false;
+                positions = &occluder->getPositions();
+                indices = &occluder->getIndices();
+                return true;
+            });
         }
         if (mEnableTerrainOccluder && !asyncTerrain)
         {
@@ -540,112 +538,103 @@ namespace MWRender
                 const auto& earlyPaged = stats.mEarlyPagedPlanes;
                 const auto& meshLive = stats.mLiveSupplementalMeshes;
                 const auto& meshPaged = stats.mPagedSupplementalMeshes;
-                Log(Debug::Info) << "OcclusionDiagnostics: active-frame-sample=" << mDiagnosticFrameCount
-                                 << " osg-frame=" << frameNumber
-                                 << " cell-tests/rejected=" << stats.mCellTests << "/" << stats.mCellRejected
-                                 << " live-tests/rejected=" << stats.mLiveObjectTests << "/"
-                                 << stats.mLiveObjectsRejected << " rect-queries=" << stats.mRectQueries
-                                 << " terrain-tris-submitted=" << stats.mTerrainTrianglesSubmitted
-                                 << " terrain-submissions-not-view-culled=" << stats.mTerrainSubmissionsNotViewCulled
-                                 << " building-AABB-submitted=" << stats.mBuildingProxySubmissions
-                                 << " building-AABB-not-view-culled=" << stats.mBuildingProxySubmissionsNotViewCulled
-                                 << " plane-sources=" << stats.mPlaneSources << " plane-attempts=" << stats.mPlaneAttempts
-                                 << " plane-submitted=" << stats.mPlaneSubmissions
-                                 << " plane-not-view-culled=" << stats.mPlaneSubmissionsNotViewCulled
-                                 << " live-plane-sources=" << stats.mPlaneSources - stats.mPagedPlaneSources
-                                 << " live-plane-attempts=" << stats.mPlaneAttempts - stats.mPagedPlaneAttempts
-                                 << " live-plane-submitted=" << stats.mPlaneSubmissions - stats.mPagedPlaneSubmissions
-                                 << " live-plane-depth-skips=" << stats.mLivePlaneRejections.mDepthClipOrNonfinite
-                                 << " live-plane-facing-skips=" << stats.mLivePlaneRejections.mDegenerateOrFacing
-                                 << " live-plane-winding-skips=" << stats.mLivePlaneRejections.mSecondTriangleWinding
-                                 << " live-plane-footprint-skips=" << stats.mLivePlaneRejections.mFootprint
-                                 << " paged-plane-sources=" << stats.mPagedPlaneSources
-                                 << " paged-plane-attempts=" << stats.mPagedPlaneAttempts
-                                 << " paged-plane-submitted=" << stats.mPagedPlaneSubmissions
-                                 << " paged-plane-depth-skips=" << stats.mPagedPlaneRejections.mDepthClipOrNonfinite
-                                 << " paged-plane-facing-skips=" << stats.mPagedPlaneRejections.mDegenerateOrFacing
-                                 << " paged-plane-winding-skips=" << stats.mPagedPlaneRejections.mSecondTriangleWinding
-                                 << " paged-plane-footprint-skips=" << stats.mPagedPlaneRejections.mFootprint
-                                 << " shared-plane-attempt-quota-reached=" << planeBudget.mSharedAttemptsReached
-                                 << " shared-plane-submission-quota-reached=" << planeBudget.mSharedSubmissionsReached
-                                 << " paged-plane-attempt-quota-reached=" << planeBudget.mPagedAttemptsReached
-                                 << " paged-plane-submission-quota-reached=" << planeBudget.mPagedSubmissionsReached
-                                 << " plane-project-raster-us=" << stats.mPlaneWorkNanoseconds / 1000
-                                 << " active-page-visits/bounds/rects/rejected=" << activeChunks.mVisited << "/"
-                                 << activeChunks.mBoundsTested << "/" << activeChunks.mRectQueries << "/"
-                                 << activeChunks.mRejected
-                                 << " active-page-decision-us=" << activeChunks.mDecisionNanoseconds / 1000
-                                 << " distant-page-visits/bounds/rects/rejected=" << distantChunks.mVisited << "/"
-                                 << distantChunks.mBoundsTested << "/" << distantChunks.mRectQueries << "/"
-                                 << distantChunks.mRejected
-                                 << " distant-page-decision-us=" << distantChunks.mDecisionNanoseconds / 1000
-                                 << " terrain-build-us=" << mTerrainBuildNanoseconds / 1000
-                                 << " terrain-cells-built-since-last-sample/missing=" << mTerrainCellsBuilt << "/"
-                                 << mTerrainOccluder->getMissingCells()
-                                 << " terrain-async=" << (stats.mAsyncTerrainJob ? "on" : "off")
-                                 << " terrain-async-raster/wait/merge-us="
-                                 << stats.mAsyncTerrainRasterNanoseconds / 1000 << "/"
-                                 << stats.mAsyncTerrainWaitNanoseconds / 1000 << "/"
-                                 << stats.mAsyncTerrainMergeNanoseconds / 1000
-                                 << " terrain-async-failed=" << stats.mAsyncTerrainFailed << " MOC-call-us="
-                                 << stats.mOcclusionWorkNanoseconds / 1000
-                                 << " early-live-candidates/shortlist/attempts/planes/sources=" << earlyLive.mCandidates
-                                 << "/" << earlyLive.mShortlisted << "/" << earlyLive.mAttempts << "/"
-                                 << earlyLive.mSubmissions << "/" << earlyLive.mContributingSources
-                                 << " early-page-candidates/shortlist/attempts/planes/sources=" << earlyPaged.mCandidates
-                                 << "/" << earlyPaged.mShortlisted << "/" << earlyPaged.mAttempts << "/"
-                                 << earlyPaged.mSubmissions << "/" << earlyPaged.mContributingSources
-                                 << " early-selection-live/page-us=" << earlyLive.mSelectionNanoseconds / 1000 << "/"
-                                 << earlyPaged.mSelectionNanoseconds / 1000 << " early-page-reserve-attempts/planes="
-                                 << stats.mEarlyPagedAttemptsReserved << "/" << stats.mEarlyPagedSubmissionsReserved
-                                 << " early-page-ready/testrect/planes-before/sources-before=" << stats.mEarlyPageViewReady << "/"
-                                 << stats.mEarlyFirstPageTargetReached << "/" << stats.mEarlyPagePlanesBeforeFirstTarget
-                                 << "/" << stats.mEarlyPageSourcesBeforeFirstTarget
-                                 << " early-owned-live/cell/page=" << earlyLive.mOwnTargetBypasses << "/"
-                                 << earlyLive.mOwnAggregateBypasses << "/" << earlyPaged.mOwnAggregateBypasses
-                                 << " early-inline-skips-live/page=" << earlyLive.mDuplicateSkips << "/"
-                                 << earlyPaged.mDuplicateSkips
-                                 << " supplemental-live-sources/attempted/submitted/contributors/us="
-                                 << meshLive.mSourceAttempts << "/" << meshLive.mTriangleAttempts << "/"
-                                 << meshLive.mTrianglesSubmitted << "/" << meshLive.mContributingSources << "/"
-                                 << meshLive.mWorkNanoseconds / 1000
-                                 << " supplemental-page-sources/attempted/submitted/contributors/us="
-                                 << meshPaged.mSourceAttempts << "/" << meshPaged.mTriangleAttempts << "/"
-                                 << meshPaged.mTrianglesSubmitted << "/" << meshPaged.mContributingSources << "/"
-                                 << meshPaged.mWorkNanoseconds / 1000;
+                Log(Debug::Info)
+                    << "OcclusionDiagnostics: active-frame-sample=" << mDiagnosticFrameCount
+                    << " osg-frame=" << frameNumber << " cell-tests/rejected=" << stats.mCellTests << "/"
+                    << stats.mCellRejected << " live-tests/rejected=" << stats.mLiveObjectTests << "/"
+                    << stats.mLiveObjectsRejected << " rect-queries=" << stats.mRectQueries
+                    << " terrain-tris-submitted=" << stats.mTerrainTrianglesSubmitted
+                    << " terrain-submissions-not-view-culled=" << stats.mTerrainSubmissionsNotViewCulled
+                    << " building-AABB-submitted=" << stats.mBuildingProxySubmissions
+                    << " building-AABB-not-view-culled=" << stats.mBuildingProxySubmissionsNotViewCulled
+                    << " plane-sources=" << stats.mPlaneSources << " plane-attempts=" << stats.mPlaneAttempts
+                    << " plane-submitted=" << stats.mPlaneSubmissions
+                    << " plane-not-view-culled=" << stats.mPlaneSubmissionsNotViewCulled
+                    << " live-plane-sources=" << stats.mPlaneSources - stats.mPagedPlaneSources
+                    << " live-plane-attempts=" << stats.mPlaneAttempts - stats.mPagedPlaneAttempts
+                    << " live-plane-submitted=" << stats.mPlaneSubmissions - stats.mPagedPlaneSubmissions
+                    << " live-plane-depth-skips=" << stats.mLivePlaneRejections.mDepthClipOrNonfinite
+                    << " live-plane-facing-skips=" << stats.mLivePlaneRejections.mDegenerateOrFacing
+                    << " live-plane-winding-skips=" << stats.mLivePlaneRejections.mSecondTriangleWinding
+                    << " live-plane-footprint-skips=" << stats.mLivePlaneRejections.mFootprint
+                    << " paged-plane-sources=" << stats.mPagedPlaneSources
+                    << " paged-plane-attempts=" << stats.mPagedPlaneAttempts
+                    << " paged-plane-submitted=" << stats.mPagedPlaneSubmissions
+                    << " paged-plane-depth-skips=" << stats.mPagedPlaneRejections.mDepthClipOrNonfinite
+                    << " paged-plane-facing-skips=" << stats.mPagedPlaneRejections.mDegenerateOrFacing
+                    << " paged-plane-winding-skips=" << stats.mPagedPlaneRejections.mSecondTriangleWinding
+                    << " paged-plane-footprint-skips=" << stats.mPagedPlaneRejections.mFootprint
+                    << " shared-plane-attempt-quota-reached=" << planeBudget.mSharedAttemptsReached
+                    << " shared-plane-submission-quota-reached=" << planeBudget.mSharedSubmissionsReached
+                    << " paged-plane-attempt-quota-reached=" << planeBudget.mPagedAttemptsReached
+                    << " paged-plane-submission-quota-reached=" << planeBudget.mPagedSubmissionsReached
+                    << " plane-project-raster-us=" << stats.mPlaneWorkNanoseconds / 1000
+                    << " active-page-visits/bounds/rects/rejected=" << activeChunks.mVisited << "/"
+                    << activeChunks.mBoundsTested << "/" << activeChunks.mRectQueries << "/" << activeChunks.mRejected
+                    << " active-page-decision-us=" << activeChunks.mDecisionNanoseconds / 1000
+                    << " distant-page-visits/bounds/rects/rejected=" << distantChunks.mVisited << "/"
+                    << distantChunks.mBoundsTested << "/" << distantChunks.mRectQueries << "/"
+                    << distantChunks.mRejected
+                    << " distant-page-decision-us=" << distantChunks.mDecisionNanoseconds / 1000
+                    << " terrain-build-us=" << mTerrainBuildNanoseconds / 1000
+                    << " terrain-cells-built-since-last-sample/missing=" << mTerrainCellsBuilt << "/"
+                    << mTerrainOccluder->getMissingCells()
+                    << " terrain-async=" << (stats.mAsyncTerrainJob ? "on" : "off")
+                    << " terrain-async-raster/wait/merge-us=" << stats.mAsyncTerrainRasterNanoseconds / 1000 << "/"
+                    << stats.mAsyncTerrainWaitNanoseconds / 1000 << "/" << stats.mAsyncTerrainMergeNanoseconds / 1000
+                    << " terrain-async-failed=" << stats.mAsyncTerrainFailed
+                    << " MOC-call-us=" << stats.mOcclusionWorkNanoseconds / 1000
+                    << " early-live-candidates/shortlist/attempts/planes/sources=" << earlyLive.mCandidates << "/"
+                    << earlyLive.mShortlisted << "/" << earlyLive.mAttempts << "/" << earlyLive.mSubmissions << "/"
+                    << earlyLive.mContributingSources
+                    << " early-page-candidates/shortlist/attempts/planes/sources=" << earlyPaged.mCandidates << "/"
+                    << earlyPaged.mShortlisted << "/" << earlyPaged.mAttempts << "/" << earlyPaged.mSubmissions << "/"
+                    << earlyPaged.mContributingSources
+                    << " early-selection-live/page-us=" << earlyLive.mSelectionNanoseconds / 1000 << "/"
+                    << earlyPaged.mSelectionNanoseconds / 1000
+                    << " early-page-reserve-attempts/planes=" << stats.mEarlyPagedAttemptsReserved << "/"
+                    << stats.mEarlyPagedSubmissionsReserved
+                    << " early-page-ready/testrect/planes-before/sources-before=" << stats.mEarlyPageViewReady << "/"
+                    << stats.mEarlyFirstPageTargetReached << "/" << stats.mEarlyPagePlanesBeforeFirstTarget << "/"
+                    << stats.mEarlyPageSourcesBeforeFirstTarget
+                    << " early-owned-live/cell/page=" << earlyLive.mOwnTargetBypasses << "/"
+                    << earlyLive.mOwnAggregateBypasses << "/" << earlyPaged.mOwnAggregateBypasses
+                    << " early-inline-skips-live/page=" << earlyLive.mDuplicateSkips << "/"
+                    << earlyPaged.mDuplicateSkips
+                    << " supplemental-live-sources/attempted/submitted/contributors/us=" << meshLive.mSourceAttempts
+                    << "/" << meshLive.mTriangleAttempts << "/" << meshLive.mTrianglesSubmitted << "/"
+                    << meshLive.mContributingSources << "/" << meshLive.mWorkNanoseconds / 1000
+                    << " supplemental-page-sources/attempted/submitted/contributors/us=" << meshPaged.mSourceAttempts
+                    << "/" << meshPaged.mTriangleAttempts << "/" << meshPaged.mTrianglesSubmitted << "/"
+                    << meshPaged.mContributingSources << "/" << meshPaged.mWorkNanoseconds / 1000;
                 // Counts come from the previous sample frame's shadow passes. With skipping=1 the ground-rule visits
                 // were skipped, so their skip time is not measured.
                 const SceneUtil::ShadowCasterMeasureStats& shadow = mCuller->getLastShadowMeasure();
                 const auto counts = [](const SceneUtil::ShadowCasterCounts& c) {
                     std::ostringstream out;
-                    out << c.mVisits << "/" << c.mCameraHidden << "/" << c.mHiddenLongDrop << "/" << c.mHiddenGround
-                        << "/" << c.mNoFloor << "/" << c.mUntestable << " skip-us-2048/ground="
-                        << c.mLongDropSkipNanoseconds / 1000 << "/" << c.mGroundSkipNanoseconds / 1000;
+                    out << c.mVisits << "/" << c.mCameraHidden << "/" << c.mHiddenGround << "/" << c.mNoFloor << "/"
+                        << c.mUntestable << " skip-us=" << c.mGroundSkipNanoseconds / 1000;
                     return out.str();
                 };
-                Log(Debug::Info) << "OcclusionDiagnostics: shadow-caster-measure previous-sample sampled="
-                                 << shadow.mSampled << " skipping=" << shadow.mSkipping << " passes=" << shadow.mPasses
-                                 << " rejected-passes=" << shadow.mRejectedPasses << " pass-us=" << shadow.mPassNanoseconds / 1000
-                                 << " test-us=" << shadow.mTestNanoseconds / 1000
-                                 << " tested-casters=" << shadow.mTestedCasters << " mean-ground-sweep="
-                                 << (shadow.mGroundSweeps != 0
-                                            ? static_cast<long>(shadow.mGroundSweepSum / shadow.mGroundSweeps)
-                                            : 0L)
-                                 << " light-agreement-min=" << shadow.mMinLightAgreement
-                                 << " live-visits/camera-hidden/hidden-2048/hidden-ground/no-floor/untestable="
-                                 << counts(shadow.mLive)
-                                 << " paged-visits/camera-hidden/hidden-2048/hidden-ground/no-floor/untestable="
-                                 << counts(shadow.mPaged);
+                Log(Debug::Info)
+                    << "OcclusionDiagnostics: shadow-caster-measure previous-sample sampled=" << shadow.mSampled
+                    << " skipping=" << shadow.mSkipping << " passes=" << shadow.mPasses
+                    << " rejected-passes=" << shadow.mRejectedPasses << " pass-us=" << shadow.mPassNanoseconds / 1000
+                    << " test-us=" << shadow.mTestNanoseconds / 1000 << " tested-casters=" << shadow.mTestedCasters
+                    << " mean-ground-sweep="
+                    << (shadow.mGroundSweeps != 0 ? static_cast<long>(shadow.mGroundSweepSum / shadow.mGroundSweeps)
+                                                  : 0L)
+                    << " light-agreement-min=" << shadow.mMinLightAgreement
+                    << " live-visits/camera-hidden/hidden-ground/no-floor/untestable=" << counts(shadow.mLive)
+                    << " paged-visits/camera-hidden/hidden-ground/no-floor/untestable=" << counts(shadow.mPaged);
                 mHasReportedFrameSummary = true;
                 mTerrainCellsBuilt = 0;
             }
         }
-
     }
 
-    CellOcclusionCallback::CellOcclusionCallback(
-        SceneUtil::OcclusionCuller* culler, float occluderMinRadius, float occluderMaxRadius,
-        float occluderShrinkFactor, bool enableStaticOccluders)
+    CellOcclusionCallback::CellOcclusionCallback(SceneUtil::OcclusionCuller* culler, float occluderMinRadius,
+        float occluderMaxRadius, float occluderShrinkFactor, bool enableStaticOccluders)
         : mCuller(culler)
         , mOccluderMinRadius(occluderMinRadius)
         , mOccluderMaxRadius(occluderMaxRadius)
@@ -656,8 +645,7 @@ namespace MWRender
 
     void CellOcclusionCallback::operator()(osg::Group* node, osgUtil::CullVisitor* cv)
     {
-        const auto bypassOcclusion = [](osg::Node* child)
-        {
+        const auto bypassOcclusion = [](osg::Node* child) {
             bool skipOcclusion = false;
             child->getUserValue("skipOcclusion", skipOcclusion);
             return skipOcclusion || (child->getNodeMask() & Mask_Actor) != 0;

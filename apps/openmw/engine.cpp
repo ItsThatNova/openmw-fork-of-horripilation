@@ -42,6 +42,7 @@
 #include <components/stereo/stereomanager.hpp>
 
 #include <components/sceneutil/glextensions.hpp>
+#include <components/sceneutil/occlusionculling.hpp>
 #include <components/sceneutil/workqueue.hpp>
 
 #include <components/files/configurationmanager.hpp>
@@ -1138,7 +1139,7 @@ void OMW::Engine::prepareEngine()
     Loading::Listener* listener = MWBase::Environment::get().getWindowManager()->getLoadingScreen();
     Loading::AsyncListener asyncListener(*listener);
     const bool precachePlanes = Settings::camera().mOcclusionCulling && Settings::camera().mOcclusionCullingPlanes
-        && !Stereo::getStereo();
+        && SceneUtil::OcclusionCuller::isSupported() && !Stereo::getStereo();
     const bool cacheDirectionalArea = Settings::camera().mOcclusionCullingEarlyPlanes;
     const bool cacheSupplementalMeshes = cacheDirectionalArea && Settings::camera().mOcclusionCullingSupplementalMeshes;
     std::atomic_bool canceledPrecache{ false };
@@ -1146,9 +1147,8 @@ void OMW::Engine::prepareEngine()
         mWorld->loadData(mFileCollections, mContentFiles, mGroundcoverFiles, mEncoder.get(), &asyncListener);
         if (!precachePlanes)
             return {};
-        return MWRender::Objects::precacheOcclusionPlanes(
-            *mResourceSystem, mWorld->getStore(), asyncListener, canceledPrecache, cacheDirectionalArea,
-            cacheSupplementalMeshes);
+        return MWRender::Objects::precacheOcclusionPlanes(*mResourceSystem, mWorld->getStore(), asyncListener,
+            canceledPrecache, cacheDirectionalArea, cacheSupplementalMeshes);
     });
 
     const auto pumpPrecacheQuit = [&] {

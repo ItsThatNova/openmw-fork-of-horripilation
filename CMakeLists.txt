@@ -52,7 +52,16 @@ option(BUILD_WITH_CODE_COVERAGE "Enable code coverage with gconv" OFF)
 option(BUILD_COMPONENTS_TESTS   "Build components library tests" OFF)
 option(BUILD_BENCHMARKS         "Build benchmarks with Google Benchmark" OFF)
 option(BUILD_NAVMESHTOOL        "Build navmesh tool" ON)
-option(BUILD_OCCLUSIONPLANEDUMP "Build development-only offline occlusion plane dump" OFF)
+
+# Software occlusion culling uses Intel Masked Occlusion Culling (extern/maskedoc), which is written with x86 SIMD
+# intrinsics (SSE2, AVX2, AVX-512) and builds only for x86-64. Elsewhere the library is left out and the occlusion
+# settings have no effect; see FORK-NOTES.md for what an ARM port would need.
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND NOT CMAKE_OSX_ARCHITECTURES MATCHES "arm64")
+    set(OPENMW_USE_MOC_DEFAULT ON)
+else()
+    set(OPENMW_USE_MOC_DEFAULT OFF)
+endif()
+option(OPENMW_USE_MOC "Build software occlusion culling with Intel Masked Occlusion Culling (x86-64 only)" ${OPENMW_USE_MOC_DEFAULT})
 option(BUILD_BULLETOBJECTTOOL   "Build Bullet object tool" ON)
 option(BUILD_OPENCS_TESTS       "Build OpenMW Construction Set tests" OFF)
 option(BUILD_OPENMW_TESTS       "Build OpenMW tests" OFF)
@@ -794,10 +803,6 @@ endif()
 
 if (BUILD_NAVMESHTOOL)
     add_subdirectory(apps/navmeshtool)
-endif()
-
-if (BUILD_OCCLUSIONPLANEDUMP)
-    add_subdirectory(apps/occlusionplanedump)
 endif()
 
 if (BUILD_BULLETOBJECTTOOL)

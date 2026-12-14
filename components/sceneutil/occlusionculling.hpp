@@ -144,17 +144,15 @@ namespace SceneUtil
 
     /// Shadow caster culling after Bittner et al., "Shadow Caster Culling for Efficient Shadow Mapping" (2011), in
     /// camera space only: a caster is skippable when its bounds swept along the sunlight down to the lowest terrain
-    /// beneath the sweep are hidden in the main view's occlusion buffer. Trial 26 measures it on diagnostics sample
-    /// frames; Trial 27 skips such casters when "occlusion culling shadow casters" is on (counts then show skips).
+    /// beneath the sweep are hidden in the main view's occlusion buffer. Such casters are skipped when "occlusion
+    /// culling shadow casters" is on; diagnostics sample frames count them either way.
     struct ShadowCasterCounts
     {
         unsigned int mVisits = 0; // In a shadow map's frustum (counted once per map)
         unsigned int mCameraHidden = 0; // The caster's own bounds are occluded or off screen
-        unsigned int mHiddenLongDrop = 0; // Trial 20 rule: swept bounds hidden with a fixed 2048-unit drop
         unsigned int mHiddenGround = 0; // Swept down to the terrain floor, hidden
         unsigned int mNoFloor = 0; // Camera-hidden, but the terrain under the sweep is not known
         unsigned int mUntestable = 0; // Low sun, too long, or crossing the near plane
-        std::uint64_t mLongDropSkipNanoseconds = 0; // Traversal time of visits the 2048 rule would skip
         std::uint64_t mGroundSkipNanoseconds = 0; // Traversal time of visits the ground rule would skip
     };
 
@@ -186,9 +184,8 @@ namespace SceneUtil
     /// What a shadow caster's test decided; the same for every shadow map of a frame.
     struct ShadowCasterVerdict
     {
-        bool mLongDropSkip = false;
         bool mGroundSkip = false;
-        bool skippable() const { return mLongDropSkip || mGroundSkip; }
+        bool skippable() const { return mGroundSkip; }
     };
 
     /// Wraps Intel's Masked Software Occlusion Culling library.
@@ -207,13 +204,12 @@ namespace SceneUtil
         void endFrame();
 
         /// Rasterize world-space triangles as occluders into the depth buffer.
-        void rasterizeOccluder(const std::vector<osg::Vec3f>& worldPositions,
-            const std::vector<unsigned int>& indices);
+        void rasterizeOccluder(const std::vector<osg::Vec3f>& worldPositions, const std::vector<unsigned int>& indices);
 
         /// Produces the terrain occluder mesh. Called on the worker thread; it must touch only data the worker owns
         /// for the duration of the job.
-        using TerrainMeshSource = std::function<bool(
-            const std::vector<osg::Vec3f>*& positions, const std::vector<unsigned int>*& indices)>;
+        using TerrainMeshSource
+            = std::function<bool(const std::vector<osg::Vec3f>*& positions, const std::vector<unsigned int>*& indices)>;
 
         /// Create the terrain worker thread and its separate depth buffer. Call once during setup, before any
         /// frame. Returns false, leaving terrain rasterization on the cull thread, if either cannot be created.
@@ -258,7 +254,7 @@ namespace SceneUtil
         bool testVisibleAABB(
             const osg::BoundingBox& worldBB, OcclusionTestType testType = OcclusionTestType::LiveObjectBounds) const;
 
-        /// Shadow caster tests (Trial 26 measurement, Trial 27 culling). The main frame's buffer and view-projection
+        /// Shadow caster tests. The main frame's buffer and view-projection
         /// stay intact after endFrame() until the next beginFrame(), so the main view's shadow passes, which OSG
         /// culls right after the main view in the same frame, are tested against the complete buffer.
         /// Direction the sunlight travels, in world space. Update thread, before cull.
@@ -309,6 +305,9 @@ namespace SceneUtil
         }
         bool testVisiblePagedChunk(const osg::BoundingBox& worldBB, PagedChunkOcclusionStats* sample) const;
 
+        /// False in builds without Intel Masked Occlusion Culling (OPENMW_USE_MOC off, e.g. on ARM).
+        static bool isSupported();
+        /// False when the occlusion buffer could not be created; the culler then does nothing.
         bool isActive() const { return mMOC != nullptr; }
         bool isFrameActive() const { return mFrameActive; }
         void setDiagnosticsEnabled(bool enabled) { mDiagnosticsEnabled = enabled; }

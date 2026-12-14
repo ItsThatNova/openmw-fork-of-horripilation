@@ -640,7 +640,11 @@ else()
 endif()
 
 target_link_libraries(components ${BULLET_LIBRARIES})
-target_link_libraries(components maskedoc)
+if (OPENMW_USE_MOC)
+    target_link_libraries(components maskedoc)
+    # Only the culler includes Intel's header; everything else asks OcclusionCuller::isSupported().
+    set_property(SOURCE sceneutil/occlusionculling.cpp APPEND PROPERTY COMPILE_DEFINITIONS OPENMW_USE_MOC)
+endif()
 
 if (USE_QT)
     add_library(components_qt STATIC ${COMPONENT_QT_FILES})

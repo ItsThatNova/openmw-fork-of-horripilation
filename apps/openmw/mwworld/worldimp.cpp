@@ -884,8 +884,7 @@ namespace MWWorld
     {
         const MWWorld::Cell* destinationCell = getWorldModel().getCell(cellId).getCell();
         bool exteriorCell = destinationCell->isExterior();
-        mRendering->setOcclusionCullingWorldspace(
-            exteriorCell ? destinationCell->getWorldSpace() : ESM::RefId{});
+        mRendering->setOcclusionCullingWorldspace(exteriorCell ? destinationCell->getWorldSpace() : ESM::RefId{});
 
         mPhysics->clearQueuedMovement();
         mDiscardMovements = true;

@@ -130,8 +130,7 @@ namespace Shader
 
         bool isHex(std::string_view value)
         {
-            return std::ranges::all_of(
-                value, [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+            return std::ranges::all_of(value, [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
         }
 
         // Only files and directories the cache itself would have named are ever touched.
@@ -312,8 +311,8 @@ namespace Shader
         return true;
     }
 
-    void ProgramBinaryCache::link(osg::State& state, osg::Program& program,
-        osg::Program::PerContextProgram& variant, const std::function<void()>& compileFromSource)
+    void ProgramBinaryCache::link(osg::State& state, osg::Program& program, osg::Program::PerContextProgram& variant,
+        const std::function<void()>& compileFromSource)
     {
         // Unlike OSG, do not go on to compile the shaders: those of a program from the cache never were.
         if (!variant.needsLink())
@@ -745,7 +744,7 @@ namespace Shader
         const std::shared_ptr<ProgramBinaryCache> cache = mCache.lock();
         if (cache == nullptr || getNumShaders() == 0)
             return osg::Program::compileGLObjects(state);
-        cache->link(state, const_cast<CachedProgram&>(*this), *getPCP(state),
-            [&] { osg::Program::compileGLObjects(state); });
+        cache->link(
+            state, const_cast<CachedProgram&>(*this), *getPCP(state), [&] { osg::Program::compileGLObjects(state); });
     }
 }
