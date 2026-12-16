@@ -62,6 +62,7 @@
 #include <components/sceneutil/screencapture.hpp>
 #include <components/sceneutil/unrefqueue.hpp>
 #include <components/sceneutil/util.hpp>
+#include <components/sceneutil/vertexarrayobject.hpp>
 
 #include <components/shader/shadermanager.hpp>
 
@@ -866,6 +867,8 @@ void OMW::Engine::createWindow()
     osg::ref_ptr<IdentifyOpenGLOperation> identifyOp = new IdentifyOpenGLOperation();
     realizeOperations->add(identifyOp);
     realizeOperations->add(new SceneUtil::GetGLExtensionsOperation());
+    if (Settings::models().mUseVertexBuffers && Settings::models().mUseVertexArrayObjects)
+        realizeOperations->add(new SceneUtil::InitializeVertexArrayObjectsOperation());
 
     if (Debug::shouldDebugOpenGL())
         realizeOperations->add(new Debug::EnableGLDebugOperation());

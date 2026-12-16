@@ -2,6 +2,8 @@
 #define OPENMW_COMPONENTS_SCENEUTIL_VERTEXARRAYOBJECT_H
 
 #include <osg/Geometry>
+#include <osg/GraphicsContext>
+#include <osg/GraphicsThread>
 #include <osg/State>
 #include <osg/VertexArrayState>
 
@@ -41,11 +43,59 @@ namespace SceneUtil
         }
     };
 
+    /// Releases the vertex array object a geometry already has before making a new one.
+    /// osg::Geometry::compileGLObjects always makes one and drops the previous one without deleting it. That happens
+    /// when a geometry is drawn before it is compiled, or compiled more than once.
+    class VertexArrayObjectCreateCallback : public osg::Drawable::CreateVertexArrayStateCallback
+    {
+    public:
+        VertexArrayObjectCreateCallback() = default;
+        VertexArrayObjectCreateCallback(const VertexArrayObjectCreateCallback& copy, const osg::CopyOp& copyop)
+            : osg::Object(copy, copyop)
+            , osg::Drawable::CreateVertexArrayStateCallback(copy, copyop)
+        {
+        }
+
+        META_Object(SceneUtil, VertexArrayObjectCreateCallback)
+
+        osg::VertexArrayState* createVertexArrayStateImplementation(
+            osg::RenderInfo& renderInfo, const osg::Drawable* drawable) const override
+        {
+            const osg::ref_ptr<osg::VertexArrayState>& previous
+                = drawable->getVertexArrayStateList()[renderInfo.getContextID()];
+            if (previous.valid())
+                previous->release();
+            return drawable->createVertexArrayStateImplementation(renderInfo);
+        }
+    };
+
+    /// Makes OSG create its manager of deleted vertex array objects while no other thread uses the graphics context.
+    /// Otherwise the first deletion creates it, without a lock, on whichever thread unloads a model first.
+    class InitializeVertexArrayObjectsOperation : public osg::GraphicsOperation
+    {
+    public:
+        InitializeVertexArrayObjectsOperation()
+            : osg::GraphicsOperation("InitializeVertexArrayObjectsOperation", false)
+        {
+        }
+
+        void operator()(osg::GraphicsContext* graphicsContext) override
+        {
+            // Has no OpenGL object, so there is nothing to delete
+            const osg::ref_ptr<osg::VertexArrayState> empty = new osg::VertexArrayState(graphicsContext->getState());
+            empty->release();
+        }
+    };
+
+    /// @note Do not replace the draw callback of the geometry afterwards: the vertex array object would stay bound.
+    /// Call disableVertexArrayObject first.
     inline void enableVertexArrayObject(osg::Geometry& geometry)
     {
-        static const osg::ref_ptr<VertexArrayObjectDrawCallback> callback = new VertexArrayObjectDrawCallback;
+        static const osg::ref_ptr<VertexArrayObjectDrawCallback> drawCallback = new VertexArrayObjectDrawCallback;
+        static const osg::ref_ptr<VertexArrayObjectCreateCallback> createCallback = new VertexArrayObjectCreateCallback;
         geometry.setUseVertexArrayObject(true);
-        geometry.setDrawCallback(callback.get());
+        geometry.setDrawCallback(drawCallback.get());
+        geometry.setCreateVertexArrayStateCallback(createCallback.get());
     }
 
     inline bool hasVertexArrayObjectDrawCallback(const osg::Drawable& drawable)
@@ -58,6 +108,7 @@ namespace SceneUtil
         geometry.setUseVertexArrayObject(false);
         if (hasVertexArrayObjectDrawCallback(geometry))
             geometry.setDrawCallback(nullptr);
+        geometry.setCreateVertexArrayStateCallback(nullptr);
     }
 }
 

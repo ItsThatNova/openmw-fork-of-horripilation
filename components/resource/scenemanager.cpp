@@ -50,6 +50,8 @@
 #include <components/sceneutil/depth.hpp>
 #include <components/sceneutil/lightmanager.hpp>
 #include <components/sceneutil/optimizer.hpp>
+#include <components/sceneutil/morphgeometry.hpp>
+#include <components/sceneutil/riggeometry.hpp>
 #include <components/sceneutil/riggeometryosgaextension.hpp>
 #include <components/sceneutil/templateref.hpp>
 #include <components/sceneutil/util.hpp>
@@ -122,15 +124,32 @@ namespace
             // Subclasses handle their own buffers
             if (typeid(geometry) != typeid(osg::Geometry))
                 return;
-            geometry.setUseDisplayList(false);
-            geometry.setUseVertexBufferObjects(true);
+            useVertexBuffers(&geometry);
             // A vertex array object saves nothing when the arrays may change every frame
             if (mUseVertexArrayObjects && geometry.getDataVariance() != osg::Object::DYNAMIC
                 && geometry.getDrawCallback() == nullptr)
                 SceneUtil::enableVertexArrayObject(geometry);
         }
 
+        void apply(osg::Drawable& drawable) override
+        {
+            // Object paging draws the source geometry of these in distant chunks. No vertex array object here: the
+            // animated copies are cloned from the source and would inherit it.
+            if (const auto* rig = dynamic_cast<const SceneUtil::RigGeometry*>(&drawable))
+                useVertexBuffers(rig->getSourceGeometry());
+            else if (const auto* morph = dynamic_cast<const SceneUtil::MorphGeometry*>(&drawable))
+                useVertexBuffers(morph->getSourceGeometry());
+        }
+
     private:
+        static void useVertexBuffers(const osg::ref_ptr<osg::Geometry>& geometry)
+        {
+            if (geometry == nullptr)
+                return;
+            geometry->setUseDisplayList(false);
+            geometry->setUseVertexBufferObjects(true);
+        }
+
         bool mUseVertexArrayObjects;
     };
 
