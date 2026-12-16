@@ -140,6 +140,7 @@ Models Settings
    :type: boolean
    :range: true, false
    :default: true
+   :location: :bdg-success:`Launcher > Settings > Visuals > Performance`
 
    Keep the geometry of models in vertex buffers instead of display lists.
    Some drivers take long to build a display list, which shows as a hitch when new models come into range.
@@ -152,6 +153,7 @@ Models Settings
    :type: boolean
    :range: true, false
    :default: true
+   :location: :bdg-success:`Launcher > Settings > Visuals > Performance`
 
    Also give the geometry of models a vertex array object each, which can lower the processor time of drawing.
    Has no effect unless "use vertex buffers" is on.

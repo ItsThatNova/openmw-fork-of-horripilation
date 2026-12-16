@@ -245,6 +245,7 @@ Shaders Settings
    :type: boolean
    :range: true, false
    :default: false
+   :location: :bdg-success:`Launcher > Settings > Visuals > Performance`
 
    Keeps compiled shader programs in the ``shader-cache`` directory of the user data directory.
    Later sessions load them from there instead of compiling them again, which shortens the stutter when they are first needed.

@@ -291,6 +291,14 @@ bool Launcher::SettingsPage::loadSettings()
         loadSettingBool(Settings::fog().mExponentialFog, *exponentialFogCheckBox);
         loadSettingBool(Settings::fog().mSkyBlending, *skyBlendingCheckBox);
         skyBlendingStartComboBox->setValue(Settings::fog().mSkyBlendingStart);
+
+        connect(occlusionCullingCheckBox, &QCheckBox::toggled, this, &SettingsPage::slotOcclusionCullingToggled);
+        loadSettingBool(Settings::camera().mOcclusionCulling, *occlusionCullingCheckBox);
+        slotOcclusionCullingToggled(occlusionCullingCheckBox->isChecked());
+        loadSettingBool(Settings::camera().mOcclusionCullingPlanes, *occlusionCullingPlanesCheckBox);
+        loadSettingBool(Settings::camera().mOcclusionCullingShadowCasters, *occlusionCullingShadowCastersCheckBox);
+        loadSettingBool(Settings::models().mUseVertexBuffers, *vertexBuffersCheckBox);
+        loadSettingBool(Settings::shaders().mProgramCache, *programCacheCheckBox);
     }
 
     // Audio
@@ -532,6 +540,18 @@ void Launcher::SettingsPage::saveSettings()
         saveSettingBool(*exponentialFogCheckBox, Settings::fog().mExponentialFog);
         saveSettingBool(*skyBlendingCheckBox, Settings::fog().mSkyBlending);
         Settings::fog().mSkyBlendingStart.set(skyBlendingStartComboBox->value());
+        saveSettingBool(*occlusionCullingCheckBox, Settings::camera().mOcclusionCulling);
+        saveSettingBool(*occlusionCullingPlanesCheckBox, Settings::camera().mOcclusionCullingPlanes);
+        saveSettingBool(*occlusionCullingShadowCastersCheckBox, Settings::camera().mOcclusionCullingShadowCasters);
+        saveSettingBool(*programCacheCheckBox, Settings::shaders().mProgramCache);
+
+        // One checkbox for both settings. Leave them alone unless it was changed, to keep a manual combination.
+        const bool wantVertexBuffers = vertexBuffersCheckBox->checkState() == Qt::Checked;
+        if (wantVertexBuffers != Settings::models().mUseVertexBuffers)
+        {
+            Settings::models().mUseVertexBuffers.set(wantVertexBuffers);
+            Settings::models().mUseVertexArrayObjects.set(wantVertexBuffers);
+        }
     }
 
     // Audio
@@ -650,6 +670,12 @@ void Launcher::SettingsPage::slotDistantLandToggled(bool checked)
 {
     activeGridObjectPagingCheckBox->setEnabled(checked);
     objectPagingMinSizeComboBox->setEnabled(checked);
+}
+
+void Launcher::SettingsPage::slotOcclusionCullingToggled(bool checked)
+{
+    occlusionCullingPlanesCheckBox->setEnabled(checked);
+    occlusionCullingShadowCastersCheckBox->setEnabled(checked);
 }
 
 void Launcher::SettingsPage::slotOpenFile(QTreeWidgetItem* item)

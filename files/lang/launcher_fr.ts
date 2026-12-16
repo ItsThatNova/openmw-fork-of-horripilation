@@ -1398,5 +1398,49 @@ Les logs et préférences modifiées y seront sauvegardés.</translation>
         <source>Active Config Directories</source>
         <translation>Dossier de configuration actif</translation>
     </message>
+    <message>
+        <source>Performance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Skip drawing objects that are hidden behind terrain and buildings. Works outdoors only. Try turning this off if objects disappear when they should be visible.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Occlusion Culling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Use buildings and other large static models, not only terrain, to find hidden objects. Every static model is read each time the game starts, so turning this off makes the game start faster, especially with many mods, but fewer hidden objects are skipped.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buildings Hide Objects Behind Them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Skip drawing the sun shadows of objects when the whole shadow is out of sight. Only used with terrain shadows enabled. Try turning this off if shadows are missing or cut off.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skip Hidden Shadows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Keep models in vertex buffers instead of display lists, and use vertex array objects to draw them. This avoids stutter with some graphics drivers when new models appear. Try turning this off if models flicker or are missing, or if the game runs worse.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smooth Model Loading</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Save compiled shaders to disk so that they load faster the next time. Try turning this on if the game stutters after loading a save, even when you have played with the same settings before.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shader Cache</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>

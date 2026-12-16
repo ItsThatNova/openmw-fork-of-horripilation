@@ -36,6 +36,7 @@ namespace Launcher
         void slotPostProcessToggled(bool checked);
         void slotSkyBlendingToggled(bool checked);
         void slotDistantLandToggled(bool checked);
+        void slotOcclusionCullingToggled(bool checked);
         void slotControllerMenusToggled(bool checked);
         void slotOpenFile(QTreeWidgetItem* item);
 

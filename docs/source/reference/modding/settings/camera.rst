@@ -121,6 +121,7 @@ Camera Settings
    :type: boolean
    :range: true, false
    :default: true
+   :location: :bdg-success:`Launcher > Settings > Visuals > Performance`
 
    Skips drawing objects that are completely hidden behind terrain or large static meshes.
    Works in exteriors only, and only in x86-64 builds without stereo rendering; otherwise it has no effect.
@@ -139,6 +140,7 @@ Camera Settings
    :type: boolean
    :range: true, false
    :default: true
+   :location: :bdg-success:`Launcher > Settings > Visuals > Performance`
 
    Lets flat, opaque faces of static meshes, such as walls, hide objects behind them.
 
@@ -193,6 +195,7 @@ Camera Settings
    :type: boolean
    :range: true, false
    :default: true
+   :location: :bdg-success:`Launcher > Settings > Visuals > Performance`
 
    Skips shadow casters whose whole shadow is hidden from the camera. Actors and doors always cast shadows.
    Needs shadows, terrain shadows and :ref:`occlusion culling terrain` to be on when the game starts.
