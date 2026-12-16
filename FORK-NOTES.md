@@ -21,6 +21,7 @@ every modification.
 | Add an optional vertex array object per model geometry | ItsThatNova | 2026-12 | `[Models] use vertex array objects` setting |
 | Fix vertex array object leaks and cover paged skinned models | ItsThatNova | 2026-12 | Corrections from a review of the two changes above |
 | Use vertex buffers and vertex array objects by default | ItsThatNova | 2026-12 | Settings defaults and documentation |
+| Launcher: add a Performance page for the settings of this fork | ItsThatNova | 2026-12 | On/off switches under Settings > Visuals > Performance |
 
 Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
 default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and
@@ -30,6 +31,10 @@ Shadow caster culling only does anything when shadows and terrain shadows are on
 OpenMW leaves off.
 
 ### Settings
+
+The main switches are in the OpenMW Launcher under Settings > Visuals > Performance. *Smooth Model
+Loading* there turns vertex buffers and vertex array objects on or off together. Changes apply the next
+time the game starts.
 
 - `[Camera] occlusion culling` turns occlusion culling on or off. The other `occlusion ...` settings
   default to the tested combination (terrain, mesh planes, early planes, supplemental meshes,
