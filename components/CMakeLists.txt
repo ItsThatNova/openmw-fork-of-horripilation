@@ -642,8 +642,9 @@ endif()
 target_link_libraries(components ${BULLET_LIBRARIES})
 if (OPENMW_USE_MOC)
     target_link_libraries(components maskedoc)
-    # Only the culler includes Intel's header; everything else asks OcclusionCuller::isSupported().
-    set_property(SOURCE sceneutil/occlusionculling.cpp APPEND PROPERTY COMPILE_DEFINITIONS OPENMW_USE_MOC)
+    # The culler detects the library by its header, which is on the include path only when linked here. A compile
+    # definition would not do: on the source file it is lost in OPENMW_UNITY_BUILD, and on the target it breaks the
+    # precompiled header the applications share with components.
 endif()
 
 if (USE_QT)

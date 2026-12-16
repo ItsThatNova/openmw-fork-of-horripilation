@@ -15,7 +15,8 @@ every modification.
 | Occlusion culling: correctness fixes, more occluders, shadow caster culling | ItsThatNova | 2026-12 | Camera-pass-only culling, conservative tests, building and terrain occluders, paged chunk culling, optional shadow caster culling, adapted to RC2 |
 | Fix unset light count when clustered lighting is on | ItsThatNova | 2026-12 | One-line fix for an uninitialised value in `components/sceneutil/lightmanager.cpp` |
 | Add optional saved shader program cache | ItsThatNova | 2026-12 | `[Shaders] program cache` setting |
-| Occlusion culling: x86-64 build guard and clean-up | ItsThatNova | 2026-12 | Builds without the occlusion library on other processors; settings defaults and documentation |
+| Occlusion culling: x86-64 build guard, defaults on, clean-up | ItsThatNova | 2026-12 | Builds without the occlusion library on other processors; settings defaults and documentation |
+| Occlusion culling: fixes from the pre-release review | ItsThatNova | 2026-12 | Corrections for unusual terrain settings, particles, billboards, stereo and other builds; bounding box occluders removed |
 
 Occlusion culling and shadow caster culling are **on by default**; set `occlusion culling = false`
 in `settings.cfg` to get stock behaviour back. The shader program cache is off by default.
@@ -28,18 +29,38 @@ OpenMW leaves off.
   default to the tested combination (terrain, mesh planes, early planes, supplemental meshes,
   paged chunks, camera near clip, worker-thread terrain), so this one switch is normally all you
   need.
-  Each is described in `files/settings-default.cfg`.
+  Each is described in `files/settings-default.cfg` and
+  `docs/source/reference/modding/settings/camera.rst`.
+- `[Camera] occlusion culling planes` reads every static mesh each time the game starts. With a
+  large mod list (about 21,000 meshes) this took 14 seconds on a fast 8-core desktop processor. Turn it
+  off for a faster start, at the cost of buildings no longer hiding what is behind them.
 - `[Camera] occlusion culling shadow casters` turns shadow caster culling on or off. It needs occlusion
   culling, terrain occlusion, shadows and terrain shadows to be on when the game starts.
 - `[Camera] occlusion culling diagnostics` logs statistics and timings every few seconds.
 - `[Shaders] program cache` turns on the saved shader cache (see
   `docs/source/reference/modding/settings/shaders.rst`).
 
+### Known limits
+
+- Gaps narrower than one pixel of the occlusion buffer (about 2.5 screen pixels at 2560x1440) can
+  be missed, so an object seen only through such a gap can disappear.
+- Occlusion culling is off in stereo.
+- Soft shadow edges of hidden casters can be cut off with a very long or unlimited shadow distance, a
+  very low shadow map resolution, or replacement shaders that blur shadows widely. Turn off
+  `occlusion culling shadow casters` if you see that.
+- On Linux and macOS, do not run two copies of the game at once with the shader program cache on: each
+  can delete the other's saved programs.
+
+## Platforms
+
+Only **Windows x86-64** builds made with Visual Studio 2022 have been built and tested. Linux and
+Intel Mac builds are set up to include occlusion culling too, but are untested. If the library
+causes trouble there, configure with `-DOPENMW_USE_MOC=OFF`.
+
 ## Processor support (ARM)
 
-Occlusion culling, and with it shadow caster culling, works only in **x86-64** builds (Windows,
-Linux, Intel Macs). The rest of the fork, including the shader cache, works everywhere stock
-OpenMW does.
+Occlusion culling, and with it shadow caster culling, works only in **x86-64** builds. Nothing else
+in this fork depends on the processor.
 
 The reason is Intel's library in `extern/maskedoc`: it is written directly with x86 SIMD
 instructions (SSE2, SSE4.1, AVX2 and AVX-512 through `immintrin.h`) and picks between them with
@@ -51,7 +72,7 @@ Apple Silicon and ARM Linux. When it is off:
 - `extern/maskedoc` is not built or linked.
 - `components/sceneutil/occlusionculling.cpp` compiles against a stand-in,
   `components/sceneutil/mocunavailable.hpp`, whose `Create()` always fails.
-- If `occlusion culling` is on, the game logs a warning at startup and runs exactly as with it off.
+- If `occlusion culling` is on, the game notes that in its log at startup and runs exactly as with it off.
   Startup plane precaching is skipped too.
 
 ### Porting it to ARM
@@ -67,16 +88,24 @@ merge, `RenderTriangles`, `TestRect`, `ComputePixelDepthBuffer` and `GetImplemen
      AVX2 and AVX-512; or
    - use a third-party ARM port of Masked Occlusion Culling, if its license is compatible with the
      GPL-3.0 (Apache-2.0 is).
-2. **Replace the CPU detection.** `DetectCPUFeatures` in `MaskedOcclusionCulling.cpp` calls
-   `__cpuidex`; on ARM it should simply return the NEON implementation, since every 64-bit ARM
-   processor has NEON.
-3. **Fix the build flags.** `extern/maskedoc/CMakeLists.txt` passes `-msse2`, `-mavx2` and
-   `-mavx512f`. On ARM, build only the main file without those flags.
-4. **Allow the option.** Widen the processor check in the top-level `CMakeLists.txt` that sets
+2. **Replace the x86 parts of `CompilerSpecific.inl`.** It includes `cpuid.h` and `immintrin.h` (or
+   `intrin.h` on Windows) and contains inline `xgetbv` assembly. On ARM, include the NEON or
+   translation header instead and leave out `__cpuidex` and `_xgetbv`. `memalign` and `malloc.h` may
+   also need replacing on macOS.
+3. **Replace the CPU detection.** `DetectCPUFeatures` in `MaskedOcclusionCulling.cpp` calls
+   `__cpuidex`. Every 64-bit ARM processor has NEON, so on ARM it can return a fixed value: `SSE41`
+   for a translated SSE4.1 path, or a new value added to the `Implementation` enum in
+   `MaskedOcclusionCulling.h`.
+4. **Remove the AVX versions.** `Create()` in the same file calls the AVX2 and AVX-512 factories.
+   Leave those calls and their declarations out on ARM, or the link fails.
+5. **Fix the build flags.** `extern/maskedoc/CMakeLists.txt` passes x86 flags (`-msse4.1`, `-mavx2`,
+   `-mavx512f` and others, or `/arch:` with Visual Studio). On ARM, build only the main file, without
+   them.
+6. **Allow the option.** Widen the processor check in the top-level `CMakeLists.txt` that sets
    `OPENMW_USE_MOC_DEFAULT`, or configure with `-DOPENMW_USE_MOC=ON`.
-5. **Test it.** The library's own results must match the x86 build. Compare the occlusion buffer
-   with `occlusion debug overlay = true`, and check for objects disappearing while they should be
-   visible.
+7. **Test it.** Compare the occlusion buffer with an x86 build using
+   `occlusion debug overlay = true`. Small rounding differences are expected, because ARM compilers
+   may combine multiplications and additions. What matters is that nothing visible disappears.
 
 Modified Intel files must carry a notice saying they were changed (Apache-2.0, section 4(b)).
 
@@ -97,7 +126,8 @@ Modified Intel files must carry a notice saying they were changed (Apache-2.0, s
   version 3**. See `LICENSE`.
 - `extern/maskedoc` is Copyright 2017 Intel Corporation and licensed under the **Apache License
   2.0**. See `extern/maskedoc/license.txt`.
-- Other bundled third-party files keep their own licenses, as listed in `README.md`.
+- Other bundled third-party files keep their own licenses and notices. `README.md` lists those
+  of the fonts.
 
 If you distribute builds of this fork, the GPL requires you to make the matching source code
 available and to keep these license files and notices.

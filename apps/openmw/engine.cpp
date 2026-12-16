@@ -964,7 +964,7 @@ void OMW::Engine::setWindowIcon()
     }
 }
 
-void OMW::Engine::prepareEngine()
+bool OMW::Engine::prepareEngine()
 {
     mStateManager = std::make_unique<MWState::StateManager>(mCfgMgr.getUserDataPath() / "saves", mContentFiles);
     mEnvironment.setStateManager(*mStateManager);
@@ -1196,7 +1196,7 @@ void OMW::Engine::prepareEngine()
     if (canceledPrecache.load(std::memory_order_relaxed))
     {
         Log(Debug::Info) << "OcclusionPlanes: startup canceled";
-        return;
+        return false;
     }
 
     mWorld->init(mMaxRecastLogLevel, mViewer, std::move(rootNode), mWorkQueue, *mUnrefQueue);
@@ -1227,6 +1227,7 @@ void OMW::Engine::prepareEngine()
     // starts a separate lua thread if "lua num threads" > 0
     mFrameStats = std::make_unique<OsgFrameStats>(mViewer->getViewerStats());
     mLuaWorker = std::make_unique<MWLua::Worker>(*mLuaManager);
+    return true;
 }
 
 // Initialise and enter main loop.
@@ -1260,9 +1261,13 @@ void OMW::Engine::go()
 
     mEnvironment.setFrameRateLimit(Settings::video().mFramerateLimit);
 
-    prepareEngine();
-    if (mStateManager->hasQuitRequest() || mViewer->done())
+    if (!prepareEngine())
+    {
+        // No world or Lua scripts were started, so only the user settings can have changed.
+        Settings::Manager::saveUser(mCfgMgr.getUserConfigPath() / "settings.cfg");
+        Settings::ShaderManager::get().save();
         return;
+    }
 
 #ifdef _WIN32
     const auto* statsFile = _wgetenv(L"OPENMW_OSG_STATS_FILE");

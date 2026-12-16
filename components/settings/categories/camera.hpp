@@ -29,7 +29,6 @@ namespace Settings
         SettingValue<bool> mReverseZ{ mIndex, "Camera", "reverse z" };
         SettingValue<bool> mOcclusionCulling{ mIndex, "Camera", "occlusion culling" };
         SettingValue<bool> mOcclusionCullingTerrain{ mIndex, "Camera", "occlusion culling terrain" };
-        SettingValue<bool> mOcclusionCullingStatics{ mIndex, "Camera", "occlusion culling statics" };
         SettingValue<bool> mOcclusionCullingPlanes{ mIndex, "Camera", "occlusion culling planes" };
         SettingValue<bool> mOcclusionCullingEarlyPlanes{ mIndex, "Camera", "occlusion culling early planes" };
         SettingValue<bool> mOcclusionCullingSupplementalMeshes{ mIndex, "Camera",
@@ -47,12 +46,6 @@ namespace Settings
             makeClampSanitizerInt(0, 6) };
         SettingValue<int> mOcclusionTerrainRadius{ mIndex, "Camera", "occlusion terrain radius",
             makeClampSanitizerInt(1, 20) };
-        SettingValue<float> mOcclusionOccluderMinRadius{ mIndex, "Camera", "occlusion occluder min radius",
-            makeClampSanitizerFloat(50.0f, 50000.0f) };
-        SettingValue<float> mOcclusionOccluderMaxRadius{ mIndex, "Camera", "occlusion occluder max radius",
-            makeClampSanitizerFloat(500.0f, 100000.0f) };
-        SettingValue<float> mOcclusionOccluderShrinkFactor{ mIndex, "Camera", "occlusion occluder shrink factor",
-            makeClampSanitizerFloat(0.1f, 2.0f) };
         SettingValue<bool> mOcclusionDebugOverlay{ mIndex, "Camera", "occlusion debug overlay" };
     };
 }

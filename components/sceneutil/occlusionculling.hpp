@@ -108,8 +108,6 @@ namespace SceneUtil
         unsigned int mRectQueries = 0;
         unsigned int mTerrainTrianglesSubmitted = 0;
         unsigned int mTerrainSubmissionsNotViewCulled = 0;
-        unsigned int mBuildingProxySubmissions = 0;
-        unsigned int mBuildingProxySubmissionsNotViewCulled = 0;
         unsigned int mPlaneSources = 0;
         unsigned int mPlaneAttempts = 0;
         unsigned int mPlaneSubmissions = 0;
@@ -223,9 +221,6 @@ namespace SceneUtil
         bool beginAsyncTerrain(TerrainMeshSource source);
         /// Wait for the worker's job, if any, and merge its buffer into the main buffer.
         void finishAsyncTerrain() const;
-
-        /// Rasterize a world-space AABB as an occluder (12 triangles for 6 faces).
-        void rasterizeAABBOccluder(const osg::BoundingBox& worldBB);
 
         bool rasterizePlaneOccluders(const OcclusionPlaneSet& planes, const osg::Matrixd& localToWorld,
             PlaneOccluderSource source = PlaneOccluderSource::LiveStatic, bool early = false);

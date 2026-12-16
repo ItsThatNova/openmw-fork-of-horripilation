@@ -35,7 +35,6 @@ namespace SceneUtil
     class OcclusionCuller;
     class OcclusionPlaneSet;
     class PositionAttitudeTransform;
-    class PerViewUniformStateUpdater;
     enum class PlaneOccluderSource;
 }
 
@@ -156,29 +155,19 @@ namespace MWRender
         std::vector<float> mDepthPixels;
     };
 
-    /// Installed on each Cell Root group. Live statics with plane sets are rasterized first.
-    /// With static AABB occluders on, two passes follow:
-    /// Pass 1: Large non-actor objects are tested against terrain depth. Only explicitly marked
-    ///         static records are eligible to add a shrunken AABB occluder.
-    /// Pass 2: Small non-actor objects are tested against the enriched depth buffer.
-    /// Without them, pass 1 alone handles every child (small objects included), since it would add nothing to the
-    /// buffer for pass 2. Actors, exempt nodes, early sources, invalid bounds and objects above the max radius are
-    /// drawn without a test in either mode.
+    /// Installed on each Cell Root group. Live statics with plane sets are rasterized first, then every child is
+    /// tested against the buffer. Actors, exempt nodes (see Objects), early sources, invalid bounds and very large
+    /// objects are drawn without a test.
     class CellOcclusionCallback
         : public SceneUtil::NodeCallback<CellOcclusionCallback, osg::Group*, osgUtil::CullVisitor*>
     {
     public:
-        CellOcclusionCallback(SceneUtil::OcclusionCuller* culler, float occluderMinRadius, float occluderMaxRadius,
-            float occluderShrinkFactor, bool enableStaticOccluders);
+        explicit CellOcclusionCallback(SceneUtil::OcclusionCuller* culler);
 
         void operator()(osg::Group* node, osgUtil::CullVisitor* cv);
 
     private:
         osg::ref_ptr<SceneUtil::OcclusionCuller> mCuller;
-        float mOccluderMinRadius;
-        float mOccluderMaxRadius;
-        float mOccluderShrinkFactor;
-        bool mEnableStaticOccluders;
         // Per-child flags for the cell being culled; reused between calls to avoid an allocation per cell.
         std::vector<std::uint8_t> mChildFlags;
     };

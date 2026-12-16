@@ -27,9 +27,13 @@ namespace Terrain
 
         void setWorldspace(ESM::RefId worldspace);
         void setEnabled(bool enabled) { mEnabled.store(enabled, std::memory_order_relaxed); }
+        /// Every 2^lod-th vertex is kept, so at most 6 (one quad per cell). For the mesh to stay at or below the
+        /// terrain on screen, this must be at least the coarsest vertex LOD drawn within the occluder's radius.
         void setLodLevel(int lod);
 
-        /// Update the occluder geometry for terrain cells around the camera and return whether any is available.
+        /// Update the occluder geometry for terrain cells around the camera and return whether it can be used: not
+        /// when no cell is available, nor when the eye is below the terrain, which is drawn one-sided and so hides
+        /// nothing from there.
         /// Each cell's mesh is world-space and cached on its own. At most maxNewCells missing cells are built
         /// per call, nearest to the camera first, so crossing a cell border never rebuilds the whole area in
         /// one frame. A cell that is not built yet is simply absent, which can only leave objects visible.
@@ -64,8 +68,14 @@ namespace Terrain
             int mSide = 0;
             osg::Vec2f mOrigin;
             float mSpacing = 0.f;
+            // Full-resolution heights, in the same order, over the whole cell.
+            std::vector<float> mFullGrid;
+            int mFullSide = 0;
         };
         using CellKey = std::pair<int, int>;
+
+        /// False too if the eye's cell could not be read.
+        bool isAboveTerrain(const osg::Vec3f& eyePoint, const CellKey& key) const;
 
         void buildCell(int cellX, int cellY, CellMesh& out);
         void clearCache();

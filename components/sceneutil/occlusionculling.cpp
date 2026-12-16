@@ -2,7 +2,9 @@
 
 #include "occlusionplanes.hpp"
 
-#ifdef OPENMW_USE_MOC
+// Intel's header is on the include path only in builds with OPENMW_USE_MOC on (see components/CMakeLists.txt).
+#if __has_include(<MaskedOcclusionCulling.h>)
+#define OPENMW_HAS_MOC
 #include <MaskedOcclusionCulling.h>
 #else
 #include "mocunavailable.hpp"
@@ -150,16 +152,6 @@ namespace
         const float w = viewProjection[3] * vertex.x() + viewProjection[7] * vertex.y()
             + viewProjection[11] * vertex.z() + viewProjection[15];
         return std::isfinite(w) && w >= MocNearClipPlane;
-    }
-
-    bool areVerticesBeyondNearClip(const osg::Vec3f* vertices, unsigned int vertexCount, const float* viewProjection)
-    {
-        for (unsigned int i = 0; i < vertexCount; ++i)
-        {
-            if (!isVertexBeyondNearClip(vertices[i], viewProjection))
-                return false;
-        }
-        return true;
     }
 
     struct TerrainRasterResult
@@ -428,7 +420,7 @@ namespace SceneUtil
 {
     bool OcclusionCuller::isSupported()
     {
-#ifdef OPENMW_USE_MOC
+#ifdef OPENMW_HAS_MOC
         return true;
 #else
         return false;
@@ -451,8 +443,8 @@ namespace SceneUtil
 
     OcclusionCuller::~OcclusionCuller()
     {
-        // Stops and joins the worker (finishing any job it is running) and frees its buffer. A job is always
-        // finished within its frame, so nothing still needs merging here.
+        // Stops and joins the worker (finishing any job it is running) and frees its buffer. Nothing needs merging
+        // any more.
         mAsyncPending = false;
         mAsync.reset();
         if (mMOC)
@@ -463,7 +455,8 @@ namespace SceneUtil
         const osg::Matrixd& viewMatrix, const osg::Matrixd& projectionMatrix, const osg::NodeVisitor* visitor)
     {
         endFrame();
-        if (!mMOC)
+        // In wireframe everything is visible through everything else.
+        if (!mMOC || mWireframe)
             return;
 
         mFrameStats = {};
@@ -747,86 +740,6 @@ namespace SceneUtil
             mFrameStats.mTerrainTrianglesSubmitted += static_cast<unsigned int>(result.mTriangles);
             if (result.mNotViewCulled)
                 ++mFrameStats.mTerrainSubmissionsNotViewCulled;
-        }
-    }
-    void OcclusionCuller::rasterizeAABBOccluder(const osg::BoundingBox& worldBB)
-    {
-        if (!mFrameActive || !worldBB.valid())
-            return;
-
-        ScopedTimer timer(mFrameStats.mOcclusionWorkNanoseconds, mTimingEnabled);
-
-        // 8 corners of the AABB
-        const osg::Vec3f verts[8] = {
-            osg::Vec3f(worldBB.xMin(), worldBB.yMin(), worldBB.zMin()), // 0
-            osg::Vec3f(worldBB.xMax(), worldBB.yMin(), worldBB.zMin()), // 1
-            osg::Vec3f(worldBB.xMin(), worldBB.yMax(), worldBB.zMin()), // 2
-            osg::Vec3f(worldBB.xMax(), worldBB.yMax(), worldBB.zMin()), // 3
-            osg::Vec3f(worldBB.xMin(), worldBB.yMin(), worldBB.zMax()), // 4
-            osg::Vec3f(worldBB.xMax(), worldBB.yMin(), worldBB.zMax()), // 5
-            osg::Vec3f(worldBB.xMin(), worldBB.yMax(), worldBB.zMax()), // 6
-            osg::Vec3f(worldBB.xMax(), worldBB.yMax(), worldBB.zMax()), // 7
-        };
-        if (!areVerticesBeyondNearClip(verts, 8, mVPFloat))
-            return;
-
-        // 12 triangles (6 faces x 2 tris)
-        static const unsigned int indices[36] = {
-            // -Z face
-            0,
-            1,
-            3,
-            0,
-            3,
-            2,
-            // +Z face
-            4,
-            6,
-            7,
-            4,
-            7,
-            5,
-            // -Y face
-            0,
-            4,
-            5,
-            0,
-            5,
-            1,
-            // +Y face
-            2,
-            3,
-            7,
-            2,
-            7,
-            6,
-            // -X face
-            0,
-            2,
-            6,
-            0,
-            6,
-            4,
-            // +X face
-            1,
-            5,
-            7,
-            1,
-            7,
-            3,
-        };
-
-        MaskedOcclusionCulling::VertexLayout vtxLayout(12, 4, 8);
-
-        const auto result = mMOC->RenderTriangles(reinterpret_cast<const float*>(verts), indices, 12, mVPFloat,
-            MaskedOcclusionCulling::BACKFACE_NONE, // both sides, nearest depth wins
-            MaskedOcclusionCulling::CLIP_PLANE_ALL, vtxLayout);
-
-        if (mDiagnosticsEnabled)
-        {
-            ++mFrameStats.mBuildingProxySubmissions;
-            if (result != MaskedOcclusionCulling::VIEW_CULLED)
-                ++mFrameStats.mBuildingProxySubmissionsNotViewCulled;
         }
     }
 
@@ -1114,6 +1027,20 @@ namespace SceneUtil
 
         if (ndcMinX >= ndcMaxX || ndcMinY >= ndcMaxY)
             return true; // degenerate rect, assume visible
+
+        // As for paged chunks: enlarge the rectangle by one MOC pixel and test a slightly nearer depth, to cover
+        // rounding. A gap between occluders narrower than one MOC pixel can still close.
+        unsigned int width, height;
+        getResolution(width, height);
+        if (width == 0 || height == 0)
+            return true;
+        const float padX = 2.f / static_cast<float>(width);
+        const float padY = 2.f / static_cast<float>(height);
+        ndcMinX = std::max(ndcMinX - padX, -1.0f);
+        ndcMinY = std::max(ndcMinY - padY, -1.0f);
+        ndcMaxX = std::min(ndcMaxX + padX, 1.0f);
+        ndcMaxY = std::min(ndcMaxY + padY, 1.0f);
+        wMin = std::max(wMin * 0.999f - 0.02f, 0.0001f);
 
         if (mDiagnosticsEnabled)
             ++mFrameStats.mRectQueries;

@@ -236,7 +236,7 @@ namespace MWRender
             void operator()(osg::Group* chunk, osgUtil::CullVisitor* cv)
             {
                 constexpr auto paged = SceneUtil::PlaneOccluderSource::PagedStatic;
-                // Shadow caster tests (Trials 26-27): OSG calls this after the chunk passed the shadow map's frustum
+                // Shadow caster tests: OSG calls this after the chunk passed the shadow map's frustum
                 // test. With shadow caster culling on, a chunk the ground rule hides is not visited in this map.
                 SceneUtil::ShadowCasterVerdict shadowVerdict;
                 if (mCuller->shadowPassActive() && mChunkBounds.valid())

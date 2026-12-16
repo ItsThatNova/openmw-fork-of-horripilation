@@ -166,6 +166,19 @@ namespace
         return mask;
     }
 
+    // Upper bound for the vertex LOD of any terrain drawn within range, by the quadtree's distance-to-LOD rule.
+    int getCoarsestDrawnVertexLod(float range)
+    {
+        if (!Settings::terrain().mDistantTerrain)
+            return 0;
+        constexpr float viewReuseDistance = 150.f; // The quadtree may keep a view made this far away.
+        const float lodFactor = std::max(0.0001f, Settings::terrain().mLodFactor.get());
+        const float chunkSize = (range + viewReuseDistance) / (Constants::CellSizeInUnits * lodFactor);
+        const int lod = std::max(0, static_cast<int>(std::floor(std::log2(chunkSize))));
+        const int vertexLodMod = std::clamp(Settings::terrain().mVertexLodMod.get(), -32, 32);
+        return std::max(0, lod - vertexLodMod);
+    }
+
     // Shadow caster tests pad terrain floor queries by the vertex spacing of the coarsest terrain chunk that can be
     // drawn within shadow range plus the longest sweep, by the quadtree's distance-to-LOD rule (the viewing distance
     // stands in when shadows have no range limit). 1.5 spacings cover a diagonal edge. Both distances can change in
@@ -177,13 +190,7 @@ namespace
             ? Settings::shadows().mMaximumShadowMapDistance.get()
             : Settings::camera().mViewingDistance.get();
         const float range = shadowRange + 16384.f;
-        const float lodFactor = std::max(0.0001f, Settings::terrain().mLodFactor.get());
-        int vertexLod = Settings::terrain().mDistantTerrain
-            ? std::max(0, static_cast<int>(std::floor(std::log2(range / (cellWorldSize * lodFactor)))))
-            : 0;
-        const int vertexLodMod = Settings::terrain().mVertexLodMod;
-        vertexLod = vertexLodMod > 0 ? std::max(0, vertexLod - vertexLodMod) : vertexLod - vertexLodMod;
-        return 1.5f * cellWorldSize / 64.f * static_cast<float>(1 << std::clamp(vertexLod, 0, 8));
+        return 1.5f * cellWorldSize / 64.f * static_cast<float>(1 << std::min(getCoarsestDrawnVertexLod(range), 8));
     }
 }
 
@@ -358,6 +365,8 @@ namespace MWRender
             if (!SceneUtil::OcclusionCuller::isSupported())
                 Log(Debug::Info) << "Occlusion culling: not available in this build (needs x86-64 and "
                                     "OPENMW_USE_MOC); running without it";
+            else if (Stereo::getStereo())
+                Log(Debug::Info) << "Occlusion culling: off in stereo, where each eye sees past different occluders";
             else
             {
                 const int bufW = Settings::camera().mOcclusionBufferWidth;
@@ -375,19 +384,32 @@ namespace MWRender
         {
             const bool diagnostics = Settings::camera().mOcclusionCullingDiagnostics;
             mOcclusionCuller->setDiagnosticsEnabled(diagnostics);
-            const bool enablePlanes = Settings::camera().mOcclusionCullingPlanes && !Stereo::getStereo();
+            const bool enablePlanes = Settings::camera().mOcclusionCullingPlanes;
             const bool enableEarlyPlanes = enablePlanes && Settings::camera().mOcclusionCullingEarlyPlanes;
-            const bool enableStatics = Settings::camera().mOcclusionCullingStatics && !enablePlanes;
-            const bool testPagedChunks
-                = Settings::camera().mOcclusionCullingPagedChunks && !enableStatics && !Stereo::getStereo();
+            const bool testPagedChunks = Settings::camera().mOcclusionCullingPagedChunks;
             mOcclusionCuller->setPlaneOccludersEnabled(enablePlanes);
             mOcclusionCuller->setEarlyPlanesEnabled(enableEarlyPlanes);
             mOcclusionCuller->setSupplementalMeshesEnabled(
                 enableEarlyPlanes && Settings::camera().mOcclusionCullingSupplementalMeshes);
             mOcclusionCuller->setPagedChunkTestsEnabled(testPagedChunks);
-            mOcclusionCuller->setCameraNearClipEnabled(
-                Settings::camera().mOcclusionCullingCameraNearClip && !Stereo::getStereo());
-            if (Settings::camera().mOcclusionCullingTerrain && Settings::camera().mOcclusionCullingAsyncTerrain)
+            mOcclusionCuller->setCameraNearClipEnabled(Settings::camera().mOcclusionCullingCameraNearClip);
+
+            const float cellWorldSize = Constants::CellSizeInUnits;
+            const int radius = Settings::camera().mOcclusionTerrainRadius;
+            // The occluder must not stand above the terrain on screen, so it is never finer than what is drawn. The
+            // range reaches the far corner of the occluder's area, plus a cell for chunks stitched to coarser ones.
+            const float occluderRange = (static_cast<float>(radius + 1) * std::sqrt(2.f) + 1.f) * cellWorldSize;
+            const int wantedTerrainLod = Settings::camera().mOcclusionTerrainLod;
+            const int drawnTerrainLod = getCoarsestDrawnVertexLod(occluderRange);
+            const int terrainLod = std::max(wantedTerrainLod, drawnTerrainLod);
+            constexpr int maxTerrainLod = 6; // One quad per cell
+            const bool enableTerrain = Settings::camera().mOcclusionCullingTerrain && terrainLod <= maxTerrainLod;
+            if (Settings::camera().mOcclusionCullingTerrain && terrainLod != wantedTerrainLod)
+                Log(Debug::Info) << "Occlusion culling: terrain may be drawn at vertex LOD " << drawnTerrainLod
+                                 << " within the occluder's radius, "
+                                 << (enableTerrain ? "using that for the terrain occluder"
+                                                   : "too coarse to use terrain as an occluder");
+            if (enableTerrain && Settings::camera().mOcclusionCullingAsyncTerrain)
             {
                 if (mOcclusionCuller->enableAsyncTerrain())
                     Log(Debug::Info) << "Occlusion culling: terrain occluder rasterized on a worker thread";
@@ -410,27 +432,24 @@ namespace MWRender
                 }
             }
 
-            const float cellWorldSize = Constants::CellSizeInUnits;
             mTerrainOccluder = std::make_unique<Terrain::TerrainOccluder>(mTerrainStorage.get(), cellWorldSize);
             mTerrainOccluder->setWorldspace(ESM::Cell::sDefaultWorldspaceId);
-            mTerrainOccluder->setLodLevel(Settings::camera().mOcclusionTerrainLod);
+            mTerrainOccluder->setLodLevel(std::min(terrainLod, maxTerrainLod));
 
-            const int radius = Settings::camera().mOcclusionTerrainRadius;
-            const bool enableTerrain = Settings::camera().mOcclusionCullingTerrain;
             const bool debugOverlay = Settings::camera().mOcclusionDebugOverlay;
             // Shadow caster culling: skip main-view shadow casters whose shadow is hidden down to the terrain. The
             // terrain floor comes from the terrain occluder, so terrain occlusion is required. Both shadow settings
             // must be on at startup (0.52 can change them in game: turning either off stops the callback each frame,
             // turning them on later leaves shadow caster culling off until restart).
             const bool shadowCasterCulling = Settings::camera().mOcclusionCullingShadowCasters && enableTerrain
-                && Settings::shadows().mEnableShadows && Settings::shadows().mTerrainShadows && !Stereo::getStereo();
+                && Settings::shadows().mEnableShadows && Settings::shadows().mTerrainShadows;
             if (Settings::camera().mOcclusionCullingShadowCasters || diagnostics)
             {
                 const float floorPadding = getShadowFloorPadding();
                 mOcclusionCuller->setShadowFloorPadding(floorPadding);
                 Log(Debug::Info) << "Occlusion culling: shadow caster culling " << (shadowCasterCulling ? "on" : "off")
                                  << (Settings::camera().mOcclusionCullingShadowCasters && !shadowCasterCulling
-                                            ? " (needs shadows, terrain shadows, terrain occlusion and no stereo)"
+                                            ? " (needs shadows, terrain shadows and terrain occlusion)"
                                             : "")
                                  << " floor-padding=" << floorPadding;
             }
@@ -439,11 +458,7 @@ namespace MWRender
                 shadowCasterCulling);
             sceneRoot->addCullCallback(sceneOcclusionCallback);
 
-            const float occluderMinRadius = Settings::camera().mOcclusionOccluderMinRadius;
-            const float occluderMaxRadius = Settings::camera().mOcclusionOccluderMaxRadius;
-            const float occluderShrinkFactor = Settings::camera().mOcclusionOccluderShrinkFactor;
-            mObjects->setOcclusionCuller(mOcclusionCuller, occluderMinRadius, occluderMaxRadius, occluderShrinkFactor,
-                enableStatics, enablePlanes, enableEarlyPlanes);
+            mObjects->setOcclusionCuller(mOcclusionCuller, enablePlanes, enableEarlyPlanes);
         }
 
         mStateUpdater = new SceneUtil::StateUpdater();
@@ -561,6 +576,9 @@ namespace MWRender
     {
         // let background loading thread finish before we delete anything else
         mWorkQueue = nullptr;
+        // If an exception ended the last frame early, its terrain job may still be reading mTerrainOccluder.
+        if (mOcclusionCuller)
+            mOcclusionCuller->finishAsyncTerrain();
     }
 
     osgUtil::IncrementalCompileOperation* RenderingManager::getIncrementalCompileOperation()

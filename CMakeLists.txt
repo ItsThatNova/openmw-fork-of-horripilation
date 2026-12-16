@@ -56,7 +56,17 @@ option(BUILD_NAVMESHTOOL        "Build navmesh tool" ON)
 # Software occlusion culling uses Intel Masked Occlusion Culling (extern/maskedoc), which is written with x86 SIMD
 # intrinsics (SSE2, AVX2, AVX-512) and builds only for x86-64. Elsewhere the library is left out and the occlusion
 # settings have no effect; see FORK-NOTES.md for what an ARM port would need.
-if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND NOT CMAKE_OSX_ARCHITECTURES MATCHES "arm64")
+#
+# CMAKE_SYSTEM_PROCESSOR can name the build machine instead of the target (Visual Studio's -A ARM64, or
+# CMAKE_OSX_ARCHITECTURES), so the target is asked for first where it is known.
+if (MSVC)
+    set(OPENMW_TARGET_PROCESSOR "${MSVC_CXX_ARCHITECTURE_ID}")
+elseif (APPLE AND CMAKE_OSX_ARCHITECTURES)
+    set(OPENMW_TARGET_PROCESSOR "${CMAKE_OSX_ARCHITECTURES}")
+else()
+    set(OPENMW_TARGET_PROCESSOR "${CMAKE_SYSTEM_PROCESSOR}")
+endif()
+if (OPENMW_TARGET_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|x64)$" AND CMAKE_SIZEOF_VOID_P EQUAL 8)
     set(OPENMW_USE_MOC_DEFAULT ON)
 else()
     set(OPENMW_USE_MOC_DEFAULT OFF)

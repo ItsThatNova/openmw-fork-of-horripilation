@@ -367,8 +367,8 @@ namespace Shader
             });
             if (mRejected >= sMaxRejected && mLoaded.mCount == 0)
             {
-                Log(Debug::Warning) << "Shader cache: off for this session, the driver refuses saved programs. The "
-                                       "next one starts with an empty cache.";
+                Log(Debug::Warning) << "Shader cache: off for this session, the driver refuses saved programs. They "
+                                       "are deleted; if this happens again, the cache stays off.";
                 mEnabled = false;
                 // The driver may have changed without saying so, then new entries will work.
                 addTask([this] {

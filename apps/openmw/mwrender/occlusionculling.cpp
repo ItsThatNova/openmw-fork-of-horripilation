@@ -3,7 +3,6 @@
 #include <osg/BoundingBox>
 #include <osg/BoundingSphere>
 #include <osg/Camera>
-#include <osg/ComputeBoundsVisitor>
 #include <osg/FrameStamp>
 #include <osg/Geometry>
 #include <osg/Group>
@@ -366,7 +365,7 @@ namespace MWRender
         osg::Camera* cam = cv->getCurrentCamera();
         if (!cam || cam->getName() != Constants::SceneCamera)
         {
-            // Shadow caster tests (Trials 26-27). MWShadowTechnique culls each shadow map through a camera named
+            // Shadow caster tests. MWShadowTechnique culls each shadow map through a camera named
             // "ShadowCamera" right after the main view, in the same frame; the culler accepts the pass only then.
             // Only the main view reaches the shadowed scene: water, local map and preview cameras render below it.
             if ((mEnableDiagnostics || mShadowCasterCulling) && cam && cam->getName() == "ShadowCamera")
@@ -440,7 +439,8 @@ namespace MWRender
         {
             if (mEnableDiagnostics && !mHasReportedUnavailable)
             {
-                Log(Debug::Warning) << "OcclusionDiagnostics: main camera reached, MOC unavailable";
+                Log(Debug::Warning)
+                    << "OcclusionDiagnostics: main camera reached, MOC not active (wireframe or no buffer)";
                 mHasReportedUnavailable = true;
             }
             traverse(node, cv);
@@ -545,8 +545,6 @@ namespace MWRender
                     << stats.mLiveObjectsRejected << " rect-queries=" << stats.mRectQueries
                     << " terrain-tris-submitted=" << stats.mTerrainTrianglesSubmitted
                     << " terrain-submissions-not-view-culled=" << stats.mTerrainSubmissionsNotViewCulled
-                    << " building-AABB-submitted=" << stats.mBuildingProxySubmissions
-                    << " building-AABB-not-view-culled=" << stats.mBuildingProxySubmissionsNotViewCulled
                     << " plane-sources=" << stats.mPlaneSources << " plane-attempts=" << stats.mPlaneAttempts
                     << " plane-submitted=" << stats.mPlaneSubmissions
                     << " plane-not-view-culled=" << stats.mPlaneSubmissionsNotViewCulled
@@ -633,13 +631,8 @@ namespace MWRender
         }
     }
 
-    CellOcclusionCallback::CellOcclusionCallback(SceneUtil::OcclusionCuller* culler, float occluderMinRadius,
-        float occluderMaxRadius, float occluderShrinkFactor, bool enableStaticOccluders)
+    CellOcclusionCallback::CellOcclusionCallback(SceneUtil::OcclusionCuller* culler)
         : mCuller(culler)
-        , mOccluderMinRadius(occluderMinRadius)
-        , mOccluderMaxRadius(occluderMaxRadius)
-        , mOccluderShrinkFactor(occluderShrinkFactor)
-        , mEnableStaticOccluders(enableStaticOccluders)
     {
     }
 
@@ -655,7 +648,7 @@ namespace MWRender
         osg::Camera* camera = cv->getCurrentCamera();
         if (!mCuller->isFrameActive() || !camera || camera->getName() != Constants::SceneCamera)
         {
-            // Shadow caster tests (Trials 26-27): test the casters this shadow map reaches. Children are visited as
+            // Shadow caster tests: test the casters this shadow map reaches. Children are visited as
             // Group::traverse would, in the same order, except that with shadow caster culling on a child the ground
             // rule hides is not visited, as if it were outside this shadow map. Actors and doors (bypassOcclusion)
             // are never tested, so they always cast. Sample frames time the visits that could be skipped.
@@ -772,129 +765,31 @@ namespace MWRender
             mCuller->rasterizePlaneOccluders(*planes, localToWorld, SceneUtil::PlaneOccluderSource::LiveStatic, false);
         }
 
-        const auto testAndAccept = [&](osg::Node* child, const osg::BoundingSphere& bs) {
-            // Test the current OSG bound. Do not cache world-space bounds: movable objects can
-            // change transform, scale, cell, or node lifetime while this callback persists.
-            osg::BoundingBox childBB;
-            childBB.expandBy(bs);
-            if (!mCuller->testVisibleAABB(childBB, SceneUtil::OcclusionTestType::LiveObjectBounds))
-                return; // Occluded: skip.
-            child->accept(*cv);
-        };
+        // Very large objects are rarely hidden; draw them without a test.
+        constexpr float maxTestedRadius = 5000.f;
 
-        // With static AABB occluders, pass 1 rasterizes large statics so that pass 2 can test small objects
-        // against them. Without them nothing is added to the buffer between the passes, so a single pass makes
-        // the same decision for every child.
-        const bool singlePass = !mEnableStaticOccluders;
-
-        // Pass 1: Large objects — test against terrain depth, optionally rasterize as occluders.
-        // In single-pass mode this is the only pass and it also tests the small objects.
         for (unsigned int i = 0; i < numChildren; ++i)
         {
             const std::uint8_t flags = mChildFlags[i];
             if (flags & Hidden)
                 continue;
             osg::Node* child = node->getChild(i);
-
             if (flags & EarlySource)
-            {
                 ++earlyStats->mOwnTargetBypasses;
-                child->accept(*cv);
-                continue;
-            }
-            if (flags & Bypass)
+            if (flags == 0)
             {
-                child->accept(*cv);
-                continue;
-            }
-
-            const osg::BoundingSphere& bs = child->getBound();
-
-            if (!bs.valid())
-            {
-                if (singlePass)
-                    child->accept(*cv);
-                continue;
-            }
-            if (bs.radius() < mOccluderMinRadius)
-            {
-                if (singlePass)
-                    testAndAccept(child, bs);
-                continue;
-            }
-
-            // Objects above maxRadius are still rendered, just not used as occluders
-            // (they're likely terrain chunks or object paging nodes)
-            if (bs.radius() > mOccluderMaxRadius)
-            {
-                child->accept(*cv);
-                continue;
-            }
-
-            if (!mEnableStaticOccluders)
-            {
-                testAndAccept(child, bs);
-                continue;
-            }
-
-            osg::BoundingBox childBB;
-            childBB.expandBy(bs);
-
-            if (mCuller->testVisibleAABB(childBB, SceneUtil::OcclusionTestType::LiveObjectBounds))
-            {
-                bool useAsStaticOccluder = false;
-                child->getUserValue("occlusionStatic", useAsStaticOccluder);
-                if (useAsStaticOccluder)
+                // Test the current OSG bound. Do not cache world-space bounds: movable objects can
+                // change transform, scale, cell, or node lifetime while this callback persists.
+                const osg::BoundingSphere& bs = child->getBound();
+                if (bs.valid() && bs.radius() <= maxTestedRadius)
                 {
-                    // Don't rasterize as occluder if camera is inside or very near the object —
-                    // otherwise its AABB fills the screen and falsely occludes everything behind it
-                    float distSq = (bs.center() - cv->getEyePoint()).length2();
-                    if (distSq > bs.radius() * bs.radius())
-                    {
-                        osg::ComputeBoundsVisitor cbv;
-                        child->accept(cbv);
-                        const osg::BoundingBox& tightBB = cbv.getBoundingBox();
-                        if (!tightBB.valid())
-                        {
-                            child->accept(*cv);
-                            continue;
-                        }
-
-                        osg::Vec3f center = tightBB.center();
-                        osg::Vec3f halfExtents = (tightBB._max - tightBB._min) * 0.5f * mOccluderShrinkFactor;
-                        osg::BoundingBox occBB;
-                        occBB.set(center - halfExtents, center + halfExtents);
-                        mCuller->rasterizeAABBOccluder(occBB);
-                    }
+                    osg::BoundingBox childBB;
+                    childBB.expandBy(bs);
+                    if (!mCuller->testVisibleAABB(childBB, SceneUtil::OcclusionTestType::LiveObjectBounds))
+                        continue; // Occluded: skip.
                 }
-
-                child->accept(*cv);
             }
-            // else: occluded by terrain — skip entirely
-        }
-        if (singlePass)
-            return;
-
-        // Pass 2: Small objects — test against enriched depth buffer (terrain + buildings)
-        for (unsigned int i = 0; i < numChildren; ++i)
-        {
-            // Pass 1 already traversed every early-owned or bypassed child.
-            if (mChildFlags[i] != 0)
-                continue;
-            osg::Node* child = node->getChild(i);
-
-            const osg::BoundingSphere& bs = child->getBound();
-
-            if (!bs.valid())
-            {
-                child->accept(*cv);
-                continue;
-            }
-
-            if (bs.radius() >= mOccluderMinRadius)
-                continue; // Already handled in pass 1
-
-            testAndAccept(child, bs);
+            child->accept(*cv);
         }
     }
 }

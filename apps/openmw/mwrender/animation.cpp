@@ -1707,6 +1707,9 @@ namespace MWRender
                 return;
         }
 
+        // Effects are mostly particles, whose bounds occlusion culling cannot rely on (see Objects::insertModel).
+        mInsert->setUserValue("skipOcclusion", true);
+
         EffectParams params;
         params.mModelName = model;
         osg::ref_ptr<osg::Group> parentNode;

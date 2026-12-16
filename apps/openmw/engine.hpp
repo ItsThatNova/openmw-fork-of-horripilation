@@ -203,7 +203,8 @@ namespace OMW
         bool frame(unsigned frameNumber, float dt);
 
         /// Prepare engine for game play
-        void prepareEngine();
+        /// Returns false if the player quit while the game data was loading; nothing further is set up then.
+        bool prepareEngine();
 
         void createWindow();
         void setWindowIcon();

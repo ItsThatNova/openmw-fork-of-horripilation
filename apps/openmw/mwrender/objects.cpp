@@ -6,7 +6,12 @@
 #include <set>
 #include <thread>
 
+#include <osg/Billboard>
 #include <osg/Group>
+#include <osg/NodeVisitor>
+#include <osgAnimation/RigGeometry>
+#include <osgParticle/ParticleProcessor>
+#include <osgParticle/ParticleSystem>
 
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loaddoor.hpp>
@@ -16,11 +21,13 @@
 #include <components/loadinglistener/loadinglistener.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <components/nifosg/autotransform.hpp>
 #include <components/resource/niffilemanager.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/sceneutil/lightmanager.hpp>
 #include <components/sceneutil/occlusionplanes.hpp>
 #include <components/sceneutil/positionattitudetransform.hpp>
+#include <components/sceneutil/riggeometryosgaextension.hpp>
 #include <components/sceneutil/unrefqueue.hpp>
 #include <components/sceneutil/userdata.hpp>
 #include <components/vfs/manager.hpp>
@@ -39,6 +46,40 @@
 
 namespace MWRender
 {
+    namespace
+    {
+        /// Finds nodes whose bounds may not cover what they draw, so an object containing one must not be hidden by
+        /// its bounds: particles (simulated during cull, so a hidden effect may never grow its bounds), billboards
+        /// (turned during cull without updating their bounds) and osgAnimation rigs (bounds of the source pose).
+        class UnreliableBoundsVisitor : public osg::NodeVisitor
+        {
+        public:
+            UnreliableBoundsVisitor()
+                : osg::NodeVisitor(TRAVERSE_ALL_CHILDREN)
+            {
+                setNodeMaskOverride(~0u);
+            }
+
+            void apply(osg::Node& node) override
+            {
+                if (dynamic_cast<const osgParticle::ParticleProcessor*>(&node)
+                    || dynamic_cast<const osg::Billboard*>(&node) || dynamic_cast<const NifOsg::AutoTransform*>(&node))
+                    mFound = true;
+                if (!mFound)
+                    traverse(node);
+            }
+
+            void apply(osg::Drawable& drawable) override
+            {
+                if (dynamic_cast<const osgParticle::ParticleSystem*>(&drawable)
+                    || dynamic_cast<const SceneUtil::RigGeometryHolder*>(&drawable)
+                    || dynamic_cast<const osgAnimation::RigGeometry*>(&drawable))
+                    mFound = true;
+            }
+
+            bool mFound = false;
+        };
+    }
 
     Objects::Objects(Resource::ResourceSystem* resourceSystem, const osg::ref_ptr<osg::Group>& rootNode,
         SceneUtil::UnrefQueue& unrefQueue)
@@ -69,8 +110,7 @@ namespace MWRender
             cellnode = new osg::Group;
             cellnode->setName("Cell Root");
             if (mOcclusionCuller)
-                cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller, mOccluderMinRadius,
-                    mOccluderMaxRadius, mOccluderShrinkFactor, mEnableStaticOccluders));
+                cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller));
             mRootNode->addChild(cellnode);
             mCellSceneNodes[ptr.getCell()] = cellnode;
         }
@@ -82,10 +122,7 @@ namespace MWRender
 
         SceneUtil::addUserData(*insert, ptr);
 
-        if (ptr.getType() == ESM::REC_STAT || ptr.getType() == ESM::REC_STAT4)
-            insert->setUserValue("occlusionStatic", true);
-
-        if (ptr.getType() == ESM::REC_DOOR || ptr.getType() == ESM::REC_DOOR4)
+        if (mOcclusionCuller && (ptr.getType() == ESM::REC_DOOR || ptr.getType() == ESM::REC_DOOR4))
             insert->setUserValue("skipOcclusion", true);
 
         const float* f = ptr.getRefData().getPosition().pos;
@@ -128,6 +165,15 @@ namespace MWRender
                         registerEarlyPlaneSource(ptr);
                 }
             }
+        }
+
+        if (mOcclusionCuller)
+        {
+            UnreliableBoundsVisitor visitor;
+            osg::Group* const base = ptr.getRefData().getBaseNode();
+            base->accept(visitor);
+            if (visitor.mFound)
+                base->setUserValue("skipOcclusion", true);
         }
 
         mObjects.emplace(ptr.mRef, std::move(anim));
@@ -256,8 +302,7 @@ namespace MWRender
         {
             cellnode = new osg::Group;
             if (mOcclusionCuller)
-                cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller, mOccluderMinRadius,
-                    mOccluderMaxRadius, mOccluderShrinkFactor, mEnableStaticOccluders));
+                cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller));
             mRootNode->addChild(cellnode);
             mCellSceneNodes[newCell] = cellnode;
         }
@@ -301,15 +346,10 @@ namespace MWRender
         return nullptr;
     }
 
-    void Objects::setOcclusionCuller(SceneUtil::OcclusionCuller* culler, float occluderMinRadius,
-        float occluderMaxRadius, float occluderShrinkFactor, bool enableStaticOccluders, bool enablePlaneOccluders,
-        bool enableEarlyPlanes)
+    void Objects::setOcclusionCuller(
+        SceneUtil::OcclusionCuller* culler, bool enablePlaneOccluders, bool enableEarlyPlanes)
     {
         mOcclusionCuller = culler;
-        mOccluderMinRadius = occluderMinRadius;
-        mOccluderMaxRadius = occluderMaxRadius;
-        mOccluderShrinkFactor = occluderShrinkFactor;
-        mEnableStaticOccluders = enableStaticOccluders;
         mEnablePlaneOccluders = enablePlaneOccluders;
         mEnableEarlyPlanes = enableEarlyPlanes;
     }
