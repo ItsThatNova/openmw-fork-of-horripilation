@@ -139,11 +139,11 @@ Models Settings
    :title: use vertex buffers
    :type: boolean
    :range: true, false
-   :default: false
+   :default: true
 
-   Experimental. Keep the geometry of models in vertex buffers instead of display lists.
+   Keep the geometry of models in vertex buffers instead of display lists.
    Some drivers take long to build a display list, which shows as a hitch when new models come into range.
-   Average performance may be better or worse depending on the driver.
+   Average performance may be better or worse depending on the driver; turn this off if it is worse.
    The sky models keep using display lists. Skinned and morphed models already use vertex buffers while animated.
    Takes effect after a restart.
 
@@ -151,9 +151,9 @@ Models Settings
    :title: use vertex array objects
    :type: boolean
    :range: true, false
-   :default: false
+   :default: true
 
-   Experimental. Also give the geometry of models a vertex array object each, which can lower the processor time of drawing.
+   Also give the geometry of models a vertex array object each, which can lower the processor time of drawing.
    Has no effect unless "use vertex buffers" is on.
    Not used for the sky, groundcover, or skinned and morphed models.
    Takes effect after a restart.

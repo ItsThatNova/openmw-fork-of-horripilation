@@ -17,9 +17,15 @@ every modification.
 | Add optional saved shader program cache | ItsThatNova | 2026-12 | `[Shaders] program cache` setting |
 | Occlusion culling: x86-64 build guard, defaults on, clean-up | ItsThatNova | 2026-12 | Builds without the occlusion library on other processors; settings defaults and documentation |
 | Occlusion culling: fixes from the pre-release review | ItsThatNova | 2026-12 | Corrections for unusual terrain settings, particles, billboards, stereo and other builds; bounding box occluders removed |
+| Experimental: optional vertex buffers for model geometry | ItsThatNova | 2026-12 | `[Models] use vertex buffers` setting |
+| Add an optional vertex array object per model geometry | ItsThatNova | 2026-12 | `[Models] use vertex array objects` setting |
+| Fix vertex array object leaks and cover paged skinned models | ItsThatNova | 2026-12 | Corrections from a review of the two changes above |
+| Use vertex buffers and vertex array objects by default | ItsThatNova | 2026-12 | Settings defaults and documentation |
 
-Occlusion culling and shadow caster culling are **on by default**; set `occlusion culling = false`
-in `settings.cfg` to get stock behaviour back. The shader program cache is off by default.
+Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
+default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and
+`use vertex buffers = false` under `[Models]` in `settings.cfg`. The shader program cache is off by
+default.
 Shadow caster culling only does anything when shadows and terrain shadows are on, which stock
 OpenMW leaves off.
 
@@ -37,6 +43,10 @@ OpenMW leaves off.
 - `[Camera] occlusion culling shadow casters` turns shadow caster culling on or off. It needs occlusion
   culling, terrain occlusion, shadows and terrain shadows to be on when the game starts.
 - `[Camera] occlusion culling diagnostics` logs statistics and timings every few seconds.
+- `[Models] use vertex buffers` keeps model geometry in vertex buffers instead of display lists. On the
+  tested AMD driver, building display lists caused hitches whenever new models came into range.
+- `[Models] use vertex array objects` lowers the processor time of drawing those models. It has no
+  effect with vertex buffers off. If models flicker, look distorted or go missing, turn this off first.
 - `[Shaders] program cache` turns on the saved shader cache (see
   `docs/source/reference/modding/settings/shaders.rst`).
 
@@ -48,6 +58,8 @@ OpenMW leaves off.
 - Soft shadow edges of hidden casters can be cut off with a very long or unlimited shadow distance, a
   very low shadow map resolution, or replacement shaders that blur shadows widely. Turn off
   `occlusion culling shadow casters` if you see that.
+- Vertex buffers and vertex array objects have only been tested on an AMD graphics card under Windows.
+  NVIDIA and Intel are untested.
 - On Linux and macOS, do not run two copies of the game at once with the shader program cache on: each
   can delete the other's saved programs.
 
