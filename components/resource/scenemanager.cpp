@@ -3,10 +3,12 @@
 #include <cstdlib>
 #include <filesystem>
 #include <format>
+#include <typeinfo>
 
 #include <osg/AlphaFunc>
 #include <osg/Capability>
 #include <osg/ColorMaski>
+#include <osg/Geometry>
 #include <osg/Group>
 #include <osg/Material>
 #include <osg/Node>
@@ -37,6 +39,8 @@
 #include <components/misc/pathhelpers.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <components/misc/strings/conversion.hpp>
+
+#include <components/settings/values.hpp>
 
 #include <components/vfs/manager.hpp>
 #include <components/vfs/pathutil.hpp>
@@ -99,6 +103,36 @@ namespace
             partsys->setInitialBound(box);
         }
     };
+
+    /// Makes plain geometry use vertex buffers in place of display lists. Some drivers need a long time to build a
+    /// display list, and a single one cannot be spread over several frames. Use only on a scene graph that no other
+    /// thread can see yet, since buffer objects are assigned to the arrays and primitive sets.
+    class UseVertexBuffersVisitor : public osg::NodeVisitor
+    {
+    public:
+        UseVertexBuffersVisitor()
+            : osg::NodeVisitor(TRAVERSE_ALL_CHILDREN)
+        {
+        }
+
+        void apply(osg::Geometry& geometry) override
+        {
+            // Subclasses handle their own buffers
+            if (typeid(geometry) != typeid(osg::Geometry))
+                return;
+            geometry.setUseDisplayList(false);
+            geometry.setUseVertexBufferObjects(true);
+        }
+    };
+
+    /// The sky replaces the colors of these models after they were loaded, when the drawing thread may already be
+    /// compiling them.
+    bool isSkyModel(VFS::Path::NormalizedView path)
+    {
+        const auto& models = Settings::models();
+        return path == models.mSkyatmosphere.get() || path == models.mSkyclouds.get()
+            || path == models.mSkynight01.get() || path == models.mSkynight02.get();
+    }
 
     class InitParticlesVisitor : public osg::NodeVisitor
     {
@@ -1039,6 +1073,13 @@ namespace Resource
             else
                 shareState(loaded);
 
+            // Before the node is compiled, cached or cloned: clones share the arrays and their buffer objects.
+            if (mUseVertexBuffers && !isSkyModel(path))
+            {
+                UseVertexBuffersVisitor useVertexBuffersVisitor;
+                loaded->accept(useVertexBuffersVisitor);
+            }
+
             if (compile && mIncrementalCompileOperation)
                 mIncrementalCompileOperation->add(loaded);
             else
@@ -1183,6 +1224,11 @@ namespace Resource
         tex->setFilter(osg::Texture::MIN_FILTER, mMinFilter);
         tex->setFilter(osg::Texture::MAG_FILTER, mMagFilter);
         tex->setMaxAnisotropy(mMaxAnisotropy);
+    }
+
+    void SceneManager::setUseVertexBuffers(bool use)
+    {
+        mUseVertexBuffers = use;
     }
 
     void SceneManager::setUnRefImageDataAfterApply(bool unref)
