@@ -254,9 +254,11 @@ namespace MWRender
         bool reverseZ = SceneUtil::AutoDepth::isReversed();
 
         resourceSystem->getSceneManager()->setParticleSystemMask(MWRender::Mask_ParticleSystem);
-        resourceSystem->getSceneManager()->setUseVertexBuffers(Settings::models().mUseVertexBuffers);
+        resourceSystem->getSceneManager()->setUseVertexBuffers(
+            Settings::models().mUseVertexBuffers, Settings::models().mUseVertexArrayObjects);
         if (Settings::models().mUseVertexBuffers)
-            Log(Debug::Info) << "Models use vertex buffers instead of display lists";
+            Log(Debug::Info) << "Models use vertex buffers instead of display lists"
+                             << (Settings::models().mUseVertexArrayObjects ? ", with vertex array objects" : "");
         resourceSystem->getSceneManager()->setAutoUseNormalMaps(Settings::shaders().mAutoUseObjectNormalMaps);
         resourceSystem->getSceneManager()->setNormalMapPattern(Settings::shaders().mNormalMapPattern);
         resourceSystem->getSceneManager()->setNormalHeightMapPattern(Settings::shaders().mNormalHeightMapPattern);

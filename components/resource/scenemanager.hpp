@@ -176,7 +176,8 @@ namespace Resource
 
         /// Make the geometry of loaded models use vertex buffers instead of display lists. Set before loading models:
         /// cached ones are not changed.
-        void setUseVertexBuffers(bool use);
+        /// @param useVertexArrayObjects Also give each geometry a vertex array object. No effect without vertex buffers.
+        void setUseVertexBuffers(bool use, bool useVertexArrayObjects);
 
         /// @see ResourceManager::updateCache
         void updateCache(double referenceTime) override;
@@ -229,6 +230,7 @@ namespace Resource
         bool mWeatherParticleOcclusion = false;
         bool mUnRefImageDataAfterApply = false;
         bool mUseVertexBuffers = false;
+        bool mUseVertexArrayObjects = false;
 
         SceneManager(const SceneManager&) = delete;
         void operator=(const SceneManager&) = delete;

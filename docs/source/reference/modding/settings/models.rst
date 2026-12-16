@@ -145,3 +145,13 @@ Models Settings
    Some drivers take long to build a display list, which shows as a hitch when new models come into range.
    Average performance may be better or worse depending on the driver.
    Takes effect after a restart.
+
+.. omw-setting::
+   :title: use vertex array objects
+   :type: boolean
+   :range: true, false
+   :default: false
+
+   Experimental. Also give the geometry of models a vertex array object each, which can lower the processor time of drawing.
+   Has no effect unless "use vertex buffers" is on.
+   Takes effect after a restart.

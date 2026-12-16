@@ -17,6 +17,7 @@
 #include <components/sceneutil/lightmanager.hpp>
 #include <components/sceneutil/nodecallback.hpp>
 #include <components/sceneutil/templateref.hpp>
+#include <components/sceneutil/vertexarrayobject.hpp>
 #include <components/settings/values.hpp>
 #include <components/shader/shadermanager.hpp>
 #include <components/terrain/quadtreenode.hpp>
@@ -248,6 +249,8 @@ namespace MWRender
                 // Display lists do not support instancing in OSG 3.4
                 geom.setUseDisplayList(false);
                 geom.setUseVertexBufferObjects(true);
+                // The vertex attribute divisors are applied as state, which does not reach a vertex array object
+                SceneUtil::disableVertexArrayObject(geom);
 
                 geom.setVertexAttribArray(6, transforms.get(), osg::Array::BIND_PER_VERTEX);
                 geom.setVertexAttribArray(7, rotations.get(), osg::Array::BIND_PER_VERTEX);

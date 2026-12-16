@@ -53,6 +53,7 @@
 #include <components/sceneutil/riggeometryosgaextension.hpp>
 #include <components/sceneutil/templateref.hpp>
 #include <components/sceneutil/util.hpp>
+#include <components/sceneutil/vertexarrayobject.hpp>
 #include <components/sceneutil/visitor.hpp>
 
 #include <components/shader/shadermanager.hpp>
@@ -110,8 +111,9 @@ namespace
     class UseVertexBuffersVisitor : public osg::NodeVisitor
     {
     public:
-        UseVertexBuffersVisitor()
+        explicit UseVertexBuffersVisitor(bool useVertexArrayObjects)
             : osg::NodeVisitor(TRAVERSE_ALL_CHILDREN)
+            , mUseVertexArrayObjects(useVertexArrayObjects)
         {
         }
 
@@ -122,7 +124,14 @@ namespace
                 return;
             geometry.setUseDisplayList(false);
             geometry.setUseVertexBufferObjects(true);
+            // A vertex array object saves nothing when the arrays may change every frame
+            if (mUseVertexArrayObjects && geometry.getDataVariance() != osg::Object::DYNAMIC
+                && geometry.getDrawCallback() == nullptr)
+                SceneUtil::enableVertexArrayObject(geometry);
         }
+
+    private:
+        bool mUseVertexArrayObjects;
     };
 
     /// The sky replaces the colors of these models after they were loaded, when the drawing thread may already be
@@ -1076,7 +1085,7 @@ namespace Resource
             // Before the node is compiled, cached or cloned: clones share the arrays and their buffer objects.
             if (mUseVertexBuffers && !isSkyModel(path))
             {
-                UseVertexBuffersVisitor useVertexBuffersVisitor;
+                UseVertexBuffersVisitor useVertexBuffersVisitor(mUseVertexArrayObjects);
                 loaded->accept(useVertexBuffersVisitor);
             }
 
@@ -1226,9 +1235,10 @@ namespace Resource
         tex->setMaxAnisotropy(mMaxAnisotropy);
     }
 
-    void SceneManager::setUseVertexBuffers(bool use)
+    void SceneManager::setUseVertexBuffers(bool use, bool useVertexArrayObjects)
     {
         mUseVertexBuffers = use;
+        mUseVertexArrayObjects = useVertexArrayObjects;
     }
 
     void SceneManager::setUnRefImageDataAfterApply(bool unref)

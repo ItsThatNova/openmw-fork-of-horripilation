@@ -53,6 +53,7 @@
 #include <components/sceneutil/templateref.hpp>
 #include <components/sceneutil/userdata.hpp>
 #include <components/sceneutil/util.hpp>
+#include <components/sceneutil/vertexarrayobject.hpp>
 #include <components/settings/values.hpp>
 #include <components/terrain/viewdata.hpp>
 #include <components/vfs/manager.hpp>
@@ -164,7 +165,8 @@ namespace MWRender
 
             void apply(osg::Drawable& drawable) override
             {
-                if (!check(drawable) || typeid(drawable) != typeid(osg::Geometry) || drawable.getDrawCallback()
+                if (!check(drawable) || typeid(drawable) != typeid(osg::Geometry)
+                    || (drawable.getDrawCallback() && !SceneUtil::hasVertexArrayObjectDrawCallback(drawable))
                     || drawable.getComputeBoundingBoxCallback() || !drawable.getBoundingBox().valid())
                     mEligible = false;
                 if (!mEligible)
