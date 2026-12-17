@@ -16,6 +16,27 @@ What is different from OpenMW 0.52.0 RC2
 | **Shader cache** | Saves compiled shaders to disk, so they load faster the next time you play. Most graphics drivers already do this themselves, so try it only if the game still stutters after loading a save. | Off |
 | **Clustered lighting fix** | Fixes a bug that could make shaders compile again each time the game starts when OpenMW's clustered lighting is on. | Always on |
 
+What you may notice in game
+---------------------------
+
+* **Less stutter while exploring.** New buildings and objects should come into view with fewer hitches. In our tests this was the easiest difference to feel.
+* **Smoother frame times.** The time between frames stays more even, so movement feels steadier even when the FPS counter shows the same number.
+* **Higher FPS in busy outdoor places.** Dense towns such as Tamriel Rebuilt's Old Ebonheart gain the most, because buildings hide so much behind them.
+* **Less shader stutter after the first time.** If you use clustered lighting, with or without a shader pack, shaders that were already compiled can be reused the next time you play. New shaders still cause some stutter the first time they are needed.
+* **Fewer draw calls.** The game sends less work to the graphics card, which is where much of the FPS gain comes from.
+
+What we measured on a walk of about two minutes through a modded Old Ebonheart:
+
+| | Before | After |
+|---|---|---|
+| Objects drawn per frame, with culling | about 4,200 | about 2,900 (30% fewer) |
+| Average FPS, with culling | 80 | 87 (about 9% higher) |
+| Stutters longer than 50 ms, with smooth model loading | 13 to 14 | 3 |
+
+The first two rows compare OpenMW 0.52.0 RC2 with an early version of this build. The last row compares this build with smooth model loading off and on. These are single walks on one Windows PC with an AMD graphics card, so your results will differ.
+
+**Where you may see little or no FPS gain:** indoors, in open country with little to hide things, when your FPS is already at its limit (such as V-Sync), or when the graphics card is held back by something else, such as heavy post-processing effects. The game can also take several seconds longer to start, because it reads every static model first. You can turn that off (see below).
+
 How to change the settings
 --------------------------
 
