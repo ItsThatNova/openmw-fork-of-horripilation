@@ -1,7 +1,83 @@
+OpenMW MOC Nova
+===============
+
+**A modified version of OpenMW 0.52.0 RC2 that aims for smoother, faster play in busy outdoor areas.**
+
+It skips drawing things you can't see, and avoids a cause of stutter when new areas come into view. It does not change gameplay, and uses the same saves, mods and settings folder as regular OpenMW. This is not an official OpenMW release: please report problems with it [here](https://github.com/ItsThatNova/openmw-moc-nova/issues), not to the OpenMW project.
+
+What is different from OpenMW 0.52.0 RC2
+----------------------------------------
+
+| Feature | What it does | By default |
+|---|---|---|
+| **Occlusion culling** | Skips objects that are completely hidden behind terrain or buildings. Works outdoors only. | On |
+| **Hidden shadow skipping** | Skips the sun shadows of objects when the whole shadow is out of sight. Only matters if you play with shadows on, including terrain shadows. OpenMW has them off by default. | On |
+| **Smooth model loading** | Stores models on the graphics card in a different way (vertex buffers and vertex array objects). With some graphics drivers, the original way causes stutter whenever new models appear. | On |
+| **Shader cache** | Saves compiled shaders to disk, so they load faster the next time you play. Most graphics drivers already do this themselves, so try it only if the game still stutters after loading a save. | Off |
+| **Clustered lighting fix** | Fixes a bug that could make shaders compile again each time the game starts when OpenMW's clustered lighting is on. | Always on |
+
+How to change the settings
+--------------------------
+
+1. Close the game and open the **OpenMW Launcher**.
+2. Go to **Settings > Visuals > Performance**.
+3. Tick or untick what you want. Hover over an option to see what it does.
+4. Start the game. Changes only apply when the game starts.
+
+If something looks wrong or runs badly, try this:
+
+| Problem | Option to turn off |
+|---|---|
+| Objects disappear when you should see them | Occlusion Culling |
+| Shadows are missing or cut off | Skip Hidden Shadows |
+| Models flicker or are missing, or the game runs worse | Smooth Model Loading |
+| The game takes long to start, especially with many mods | Buildings Hide Objects Behind Them |
+
+To draw everything the way regular OpenMW does, turn off **Occlusion Culling**, **Smooth Model Loading** and **Shader Cache**.
+
+<details>
+<summary>Changing the settings by hand in <code>settings.cfg</code></summary>
+
+Edit `settings.cfg` while the game and the launcher are closed. On Windows it is in `Documents\My Games\OpenMW`. These are the default values:
+
+```ini
+[Camera]
+# Occlusion Culling
+occlusion culling = true
+# Buildings Hide Objects Behind Them
+occlusion culling planes = true
+# Skip Hidden Shadows
+occlusion culling shadow casters = true
+
+[Models]
+# Smooth Model Loading changes both of these
+use vertex buffers = true
+use vertex array objects = true
+
+[Shaders]
+# Shader Cache
+program cache = false
+```
+
+If a section such as `[Camera]` is already in your file, add the lines to it instead of adding the section again.
+
+</details>
+
+Good to know
+------------
+
+* **Tested on:** Windows with an AMD graphics card. NVIDIA and Intel graphics cards, Linux and macOS are untested.
+* **ARM processors**, such as Apple Silicon, cannot use occlusion culling or hidden shadow skipping. The game is meant to run without them there.
+* Very rarely, an object seen only through a very narrow gap can disappear.
+
+[FORK-NOTES.md](FORK-NOTES.md) has the technical details, the full list of changes, known limits, credits and licenses. Occlusion culling is based on work by kartoffels123 and uses Intel's Masked Software Occlusion Culling library.
+
+The rest of this page is the original OpenMW readme.
+
+---
+
 OpenMW
 ======
-
-> **This is a modified version of OpenMW 0.52.0 RC2**, with occlusion culling (on by default) and an optional saved shader cache. It is not an official OpenMW release. See [FORK-NOTES.md](FORK-NOTES.md) for what changed, credits and licenses.
 
 OpenMW is an open-source open-world RPG game engine that supports playing Morrowind by Bethesda Softworks. You need to own the game for OpenMW to play Morrowind.
 
