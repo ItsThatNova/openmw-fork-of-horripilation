@@ -19,13 +19,13 @@ What is different from OpenMW 0.52.0 RC2
 What you may notice in game
 ---------------------------
 
-* **Less stutter while exploring.** New buildings and objects should come into view with fewer hitches. In our tests this was the easiest difference to feel.
+* **Less stutter while exploring.** New buildings and objects should come into view with fewer hitches. In testing, this was the easiest difference to feel.
 * **Smoother frame times.** The time between frames stays more even, so movement feels steadier even when the FPS counter shows the same number.
 * **Higher FPS in busy outdoor places.** Dense towns such as Tamriel Rebuilt's Old Ebonheart gain the most, because buildings hide so much behind them.
 * **Less shader stutter after the first time.** If you use clustered lighting, with or without a shader pack, shaders that were already compiled can be reused the next time you play. New shaders still cause some stutter the first time they are needed.
 * **Fewer draw calls.** The game sends less work to the graphics card, which is where much of the FPS gain comes from.
 
-What we measured on a walk of about two minutes through a modded Old Ebonheart:
+Measured on a walk of about two minutes through a modded Old Ebonheart:
 
 | | Before | After |
 |---|---|---|
