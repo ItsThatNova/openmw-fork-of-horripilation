@@ -172,9 +172,11 @@ Shadows Settings
    :type: float32
    :range: [0, 1]
    :default: 0.5
+   :location: :bdg-info:`In Game > Settings > Options > Video > Shadows`
 
    Controls balance between logarithmic and uniform split points for shadow splits.
    Adjust when using large view distances or distant terrain.
+   Higher values make nearby shadows sharper and distant shadows coarser.
 
 .. omw-setting::
    :title: split point bias

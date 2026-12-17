@@ -22,6 +22,7 @@ every modification.
 | Fix vertex array object leaks and cover paged skinned models | ItsThatNova | 2026-12 | Corrections from a review of the two changes above |
 | Use vertex buffers and vertex array objects by default | ItsThatNova | 2026-12 | Settings defaults and documentation |
 | Launcher: add a Performance page for the settings of this fork | ItsThatNova | 2026-12 | On/off switches under Settings > Visuals > Performance |
+| In-game options: add a shadow split ratio slider | ItsThatNova | 2026-12 | Exposes the existing `[Shadows] split point uniform logarithmic ratio` setting under Options > Video > Shadows |
 
 Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
 default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and

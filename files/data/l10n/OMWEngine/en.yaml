@@ -253,6 +253,8 @@ ShadowPlanesComputationMethodNone: "None"
 ShadowPlanesComputationMethodWarning: "Using the primitives method will severely impact performance and is not recommended for normal gameplay."
 ShadowMapResolution: "Shadow Map Resolution"
 ShadowMapResolutionTooltip: "The resolution of each individual shadow map. Increasing it significantly improves shadow quality but may have a minor performance impact."
+ShadowSplitRatioValue: "Shadow Split Ratio ({value, number, ::.00})"
+ShadowSplitRatioTooltip: "Default: 0.5\nHow shadow detail is shared between near and far.\n\nHigher values make nearby shadows sharper and distant shadows coarser. Lower values spread the detail more evenly.\n\nHas no effect with only one shadow map."
 ShadowsMaxDistanceValue: "Shadow Distance Limit ({value, number, :: group-off})"
 ShadowsMaxDistanceTooltip: "The distance from the camera at which shadows completely disappear. Set to 0 to disable."
 
