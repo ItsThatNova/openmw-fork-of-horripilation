@@ -152,6 +152,31 @@ namespace
         }
     }
 
+    constexpr int sCompositeMapResolutions[] = { 256, 512, 1024, 2048, 4096 };
+
+    void updateCompositeMapResolutionComboBox(MyGUI::ComboBox* box)
+    {
+        const int resolution = Settings::terrain().mCompositeMapResolution;
+        for (size_t i = 0; i < std::size(sCompositeMapResolutions); ++i)
+        {
+            if (sCompositeMapResolutions[i] == resolution)
+            {
+                box->setIndexSelected(i);
+                return;
+            }
+        }
+        // A value set in settings.cfg that is not in the list: show it as an extra entry.
+        const size_t extra = std::size(sCompositeMapResolutions);
+        if (box->getItemCount() == extra)
+            box->addItem(std::to_string(resolution), resolution);
+        else
+        {
+            box->setItemNameAt(extra, std::to_string(resolution));
+            box->setItemDataAt(extra, resolution);
+        }
+        box->setIndexSelected(extra);
+    }
+
     void updateSliderLabel(MyGUI::ScrollBar* scroller, MyGUI::TextBox* textBox,
         const std::vector<icu::UnicodeString>& argNames, const std::vector<icu::Formattable>& args)
     {
@@ -318,6 +343,7 @@ namespace MWGui
         getWidget(mObjectShadowsButton, "ObjectShadowsButton");
         getWidget(mShadowPlanesComputationMethod, "ShadowPlanesComputationMethod");
         getWidget(mShadowMapResolution, "ShadowMapResolution");
+        getWidget(mCompositeMapResolution, "CompositeMapResolution");
 
 #ifndef WIN32
         // hide gamma controls since it currently does not work under Linux
@@ -365,6 +391,8 @@ namespace MWGui
             += MyGUI::newDelegate(this, &SettingsWindow::onComputeSceneBoundsChanged);
         mShadowMapResolution->eventComboChangePosition
             += MyGUI::newDelegate(this, &SettingsWindow::onShadowMapResolutionChanged);
+        mCompositeMapResolution->eventComboChangePosition
+            += MyGUI::newDelegate(this, &SettingsWindow::onCompositeMapResolutionChanged);
 
         mWindowModeList->eventComboChangePosition += MyGUI::newDelegate(this, &SettingsWindow::onWindowModeChanged);
         mVSyncModeList->eventComboChangePosition += MyGUI::newDelegate(this, &SettingsWindow::onVSyncModeChanged);
@@ -436,6 +464,7 @@ namespace MWGui
             mShadowPlanesComputationMethod->setIndexSelected(2);
 
         updateShadowMapResolutionComboBox(mShadowMapResolution);
+        updateCompositeMapResolutionComboBox(mCompositeMapResolution);
 
         const Settings::WindowMode windowMode = Settings::video().mWindowMode;
         mWindowBorderButton->setEnabled(
@@ -837,6 +866,24 @@ namespace MWGui
                 Log(Debug::Warning) << "Unexpected shadow map resolution pos " << pos;
                 break;
         }
+
+        apply();
+    }
+
+    void SettingsWindow::onCompositeMapResolutionChanged(MyGUI::ComboBox* sender, size_t pos)
+    {
+        if (pos == MyGUI::ITEM_NONE)
+            return;
+
+        // Read when the terrain is created, so a change takes effect after a restart (see the tooltip).
+        int resolution;
+        if (pos < std::size(sCompositeMapResolutions))
+            resolution = sCompositeMapResolutions[pos];
+        else if (const int* extra = sender->getItemDataAt<int>(pos, false))
+            resolution = *extra;
+        else
+            return;
+        Settings::terrain().mCompositeMapResolution.set(resolution);
 
         apply();
     }

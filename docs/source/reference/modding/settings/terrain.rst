@@ -62,6 +62,9 @@ Terrain Settings
    :type: int
    :range: ≥ -3
    :default: 0
+   :location: :bdg-info:`In Game > Settings > Options > Video > Detail Level`
+
+   In game this is the *Distant Terrain Detail* slider, from -3 to 3. Changes take effect after a restart.
 
    Controls at which minimum size (in 2^value cell units) terrain chunks will start to use a composite map instead of the high-detail textures.
    With value -3 composite maps are used everywhere.
@@ -76,6 +79,9 @@ Terrain Settings
    :type: int
    :range: >0
    :default: 512
+   :location: :bdg-info:`In Game > Settings > Options > Video > Detail Level`
+
+   In game this is the *Distant Terrain Texture Size* list (256 to 4096). Changes take effect after a restart.
 
    Controls the resolution of composite maps. Larger values result in increased detail,
    but may take longer to prepare and thus could result in longer loading times and an increased chance of frame drops during play.

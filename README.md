@@ -58,7 +58,10 @@ If something looks wrong or runs badly, try this:
 
 To draw everything the way regular OpenMW does, turn off **Occlusion Culling**, **Smooth Model Loading** and **Shader Cache**.
 
-The game's own menu also has one addition: **Shadow Split Ratio**, under **Options > Video > Shadows**. Higher values make nearby shadows sharper and distant ones coarser; lower values spread the detail more evenly. The default is OpenMW's usual 0.5.
+The game's own menu also has a few additions:
+
+* **Shadow Split Ratio**, under **Options > Video > Shadows**. Higher values make nearby shadows sharper and distant ones coarser; lower values spread the detail more evenly. The default is OpenMW's usual 0.5.
+* **Distant Terrain Detail** and **Distant Terrain Texture Size**, under **Options > Video > Detail Level**. Far-off terrain switches from its full ground textures to a blurrier pre-made texture; a higher detail level moves that switch further away, and a larger texture size makes the pre-made texture sharper. The defaults are OpenMW's usual 0 and 512; 1 and 1024 keep distant hills noticeably sharper. Both take effect after restarting the game.
 
 <details>
 <summary>Changing the settings by hand in <code>settings.cfg</code></summary>

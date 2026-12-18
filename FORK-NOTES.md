@@ -25,6 +25,7 @@ every modification.
 | Launcher: add a Performance page for the settings of this fork | ItsThatNova | 2026-12 | On/off switches under Settings > Visuals > Performance |
 | In-game options: add a shadow split ratio slider | ItsThatNova | 2026-12 | Exposes the existing `[Shadows] split point uniform logarithmic ratio` setting under Options > Video > Shadows |
 | Report problems to this fork and add license notices | ItsThatNova | 2026-12 | Crash and error messages, the editor and the installation wizard point to this fork's issue page; the version line reads "(MOC Nova, unofficial)"; a script collects the third-party licenses of a Windows package; a note in `extern/maskedoc/CMakeLists.txt` marks it as not Intel's file |
+| In-game options: add distant terrain detail and texture size | ItsThatNova | 2026-12 | Exposes the existing `[Terrain] composite map level` and `composite map resolution` settings under Options > Video > Detail Level; they take effect after a restart |
 
 Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
 default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and

@@ -61,6 +61,7 @@ namespace MWGui
         MyGUI::Button* mObjectShadowsButton;
         MyGUI::ComboBox* mShadowPlanesComputationMethod;
         MyGUI::ComboBox* mShadowMapResolution;
+        MyGUI::ComboBox* mCompositeMapResolution;
         bool mShowShadowPlanesMethodWarning{ true };
 
         MyGUI::ComboBox* mPrimaryLanguage;
@@ -91,6 +92,7 @@ namespace MWGui
         void onShadowsButtonClicked(MyGUI::Widget* sender);
         void onComputeSceneBoundsChanged(MyGUI::ComboBox* sender, size_t pos);
         void onShadowMapResolutionChanged(MyGUI::ComboBox* sender, size_t pos);
+        void onCompositeMapResolutionChanged(MyGUI::ComboBox* sender, size_t pos);
         void onSliderChangePosition(MyGUI::ScrollBar* scroller, size_t pos);
         void onButtonToggled(MyGUI::Widget* sender);
         void onResolutionSelected(MyGUI::ListBox* sender, size_t index);

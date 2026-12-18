@@ -456,6 +456,39 @@
                             <Property key="TextAlign" value="Right"/>
                         </Widget>
 
+                        <Widget type="AutoSizedTextBox" skin="NormalText" position="0 178 0 18" align="Left Top" name="CompositeMapLevelLabel">
+                            <UserString key="ToolTipType" value="Layout"/>
+                            <UserString key="ToolTipLayout" value="TextToolTip"/>
+                            <UserString key="Caption_Text" value="#{OMWEngine:CompositeMapLevelTooltip}"/>
+                        </Widget>
+                        <Widget type="ScrollBar" skin="MW_HScroll" position="0 200 352 18" align="HStretch Top" name="CompositeMapLevelSlider">
+                            <Property key="Range" value="7"/>
+                            <Property key="Page" value="1"/>
+                            <Property key="WheelPage" value="1"/>
+                            <UserString key="SettingType" value="Slider"/>
+                            <UserString key="SettingCategory" value="Terrain"/>
+                            <UserString key="SettingName" value="composite map level"/>
+                            <UserString key="SettingValueType" value="Integer"/>
+                            <UserString key="SettingMin" value="-3"/>
+                            <UserString key="SettingMax" value="3"/>
+                            <UserString key="SettingLabelWidget" value="CompositeMapLevelLabel"/>
+                            <UserString key="SettingLabelCaption" value="CompositeMapLevelValue"/>
+                        </Widget>
+
+                        <Widget type="AutoSizedTextBox" skin="NormalText" position="0 230 0 18" align="Left Top" name="CompositeMapResolutionLabel">
+                            <Property key="Caption" value="#{OMWEngine:CompositeMapResolution}"/>
+                            <UserString key="ToolTipType" value="Layout"/>
+                            <UserString key="ToolTipLayout" value="TextToolTip"/>
+                            <UserString key="Caption_Text" value="#{OMWEngine:CompositeMapResolutionTooltip}"/>
+                        </Widget>
+                        <Widget type="ComboBox" skin="MW_ComboBox" position="0 252 200 24" align="Left Top" name="CompositeMapResolution">
+                            <Property key="AddItem" value="256"/>
+                            <Property key="AddItem" value="512"/>
+                            <Property key="AddItem" value="1024"/>
+                            <Property key="AddItem" value="2048"/>
+                            <Property key="AddItem" value="4096"/>
+                        </Widget>
+
                     </Widget>
                     <Widget type="TabItem">
                         <Property key="Caption" value=" #{OMWEngine:Water} "/>
