@@ -71,6 +71,20 @@ Steps
 
    The programs also run straight from `MSVC2022_64/Release`.
 
+6. **Optional: collect the third-party licenses**, as the published packages do. In PowerShell 7,
+   from the source folder, with Qt's sources for the bundled-component notices unpacked into a
+   folder (for example `qtbase` and `qtsvg` from
+   [download.qt.io](https://download.qt.io/archive/qt/6.6/6.6.3/submodules/)):
+
+   ```powershell
+   pwsh CI/collect-third-party-notices.ps1 -Package C:\openmw-moc-nova-build -BuildDir MSVC2022_64 `
+       -Source . -VcpkgRoot deps\vcpkg-x64-windows-2022-2026-11-05 -Fetched MSVC2022_64\extern\fetched `
+       -QtSource <folder with qtbase and qtsvg>
+   ```
+
+   This writes `licenses\third-party`, with the license of every library in the folder and an
+   index, `THIRD-PARTY-NOTICES.txt`. It stops with an error if a DLL has no known license.
+
 Occlusion culling
 -----------------
 
@@ -87,9 +101,9 @@ How the published builds were made
 | Source | The tagged commit named in the package's `BUILD-INFO.txt` |
 | Compiler | Visual Studio 2022 Build Tools 17.14 (MSVC 19.44), x64 |
 | Dependencies | OpenMW's Windows bundle `2026-11-05` and Qt 6.6.3, as listed in `CI/deps_versions.msvc.sh` |
-| Configuration | Release, LTO off, multi-process compilation on, all other options at their defaults |
-| Packaging | `cmake --install`, as in step 5 |
+| Configuration | Release, LTO off, multi-process compilation on, all other options at their defaults. The compiler option `/d1trimfile` removes the build machine's folder names from file paths recorded in the programs; it does not change how they run. It was passed through the `CL` environment variable |
+| Packaging | `cmake --install` (step 5), then `CI/collect-third-party-notices.ps1` (step 6), then a `BUILD-INFO.txt` text file recording the commit, compiler and dependency bundle, zipped |
 
-Each package also has a `licenses\third-party` folder with the license of every library it
-contains, taken from the dependency bundle. `THIRD-PARTY-NOTICES.txt` in that folder lists each
-library's version and where its source code can be found.
+Each release also offers a third-party source archive. It holds the source code of the LGPL
+libraries in the package (FFmpeg, OpenAL Soft, libiconv and OpenMW's fork of OpenSceneGraph),
+together with the build recipes and patches the dependency bundle applied to them.

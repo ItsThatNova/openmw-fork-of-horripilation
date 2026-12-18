@@ -34,6 +34,7 @@ namespace Version
     {
         std::string str = "OpenMW version ";
         str += getVersion();
+        str += " (MOC Nova, unofficial)";
         if (!getCommitHash().empty())
         {
             str += "\nRevision: ";

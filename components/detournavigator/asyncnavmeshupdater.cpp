@@ -947,7 +947,7 @@ namespace DetourNavigator
                     else if (message.find("UNIQUE constraint failed: tiles.tile_id") != std::string_view::npos)
                     {
                         Log(Debug::Warning) << "Found duplicate navmeshdb tile_id, please report the "
-                                               "issue to https://gitlab.com/OpenMW/openmw/-/issues, attach openmw.log: "
+                                               "issue to https://github.com/ItsThatNova/openmw-moc-nova/issues, attach openmw.log: "
                                             << mNextTileId;
                         try
                         {

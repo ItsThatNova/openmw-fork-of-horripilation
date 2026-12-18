@@ -24,6 +24,7 @@ every modification.
 | Use vertex buffers and vertex array objects by default | ItsThatNova | 2026-12 | Settings defaults and documentation |
 | Launcher: add a Performance page for the settings of this fork | ItsThatNova | 2026-12 | On/off switches under Settings > Visuals > Performance |
 | In-game options: add a shadow split ratio slider | ItsThatNova | 2026-12 | Exposes the existing `[Shadows] split point uniform logarithmic ratio` setting under Options > Video > Shadows |
+| Report problems to this fork and add license notices | ItsThatNova | 2026-12 | Crash and error messages, the editor and the installation wizard point to this fork's issue page; the version line reads "(MOC Nova, unofficial)"; a script collects the third-party licenses of a Windows package; a note in `extern/maskedoc/CMakeLists.txt` marks it as not Intel's file |
 
 Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
 default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and
@@ -149,6 +150,9 @@ Modified Intel files must carry a notice saying they were changed (Apache-2.0, s
   2.0**. See `extern/maskedoc/license.txt`.
 - Other bundled third-party files keep their own licenses and notices. `README.md` lists those
   of the fonts.
+- Windows packages have a `licenses\third-party` folder with the license of every library they
+  contain, written by `CI/collect-third-party-notices.ps1`. Releases also offer the source code of
+  the LGPL libraries in the package as a separate download.
 
 If you distribute builds of this fork, the GPL requires you to make the matching source code
 available and to keep these license files and notices.

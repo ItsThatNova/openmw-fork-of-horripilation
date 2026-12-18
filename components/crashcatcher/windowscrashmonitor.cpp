@@ -220,7 +220,7 @@ namespace Crash
                 TerminateProcess(mAppProcessHandle, 0xDEAD);
                 std::string message = "OpenMW has frozen.\nCrash dump saved to '"
                     + Misc::StringUtils::u8StringToString(getFreezeDumpPath(*mShm).u8string())
-                    + "'.\nPlease report this to https://gitlab.com/OpenMW/openmw/issues !";
+                    + "'.\nPlease report this to https://github.com/ItsThatNova/openmw-moc-nova/issues !";
                 SDL_ShowSimpleMessageBox(0, "Fatal Error", message.c_str(), nullptr);
             }
         }
