@@ -201,7 +201,7 @@ Copy-Item -LiteralPath (Join-Path $Source 'extern\osg-ffmpeg-videoplayer\License
 # gamecontrollerdb.txt: SDL_GameControllerDB, zlib license. The data file names its source in its
 # first lines; the license below is that project's LICENSE file.
 $controllerDb = Join-Path $Source 'files\gamecontrollerdb.txt'
-if ((Get-Content -LiteralPath $controllerDb -TotalCount 2) -notmatch 'SDL_GameControllerDB') { throw "Unexpected header in $controllerDb" }
+if (((Get-Content -LiteralPath $controllerDb -TotalCount 2) -join ' ') -notmatch 'SDL_GameControllerDB') { throw "Unexpected header in $controllerDb" }
 @'
 SDL_GameControllerDB (https://github.com/mdqinc/SDL_GameControllerDB), shipped as gamecontrollerdb.txt
 
