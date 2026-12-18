@@ -7,6 +7,13 @@ It skips drawing things you can't see, and avoids a cause of stutter when new ar
 
 **Based on a release candidate.** This build is made from OpenMW 0.52.0 RC2 (release candidate 2, tagged 4 December 2026), not the final 0.52.0 release. Anything that is still unfinished or broken in RC2 is the same here.
 
+Download
+--------
+
+A ready-made build for **Windows x64** is on the [Releases page](https://github.com/ItsThatNova/openmw-moc-nova/releases). Download `openmw-moc-nova-<version>-win64.zip`, extract it to a new folder (not over an existing OpenMW installation) and run `openmw-launcher.exe` from there. Each release also has the source code, and a separate download with the source code of the LGPL libraries the build contains.
+
+It uses the same settings and saves as any other OpenMW 0.52 installation on the same PC (`Documents\My Games\OpenMW` on Windows). Saves made with 0.52 can't be loaded by 0.51 or older, so consider backing up that folder first. To build it yourself, see [BUILDING.md](BUILDING.md).
+
 What is different from OpenMW 0.52.0 RC2
 ----------------------------------------
 
@@ -16,6 +23,8 @@ What is different from OpenMW 0.52.0 RC2
 | **Hidden shadow skipping** | Skips the sun shadows of objects when the whole shadow is out of sight. Only matters if you play with shadows on, including terrain shadows. OpenMW has them off by default. | On |
 | **Smooth model loading** | Stores models on the graphics card in a different way (vertex buffers and vertex array objects). With some graphics drivers, the original way causes stutter whenever new models appear. | On |
 | **Shader cache** | Saves compiled shaders to disk, so they load faster the next time you play. Most graphics drivers already do this themselves, so try it only if the game still stutters after loading a save. | Off |
+| **Shadow Split Ratio** | A slider in the game's menu for how shadow detail is shared between near and far. | 0.5 (OpenMW's usual value) |
+| **Distant terrain options** | Two controls in the game's menu that keep far-off hills sharp, instead of switching them to a blurry texture. | 0 and 512 (OpenMW's usual values) |
 | **Clustered lighting fix** | Fixes a bug that could make shaders compile again each time the game starts when OpenMW's clustered lighting is on. | Always on |
 
 What you may notice in game

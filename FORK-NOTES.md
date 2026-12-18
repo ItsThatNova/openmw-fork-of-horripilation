@@ -59,6 +59,14 @@ time the game starts.
 - `[Shaders] program cache` turns on the saved shader cache (see
   `docs/source/reference/modding/settings/shaders.rst`).
 
+Three existing OpenMW settings also have controls in the game's own menu (Options > Video):
+
+- Shadows tab: `[Shadows] split point uniform logarithmic ratio`, as *Shadow Split Ratio*. It
+  applies straight away.
+- Detail Level tab: `[Terrain] composite map level` and `composite map resolution`, as *Distant
+  Terrain Detail* (-3 to 3) and *Distant Terrain Texture Size* (256 to 4096). They take effect after
+  a restart, because the terrain reads them when it is created.
+
 ### Known limits
 
 - Gaps narrower than one pixel of the occlusion buffer (about 2.5 screen pixels at 2560x1440) can
