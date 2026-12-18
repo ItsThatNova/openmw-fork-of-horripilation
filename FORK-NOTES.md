@@ -1,7 +1,8 @@
 # Fork notes
 
 This is a modified version of OpenMW, based on the official **OpenMW 0.52.0 RC2** source
-(tag `openmw-52-rc2`). It is not an official OpenMW release and is not endorsed by the OpenMW
+(tag `openmw-52-rc2`, dated 4 December 2026), a release candidate rather than the final 0.52.0
+release. It is not an official OpenMW release and is not endorsed by the OpenMW
 project. Report problems with this fork here, not to the OpenMW bug tracker.
 
 ## What changed
@@ -70,6 +71,8 @@ time the game starts.
   can delete the other's saved programs.
 
 ## Platforms
+
+Build steps for Windows are in [BUILDING.md](BUILDING.md).
 
 Only **Windows x86-64** builds made with Visual Studio 2022 have been built and tested. Linux and
 Intel Mac builds are set up to include occlusion culling too, but are untested. If the library

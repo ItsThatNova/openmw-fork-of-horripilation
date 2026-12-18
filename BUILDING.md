@@ -1,0 +1,95 @@
+Building OpenMW MOC Nova on Windows
+===================================
+
+This fork builds the same way as OpenMW 0.52.0 RC2 (tag `openmw-52-rc2`, dated 4 December 2026).
+The steps below use OpenMW's own Windows build script, `CI/before_script.msvc.sh`, which downloads
+ready-made dependencies and sets up a Visual Studio build.
+
+Only Windows x86-64 with Visual Studio 2022 has been built and tested. For other systems, see
+[OpenMW's build instructions](https://wiki.openmw.org/index.php?title=Development_Environment_Setup)
+and the *Platforms* section of [FORK-NOTES.md](FORK-NOTES.md).
+
+What you need
+-------------
+
+* Windows 10 or 11, 64-bit.
+* **Visual Studio 2022** (Community or Build Tools) with the *Desktop development with C++*
+  workload, which includes the MSVC x64 compiler and a Windows SDK.
+* **CMake** 3.16 or newer.
+* **Git for Windows**, which includes Git Bash. The build script is a Bash script.
+* **7-Zip**, with `7z` on the `PATH`. The script uses it to unpack the dependencies.
+* About 15 GB of free disk space and an internet connection for the first run.
+
+Steps
+-----
+
+1. **Get the source** into a folder whose path has **no spaces**, because the build script refuses
+   to run from such a path. In Git Bash:
+
+   ```bash
+   git clone https://github.com/ItsThatNova/openmw-moc-nova.git /c/openmw-moc-nova
+   cd /c/openmw-moc-nova
+   ```
+
+   To build a particular release, check out the tag named on its release page, with
+   `git checkout <tag>`.
+
+2. **Download the dependencies and configure** (still in Git Bash, from the source folder):
+
+   ```bash
+   bash CI/before_script.msvc.sh -c Release -p Win64 -v 2022
+   ```
+
+   This downloads OpenMW's prebuilt dependency bundle and Qt (versions in
+   `CI/deps_versions.msvc.sh`), creates the build folder `MSVC2022_64` and copies the needed DLLs
+   into it. It can take a while the first time.
+
+3. **Optional: match the published builds.** OpenMW's script turns on link-time optimisation
+   (LTO). The published builds of this fork were made with it off, which links much faster:
+
+   ```bash
+   cmake MSVC2022_64 -DOPENMW_LTO_BUILD=OFF
+   ```
+
+4. **Build:**
+
+   ```bash
+   cmake --build MSVC2022_64 --config Release
+   ```
+
+   You can also open `MSVC2022_64/OpenMW.sln` in Visual Studio and build the *Release*
+   configuration there.
+
+5. **Make a folder you can play from:**
+
+   ```bash
+   cmake --install MSVC2022_64 --config Release --prefix /c/openmw-moc-nova-build
+   ```
+
+   This copies the programs, DLLs, resources and the license files (`share/doc/OpenMW`) into that
+   folder. Start `openmw-launcher.exe` from there.
+
+   The programs also run straight from `MSVC2022_64/Release`.
+
+Occlusion culling
+-----------------
+
+Nothing extra is needed. The CMake option `OPENMW_USE_MOC` is turned on automatically for x86-64
+builds and builds Intel's library from `extern/maskedoc`. To build without it, add
+`-DOPENMW_USE_MOC=OFF` when configuring. The game then runs as regular OpenMW does, with the
+occlusion settings having no effect.
+
+How the published builds were made
+----------------------------------
+
+| | |
+|---|---|
+| Source | The tagged commit named in the package's `BUILD-INFO.txt` |
+| Compiler | Visual Studio 2022 Build Tools 17.14 (MSVC 19.44), x64 |
+| Dependencies | OpenMW's Windows bundle `2026-11-05` and Qt 6.6.3, as listed in `CI/deps_versions.msvc.sh` |
+| Configuration | Release, LTO off, multi-process compilation on, all other options at their defaults |
+| Packaging | `cmake --install`, as in step 5 |
+
+Each package also has a `licenses\third-party` folder with the license of every library it
+contains, taken from the dependency bundle. `THIRD-PARTY-NOTICES.txt` in that folder lists each
+library's version and where its source code can be found.

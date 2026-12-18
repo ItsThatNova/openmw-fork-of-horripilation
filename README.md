@@ -5,6 +5,8 @@ OpenMW MOC Nova
 
 It skips drawing things you can't see, and avoids a cause of stutter when new areas come into view. It does not change gameplay, and uses the same saves, mods and settings folder as regular OpenMW. This is not an official OpenMW release: please report problems with it [here](https://github.com/ItsThatNova/openmw-moc-nova/issues), not to the OpenMW project.
 
+**Based on a release candidate.** This build is made from OpenMW 0.52.0 RC2 (release candidate 2, tagged 4 December 2026), not the final 0.52.0 release. Anything that is still unfinished or broken in RC2 is the same here.
+
 What is different from OpenMW 0.52.0 RC2
 ----------------------------------------
 
@@ -92,6 +94,7 @@ Good to know
 * **Tested on:** Windows with an AMD graphics card. NVIDIA and Intel graphics cards, Linux and macOS are untested.
 * **ARM processors**, such as Apple Silicon, cannot use occlusion culling or hidden shadow skipping. The game is meant to run without them there.
 * Very rarely, an object seen only through a very narrow gap can disappear.
+* **Building it yourself:** see [BUILDING.md](BUILDING.md).
 
 [FORK-NOTES.md](FORK-NOTES.md) has the technical details, the full list of changes, known limits, credits and licenses. Occlusion culling is based on work by kartoffels123 and uses Intel's Masked Software Occlusion Culling library.
 
