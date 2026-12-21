@@ -1,3 +1,5 @@
+<!-- Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md. -->
+
 OpenMW MOC Nova
 ===============
 

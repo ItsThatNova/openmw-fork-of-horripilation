@@ -1,6 +1,7 @@
 # Build file written for OpenMW by kartoffels123 and later contributors; it is not part of
 # Intel's Masked Occlusion Culling release. The other files in this folder are Intel's,
 # unmodified, under the Apache License 2.0 (license.txt).
+# Added by kartoffels123, 2026-02-11. Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md.
 
 set(MOC_SOURCES
     MaskedOcclusionCulling.cpp

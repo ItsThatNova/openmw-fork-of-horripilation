@@ -1,3 +1,4 @@
+// Added by kartoffels123, 2026-02-11. Modified by ItsThatNova, 2026-12-15. See FORK-NOTES.md.
 #ifndef OPENMW_MWRENDER_OCCLUSIONCULLING_H
 #define OPENMW_MWRENDER_OCCLUSIONCULLING_H
 

@@ -1,3 +1,4 @@
+# Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-13. See FORK-NOTES.md.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 set_directory_properties(PROPERTIES EXCLUDE_FROM_ALL on)

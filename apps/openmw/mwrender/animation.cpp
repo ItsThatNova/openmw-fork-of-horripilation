@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-15. See FORK-NOTES.md.
 #include "animation.hpp"
 
 #include <algorithm>

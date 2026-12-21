@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md.
 #ifndef MWGUI_SETTINGS_H
 #define MWGUI_SETTINGS_H
 

@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md.
 #include "asyncnavmeshupdater.hpp"
 #include "dbrefgeometryobject.hpp"
 #include "debug.hpp"

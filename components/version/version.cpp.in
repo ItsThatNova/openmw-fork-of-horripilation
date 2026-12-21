@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md.
 #include <components/version/version.hpp>
 
 #include <filesystem>

@@ -1,3 +1,4 @@
+# Modified by kartoffels123, 2026-02-11. See FORK-NOTES.md.
 set(OPENMW_SOURCES
     engine.cpp
     options.cpp

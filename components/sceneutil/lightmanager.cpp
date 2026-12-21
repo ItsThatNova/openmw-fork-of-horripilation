@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-13. See FORK-NOTES.md.
 #include "lightmanager.hpp"
 
 #include <algorithm>

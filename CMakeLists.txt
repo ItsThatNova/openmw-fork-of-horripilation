@@ -1,3 +1,4 @@
+# Modified by ItsThatNova, 2026-12-15. See FORK-NOTES.md.
 cmake_minimum_required(VERSION 3.16.0)
 
 #  set the timestamps of extracted contents to the time of extraction

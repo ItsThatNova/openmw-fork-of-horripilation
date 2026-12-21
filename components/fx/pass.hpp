@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-13. See FORK-NOTES.md.
 #ifndef OPENMW_COMPONENTS_FX_PASS_HPP
 #define OPENMW_COMPONENTS_FX_PASS_HPP
 

@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-16. See FORK-NOTES.md.
 #include "groundcover.hpp"
 
 #include <span>

@@ -1,3 +1,4 @@
+// Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-15. See FORK-NOTES.md.
 #ifndef GAME_RENDER_OBJECTS_H
 #define GAME_RENDER_OBJECTS_H
 

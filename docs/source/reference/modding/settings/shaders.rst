@@ -1,3 +1,5 @@
+.. Modified by ItsThatNova, 2026-12-16. See FORK-NOTES.md.
+
 Shaders Settings
 ################
 
