@@ -14,6 +14,10 @@ Every file changed from OpenMW, or from kartoffels123's original commit, has a c
 saying who modified it and the date of the latest change. When a file is changed again, that date
 needs updating. `git log openmw-52-rc2.. -- <file>` shows a file's full history.
 
+The translation files are the exception: the build rewrites them and drops comments, so their notice is
+here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, fr, pl, ru, sv) on
+2026-12-16, and `files/lang/wizard_*.ts` (the same seven languages) on 2026-12-17.
+
 | Commit | Author | Date | Change |
 |---|---|---|---|
 | Add software occlusion culling via Intel MOC | kartoffels123 | 2026-02-11 | Original implementation from [OpenMW merge request !5150](https://gitlab.com/OpenMW/openmw/-/merge_requests/5150) (commit `5b6208f6`), applied to RC2 with three merge conflicts resolved |
@@ -30,7 +34,7 @@ needs updating. `git log openmw-52-rc2.. -- <file>` shows a file's full history.
 | In-game options: add a shadow split ratio slider | ItsThatNova | 2026-12 | Exposes the existing `[Shadows] split point uniform logarithmic ratio` setting under Options > Video > Shadows |
 | Report problems to this fork and add license notices | ItsThatNova | 2026-12 | Crash and error messages, the editor and the installation wizard point to this fork's issue page; the version line reads "(MOC Nova, unofficial)"; a script collects the third-party licenses of a Windows package; a note in `extern/maskedoc/CMakeLists.txt` marks it as not Intel's file |
 | In-game options: add distant terrain detail and texture size | ItsThatNova | 2026-12 | Exposes the existing `[Terrain] composite map level` and `composite map resolution` settings under Options > Video > Detail Level; they take effect after a restart |
-| Add a dated change notice to every modified file | ItsThatNova | 2026-12 | A comment near the top of each file changed from OpenMW or from kartoffels123's original commit names who changed it and when; no change to how the game runs |
+| Add a dated change notice to every modified file | ItsThatNova | 2026-12 | A comment near the top of each file changed from OpenMW or from kartoffels123's original commit names who changed it and when (the translation files are listed above instead); no change to how the game runs |
 
 Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
 default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and
