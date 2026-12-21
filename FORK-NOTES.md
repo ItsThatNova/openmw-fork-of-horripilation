@@ -36,7 +36,8 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | In-game options: add distant terrain detail and texture size | ItsThatNova | 2026-12 | Exposes the existing `[Terrain] composite map level` and `composite map resolution` settings under Options > Video > Detail Level; they take effect after a restart |
 | Add a dated change notice to every modified file | ItsThatNova | 2026-12 | A comment near the top of each file changed from OpenMW or from kartoffels123's original commit names who changed it and when (the translation files are listed above instead); no change to how the game runs |
 | Record the time spent on CPU skinning in the frame stats | ItsThatNova | 2026-12 | Extra lines in the file named by `OPENMW_OSG_STATS_FILE`; nothing is timed without it |
-| Speed up CPU skinning with SIMD instructions | ItsThatNova | 2026-12 | Characters and creatures; the results are the same as before. Also keeps skinned and morphed meshes from being rewritten while the previous frame may still be drawing them |
+| Speed up CPU skinning with SIMD instructions | ItsThatNova | 2026-12 | Characters and creatures from NIF models; `.dae` models are skinned by OpenSceneGraph as before. The results are equal, apart from the sign of some zeros. Also keeps skinned and morphed meshes from being rewritten while the previous frame may still be drawing them |
+| Add skinning tests and store its time with the right frame | ItsThatNova | 2026-12 | Tests in `apps/components_tests/sceneutil/skinning.cpp`; frames with a loading screen listed the skinning time under another frame number; no change to how the game runs |
 
 Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
 default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and

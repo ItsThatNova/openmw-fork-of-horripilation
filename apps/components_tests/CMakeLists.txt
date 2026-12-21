@@ -1,3 +1,4 @@
+# Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 include_directories(SYSTEM ${GTEST_INCLUDE_DIRS})
 include_directories(SYSTEM ${GMOCK_INCLUDE_DIRS})
 
@@ -92,6 +93,7 @@ file(GLOB UNITTEST_SRC_FILES
     vfs/testpathutil.cpp
 
     sceneutil/osgacontroller.cpp
+    sceneutil/skinning.cpp
     sceneutil/userdata.cpp
 
     bsa/testbsafile.cpp

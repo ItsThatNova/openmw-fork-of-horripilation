@@ -606,18 +606,20 @@ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
     // if there is a separate Lua thread, it starts the update now
     mLuaWorker->allowUpdate(statsEpoch, frameNumber, frameStats);
 
-    // Loading screens render their own frames; leave out what they skinned.
+    // Loading screens render their own frames and move the frame number on. Leave out what they skinned, and use the
+    // number the cull time is stored under.
     SceneUtil::SkinningStats& skinningStats = SceneUtil::SkinningStats::instance();
     if (skinningStats.mEnabled)
         skinningStats.reset();
+    const unsigned int renderedFrame = mViewer->getFrameStamp()->getFrameNumber();
 
     mViewer->renderingTraversals();
 
     if (skinningStats.mEnabled)
     {
-        reportSkinning(frameNumber, "Skinning", skinningStats.mRig, *stats);
-        reportSkinning(frameNumber, "Morphing", skinningStats.mMorph, *stats);
-        reportSkinning(frameNumber, "OsgAnimation Skinning", skinningStats.mOsgaRig, *stats);
+        reportSkinning(renderedFrame, "Skinning", skinningStats.mRig, *stats);
+        reportSkinning(renderedFrame, "Morphing", skinningStats.mMorph, *stats);
+        reportSkinning(renderedFrame, "OsgAnimation Skinning", skinningStats.mOsgaRig, *stats);
     }
 
     mLuaWorker->finishUpdate(statsEpoch, frameNumber, frameStats);

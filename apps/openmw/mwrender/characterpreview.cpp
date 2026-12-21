@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 #include "characterpreview.hpp"
 
 #include <cmath>
@@ -457,8 +458,7 @@ namespace MWRender
         intersector->setIntersectionLimit(osgUtil::LineSegmentIntersector::LIMIT_NEAREST);
         osgUtil::IntersectionVisitor visitor(intersector);
         visitor.setTraversalMode(osg::NodeVisitor::TRAVERSE_ACTIVE_CHILDREN);
-        // Set the traversal number from the last draw, so that the frame switch used for RigGeometry double buffering
-        // works correctly
+        // Use the traversal number of the last draw, for nodes that depend on it
         visitor.setTraversalNumber(mDrawOnceCallback->getLastRenderedFrame());
 
         auto* camera = mRTTNode->getCamera(nullptr);
