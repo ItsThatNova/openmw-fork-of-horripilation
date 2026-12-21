@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 #ifndef OPENMW_COMPONENTS_MORPHGEOMETRY_H
 #define OPENMW_COMPONENTS_MORPHGEOMETRY_H
 
@@ -81,7 +82,9 @@ namespace SceneUtil
         osg::ref_ptr<osg::Geometry> mSourceGeometry;
 
         osg::ref_ptr<osg::Geometry> mGeometry[2];
-        osg::Geometry* getGeometry(unsigned int frame) const;
+        /// The copy to draw. Morphing always writes the other one, which the draw thread has finished with.
+        unsigned int mCurrentGeometry{ 0 };
+        osg::Geometry* getGeometry() const;
 
         unsigned int mLastFrameNumber;
         bool mDirty; // Have any morph targets changed?

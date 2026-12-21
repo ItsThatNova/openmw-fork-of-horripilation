@@ -35,6 +35,8 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | Report problems to this fork and add license notices | ItsThatNova | 2026-12 | Crash and error messages, the editor and the installation wizard point to this fork's issue page; the version line reads "(MOC Nova, unofficial)"; a script collects the third-party licenses of a Windows package; a note in `extern/maskedoc/CMakeLists.txt` marks it as not Intel's file |
 | In-game options: add distant terrain detail and texture size | ItsThatNova | 2026-12 | Exposes the existing `[Terrain] composite map level` and `composite map resolution` settings under Options > Video > Detail Level; they take effect after a restart |
 | Add a dated change notice to every modified file | ItsThatNova | 2026-12 | A comment near the top of each file changed from OpenMW or from kartoffels123's original commit names who changed it and when (the translation files are listed above instead); no change to how the game runs |
+| Record the time spent on CPU skinning in the frame stats | ItsThatNova | 2026-12 | Extra lines in the file named by `OPENMW_OSG_STATS_FILE`; nothing is timed without it |
+| Speed up CPU skinning with SIMD instructions | ItsThatNova | 2026-12 | Characters and creatures; the results are the same as before. Also keeps skinned and morphed meshes from being rewritten while the previous frame may still be drawing them |
 
 Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
 default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and

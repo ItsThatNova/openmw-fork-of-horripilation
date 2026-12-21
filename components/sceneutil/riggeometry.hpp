@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 #ifndef OPENMW_COMPONENTS_NIFOSG_RIGGEOMETRY_H
 #define OPENMW_COMPONENTS_NIFOSG_RIGGEOMETRY_H
 
@@ -86,7 +87,9 @@ namespace SceneUtil
         void updateBounds(osg::NodeVisitor* nv);
 
         osg::ref_ptr<osg::Geometry> mGeometry[2];
-        osg::Geometry* getGeometry(unsigned int frame) const;
+        /// The copy to draw. Skinning always writes the other one, which the draw thread has finished with.
+        unsigned int mCurrentGeometry{ 0 };
+        osg::Geometry* getGeometry() const;
 
         osg::ref_ptr<osg::Geometry> mSourceGeometry;
         osg::ref_ptr<const osg::Vec4Array> mSourceTangents;

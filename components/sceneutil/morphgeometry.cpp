@@ -113,7 +113,7 @@ namespace SceneUtil
 
     void MorphGeometry::accept(osg::PrimitiveFunctor& func) const
     {
-        getGeometry(mLastFrameNumber)->accept(func);
+        getGeometry()->accept(func);
     }
 
     osg::BoundingBox MorphGeometry::computeBoundingBox() const
@@ -176,7 +176,7 @@ namespace SceneUtil
     {
         if (mLastFrameNumber == nv->getTraversalNumber() || !mDirty || mMorphTargets.size() == 0)
         {
-            osg::Geometry& geom = *getGeometry(mLastFrameNumber);
+            osg::Geometry& geom = *getGeometry();
             nv->pushOntoNodePath(&geom);
             nv->apply(geom);
             nv->popFromNodePath();
@@ -185,7 +185,8 @@ namespace SceneUtil
 
         mDirty = false;
         mLastFrameNumber = nv->getTraversalNumber();
-        osg::Geometry& geom = *getGeometry(mLastFrameNumber);
+        mCurrentGeometry = 1 - mCurrentGeometry;
+        osg::Geometry& geom = *getGeometry();
 
         SkinningTimer timer(SkinningStats::instance().mMorph);
         std::size_t appliedTargets = 0;
@@ -218,9 +219,9 @@ namespace SceneUtil
         nv->popFromNodePath();
     }
 
-    osg::Geometry* MorphGeometry::getGeometry(unsigned int frame) const
+    osg::Geometry* MorphGeometry::getGeometry() const
     {
-        return mGeometry[frame % 2];
+        return mGeometry[mCurrentGeometry];
     }
 
 }

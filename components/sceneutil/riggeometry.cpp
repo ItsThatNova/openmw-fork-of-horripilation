@@ -1,6 +1,13 @@
 // Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 #include "riggeometry.hpp"
 
+#include <algorithm>
+#include <array>
+
+#if defined(__x86_64__) || defined(_M_X64)
+#include <xmmintrin.h>
+#endif
+
 #include <osg/MatrixTransform>
 
 #include <osgUtil/CullVisitor>
@@ -11,6 +18,64 @@
 #include "skeleton.hpp"
 #include "skinningstats.hpp"
 #include "util.hpp"
+
+namespace
+{
+    // Four floats processed at once: SSE on x86-64, where it is always available, plain floats elsewhere.
+#if defined(__x86_64__) || defined(_M_X64)
+    struct Float4
+    {
+        __m128 mValue;
+
+        static Float4 load(const float* from) { return { _mm_loadu_ps(from) }; }
+        static Float4 fill(float value) { return { _mm_set1_ps(value) }; }
+        void store(float* to) const { _mm_storeu_ps(to, mValue); }
+        /// Leaves the float after the first three alone: in a Vec3Array it is part of the next vertex.
+        void store3(float* to) const
+        {
+            _mm_storel_pi(reinterpret_cast<__m64*>(to), mValue);
+            _mm_store_ss(to + 2, _mm_movehl_ps(mValue, mValue));
+        }
+        Float4 operator+(Float4 other) const { return { _mm_add_ps(mValue, other.mValue) }; }
+        Float4 operator*(Float4 other) const { return { _mm_mul_ps(mValue, other.mValue) }; }
+    };
+#else
+    struct Float4
+    {
+        float mValue[4];
+
+        static Float4 load(const float* v) { return { v[0], v[1], v[2], v[3] }; }
+        static Float4 fill(float v) { return { v, v, v, v }; }
+        void store(float* to) const { std::copy_n(mValue, 4, to); }
+        void store3(float* to) const { std::copy_n(mValue, 3, to); }
+        Float4 operator+(const Float4& v) const
+        {
+            return { mValue[0] + v.mValue[0], mValue[1] + v.mValue[1], mValue[2] + v.mValue[2],
+                mValue[3] + v.mValue[3] };
+        }
+        Float4 operator*(const Float4& v) const
+        {
+            return { mValue[0] * v.mValue[0], mValue[1] * v.mValue[1], mValue[2] * v.mValue[2],
+                mValue[3] * v.mValue[3] };
+        }
+    };
+#endif
+
+    /// Rows of an affine matrix. The fourth column is never used.
+    using Rows = std::array<Float4, 4>;
+
+    Rows loadRows(const osg::Matrixf& matrix)
+    {
+        const float* ptr = matrix.ptr();
+        return { Float4::load(ptr), Float4::load(ptr + 4), Float4::load(ptr + 8), Float4::load(ptr + 12) };
+    }
+
+    /// Transform the three floats at vec without translation.
+    Float4 rotate(const float* vec, const Rows& rows)
+    {
+        return Float4::fill(vec[0]) * rows[0] + Float4::fill(vec[1]) * rows[1] + Float4::fill(vec[2]) * rows[2];
+    }
+}
 
 namespace SceneUtil
 {
@@ -150,14 +215,15 @@ namespace SceneUtil
         unsigned int traversalNumber = nv->getTraversalNumber();
         if (mLastFrameNumber == traversalNumber || (mLastFrameNumber != 0 && !mSkeleton->getActive()))
         {
-            osg::Geometry& geom = *getGeometry(mLastFrameNumber);
+            osg::Geometry& geom = *getGeometry();
             nv->pushOntoNodePath(&geom);
             nv->apply(geom);
             nv->popFromNodePath();
             return;
         }
         mLastFrameNumber = traversalNumber;
-        osg::Geometry& geom = *getGeometry(mLastFrameNumber);
+        mCurrentGeometry = 1 - mCurrentGeometry;
+        osg::Geometry& geom = *getGeometry();
 
         SkinningTimer timer(SkinningStats::instance().mRig);
 
@@ -188,36 +254,38 @@ namespace SceneUtil
             transform = (*mSkinToSkelMatrix) * mData->mTransform;
         else
             transform = mData->mTransform;
+        const Rows transformRows = loadRows(transform);
 
         for (const auto& [influences, vertices] : mData->mInfluences)
         {
-            osg::Matrixf resultMat(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1);
-
+            Rows blended{};
             for (const auto& [index, weight] : influences)
             {
                 if (mNodes[index] == nullptr)
                     continue;
-                const float* boneMatPtr = boneMatrices[index].ptr();
-                float* resultMatPtr = resultMat.ptr();
-                for (int i = 0; i < 16; ++i, ++resultMatPtr, ++boneMatPtr)
-                    if (i % 4 != 3)
-                        *resultMatPtr += *boneMatPtr * weight;
+                const Rows boneRows = loadRows(boneMatrices[index]);
+                for (std::size_t i = 0; i < blended.size(); ++i)
+                    blended[i] = blended[i] + boneRows[i] * Float4::fill(weight);
             }
 
-            resultMat *= transform;
+            Rows result;
+            for (std::size_t i = 0; i < result.size(); ++i)
+            {
+                float row[4];
+                blended[i].store(row);
+                result[i] = rotate(row, transformRows);
+            }
+            result[3] = result[3] + transformRows[3];
 
             for (unsigned short vertex : vertices)
             {
-                (*positionDst)[vertex] = resultMat.preMult((*positionSrc)[vertex]);
+                (rotate((*positionSrc)[vertex].ptr(), result) + result[3]).store3((*positionDst)[vertex].ptr());
                 if (normalDst)
-                    (*normalDst)[vertex] = osg::Matrixf::transform3x3((*normalSrc)[vertex], resultMat);
-
+                    rotate((*normalSrc)[vertex].ptr(), result).store3((*normalDst)[vertex].ptr());
                 if (tangentDst)
                 {
-                    const osg::Vec4f& srcTangent = (*tangentSrc)[vertex];
-                    osg::Vec3f transformedTangent = osg::Matrixf::transform3x3(
-                        osg::Vec3f(srcTangent.x(), srcTangent.y(), srcTangent.z()), resultMat);
-                    (*tangentDst)[vertex] = osg::Vec4f(transformedTangent, srcTangent.w());
+                    rotate((*tangentSrc)[vertex].ptr(), result).store3((*tangentDst)[vertex].ptr());
+                    (*tangentDst)[vertex].w() = (*tangentSrc)[vertex].w();
                 }
             }
         }
@@ -394,12 +462,12 @@ namespace SceneUtil
 
     void RigGeometry::accept(osg::PrimitiveFunctor& func) const
     {
-        getGeometry(mLastFrameNumber)->accept(func);
+        getGeometry()->accept(func);
     }
 
-    osg::Geometry* RigGeometry::getGeometry(unsigned int frame) const
+    osg::Geometry* RigGeometry::getGeometry() const
     {
-        return mGeometry[frame % 2].get();
+        return mGeometry[mCurrentGeometry].get();
     }
 
 }
