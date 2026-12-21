@@ -1,4 +1,4 @@
-<!-- Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md. -->
+<!-- Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md. -->
 
 OpenMW MOC Nova
 ===============
@@ -106,6 +106,7 @@ Good to know
 ------------
 
 * **Tested on:** Windows with an AMD graphics card. NVIDIA and Intel graphics cards, Linux and macOS are untested.
+* **Automated tests:** the code is checked with OpenMW's own test suite, plus added tests for character skinning. These cover the engine's inner workings, not how the game looks or performs. See [BUILDING.md](BUILDING.md#running-the-tests).
 * **ARM processors**, such as Apple Silicon, cannot use occlusion culling or hidden shadow skipping. The game is meant to run without them there.
 * Very rarely, an object seen only through a very narrow gap can disappear.
 * **Building it yourself:** see [BUILDING.md](BUILDING.md).

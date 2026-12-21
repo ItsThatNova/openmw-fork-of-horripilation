@@ -93,6 +93,31 @@ builds and builds Intel's library from `extern/maskedoc`. To build without it, a
 `-DOPENMW_USE_MOC=OFF` when configuring. The game then runs as regular OpenMW does, with the
 occlusion settings having no effect.
 
+Running the tests
+-----------------
+
+Optional, and only useful when changing the code. OpenMW comes with a suite of automated tests for
+the code its programs share: loading game data and settings, Lua scripting, pathfinding and more.
+This fork adds tests for character skinning to it. They use
+[GoogleTest](https://github.com/google/googletest) and need no Morrowind files.
+
+After steps 1 and 2, in Git Bash from the source folder:
+
+```bash
+cmake MSVC2022_64 -DBUILD_COMPONENTS_TESTS=ON
+cmake --build MSVC2022_64 --config Release --target components-tests
+MSVC2022_64/Release/components-tests.exe
+```
+
+The first command downloads GoogleTest and a small example game file from OpenMW, and checks both
+against fixed checksums. The last lines of the output say how many tests passed and name any that
+failed. To run only the skinning tests, add `--gtest_filter='SkinningTest.*'`.
+
+The tests do not check how the game looks or how fast it runs, and occlusion culling, shadow culling
+and the shader cache have no tests of their own. Those need checking in the game.
+
+Last full run: all 1,628 tests passed on 21 December 2026, on Windows x64 (commit `412fef7586`).
+
 How the published builds were made
 ----------------------------------
 
