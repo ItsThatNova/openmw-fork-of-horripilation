@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 #include "riggeometry.hpp"
 
 #include <osg/MatrixTransform>
@@ -8,6 +9,7 @@
 #include <components/misc/strings/algorithm.hpp>
 
 #include "skeleton.hpp"
+#include "skinningstats.hpp"
 #include "util.hpp"
 
 namespace SceneUtil
@@ -157,6 +159,8 @@ namespace SceneUtil
         mLastFrameNumber = traversalNumber;
         osg::Geometry& geom = *getGeometry(mLastFrameNumber);
 
+        SkinningTimer timer(SkinningStats::instance().mRig);
+
         mSkeleton->updateBoneMatrices(traversalNumber);
 
         // skinning
@@ -225,6 +229,8 @@ namespace SceneUtil
             tangentDst->dirty();
 
         geom.osg::Drawable::dirtyGLObjects();
+
+        timer.stop(positionSrc->size(), mData->mInfluences.size());
 
         nv->pushOntoNodePath(&geom);
         nv->apply(geom);

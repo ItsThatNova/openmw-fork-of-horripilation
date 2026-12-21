@@ -1,8 +1,11 @@
+// Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 #include "morphgeometry.hpp"
 
 #include <osgUtil/CullVisitor>
 
 #include <cassert>
+
+#include "skinningstats.hpp"
 
 namespace SceneUtil
 {
@@ -184,6 +187,9 @@ namespace SceneUtil
         mLastFrameNumber = nv->getTraversalNumber();
         osg::Geometry& geom = *getGeometry(mLastFrameNumber);
 
+        SkinningTimer timer(SkinningStats::instance().mMorph);
+        std::size_t appliedTargets = 0;
+
         const osg::Vec3Array* positionSrc = mMorphTargets[0].getOffsets();
         osg::Vec3Array* positionDst = static_cast<osg::Vec3Array*>(geom.getVertexArray());
         assert(positionSrc->size() == positionDst->size());
@@ -195,6 +201,7 @@ namespace SceneUtil
             float weight = mMorphTargets[i].getWeight();
             if (weight == 0.f)
                 continue;
+            ++appliedTargets;
             const osg::Vec3Array* offsets = mMorphTargets[i].getOffsets();
             for (unsigned int vertex = 0; vertex < positionSrc->size(); ++vertex)
                 (*positionDst)[vertex] += (*offsets)[vertex] * weight;
@@ -203,6 +210,8 @@ namespace SceneUtil
         positionDst->dirty();
 
         geom.osg::Drawable::dirtyGLObjects();
+
+        timer.stop(positionSrc->size(), appliedTargets);
 
         nv->pushOntoNodePath(&geom);
         nv->apply(geom);

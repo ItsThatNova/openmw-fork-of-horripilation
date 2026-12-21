@@ -1,4 +1,4 @@
-// Modified by ItsThatNova, 2026-12-16. See FORK-NOTES.md.
+// Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 #include "engine.hpp"
 
 #include <algorithm>
@@ -61,6 +61,7 @@
 #include <components/sceneutil/depth.hpp>
 #include <components/sceneutil/occlusionplanes.hpp>
 #include <components/sceneutil/screencapture.hpp>
+#include <components/sceneutil/skinningstats.hpp>
 #include <components/sceneutil/unrefqueue.hpp>
 #include <components/sceneutil/util.hpp>
 #include <components/sceneutil/vertexarrayobject.hpp>
@@ -407,6 +408,16 @@ namespace
         for (osg::Camera* camera : cameras)
             camera->getStats()->report(stream, frameNumber);
     }
+
+    // Written with the per-frame stats, next to the cull time this is part of. Times are in seconds, as OSG's are.
+    void reportSkinning(
+        unsigned frameNumber, const std::string& name, const SceneUtil::SkinningCounter& counter, osg::Stats& stats)
+    {
+        stats.setAttribute(frameNumber, name + " time taken", static_cast<double>(counter.mNanoseconds) * 1e-9);
+        stats.setAttribute(frameNumber, name + " meshes", static_cast<double>(counter.mMeshes));
+        stats.setAttribute(frameNumber, name + " vertices", static_cast<double>(counter.mVertices));
+        stats.setAttribute(frameNumber, name + " groups", static_cast<double>(counter.mGroups));
+    }
 }
 
 void OMW::Engine::executeLocalScripts()
@@ -595,7 +606,19 @@ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
     // if there is a separate Lua thread, it starts the update now
     mLuaWorker->allowUpdate(statsEpoch, frameNumber, frameStats);
 
+    // Loading screens render their own frames; leave out what they skinned.
+    SceneUtil::SkinningStats& skinningStats = SceneUtil::SkinningStats::instance();
+    if (skinningStats.mEnabled)
+        skinningStats.reset();
+
     mViewer->renderingTraversals();
+
+    if (skinningStats.mEnabled)
+    {
+        reportSkinning(frameNumber, "Skinning", skinningStats.mRig, *stats);
+        reportSkinning(frameNumber, "Morphing", skinningStats.mMorph, *stats);
+        reportSkinning(frameNumber, "OsgAnimation Skinning", skinningStats.mOsgaRig, *stats);
+    }
 
     mLuaWorker->finishUpdate(statsEpoch, frameNumber, frameStats);
 
@@ -1305,7 +1328,10 @@ void OMW::Engine::go()
     mViewer->addEventHandler(resourcesHandler);
 
     if (stats.is_open())
+    {
         Resource::collectStatistics(*mViewer);
+        SceneUtil::SkinningStats::instance().mEnabled = true;
+    }
 
     // Start the game
     if (!mSaveGameFile.empty())

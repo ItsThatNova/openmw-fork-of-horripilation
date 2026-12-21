@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 #include "riggeometryosgaextension.hpp"
 
 #include <osgAnimation/RigGeometry>
@@ -8,6 +9,8 @@
 #include <osgUtil/CullVisitor>
 
 #include <components/debug/debuglog.hpp>
+
+#include "skinningstats.hpp"
 
 namespace SceneUtil
 {
@@ -274,7 +277,9 @@ namespace SceneUtil
                     }
                 }
 
+                SkinningTimer timer(SkinningStats::instance().mOsgaRig);
                 updateRigGeometry(&geom, &nv);
+                timer.stop(geom.getVertexArray() != nullptr ? geom.getVertexArray()->getNumElements() : 0, 0);
 
                 nv.pushOntoNodePath(&geom);
                 nv.apply(geom);
