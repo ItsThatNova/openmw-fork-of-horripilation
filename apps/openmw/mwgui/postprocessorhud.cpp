@@ -1,4 +1,7 @@
+// Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 #include "postprocessorhud.hpp"
+
+#include <utility>
 
 #include <MyGUI_Align.h>
 #include <MyGUI_Button.h>
@@ -421,18 +424,10 @@ namespace MWGui
         if (!isVisible())
             return;
 
-        std::string hint;
-        ListWrapper* hintWidget = nullptr;
-        if (mInactiveList->getIndexSelected() != MyGUI::ITEM_NONE)
-        {
-            hint = mInactiveList->getItemNameAt(mInactiveList->getIndexSelected());
-            hintWidget = mInactiveList;
-        }
-        else if (mActiveList->getIndexSelected() != MyGUI::ITEM_NONE)
-        {
-            hint = mActiveList->getItemNameAt(mActiveList->getIndexSelected());
-            hintWidget = mActiveList;
-        }
+        std::string hint = std::exchange(mOverrideHint, {});
+        for (ListWrapper* list : { mInactiveList, mActiveList })
+            if (hint.empty() && list->getIndexSelected() != MyGUI::ITEM_NONE)
+                hint = list->getItemNameAt(list->getIndexSelected());
 
         mInactiveList->removeAllItems();
         mActiveList->removeAllItems();
@@ -483,15 +478,13 @@ namespace MWGui
             }
         };
 
-        if (!mOverrideHint.empty())
+        // A script may have moved the selected shader to the other list. Without a selection the settings panel would
+        // keep editing a copy of the shader that is no longer in use.
+        if (!hint.empty())
         {
-            tryFocus(mActiveList, mOverrideHint);
-            tryFocus(mInactiveList, mOverrideHint);
-
-            mOverrideHint.clear();
+            tryFocus(mActiveList, hint);
+            tryFocus(mInactiveList, hint);
         }
-        else if (hintWidget && !hint.empty())
-            tryFocus(hintWidget, hint);
     }
 
     void PostProcessorHud::registerMyGUIComponents()
