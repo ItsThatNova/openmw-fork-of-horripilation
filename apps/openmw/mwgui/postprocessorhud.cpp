@@ -1,8 +1,6 @@
 // Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 #include "postprocessorhud.hpp"
 
-#include <utility>
-
 #include <MyGUI_Align.h>
 #include <MyGUI_Button.h>
 #include <MyGUI_Delegate.h>
@@ -324,6 +322,8 @@ namespace MWGui
         if (technique->getStatus() == Fx::Technique::Status::File_Not_exists)
             return;
 
+        mConfigPath = VFS::Path::Normalized(path);
+
         while (mConfigArea->getChildCount() > 0)
             MyGUI::Gui::getInstance().destroyWidget(mConfigArea->getChildAt(0));
 
@@ -424,10 +424,18 @@ namespace MWGui
         if (!isVisible())
             return;
 
-        std::string hint = std::exchange(mOverrideHint, {});
-        for (ListWrapper* list : { mInactiveList, mActiveList })
-            if (hint.empty() && list->getIndexSelected() != MyGUI::ITEM_NONE)
-                hint = list->getItemNameAt(list->getIndexSelected());
+        std::string hint;
+        ListWrapper* hintWidget = nullptr;
+        if (mInactiveList->getIndexSelected() != MyGUI::ITEM_NONE)
+        {
+            hint = mInactiveList->getItemNameAt(mInactiveList->getIndexSelected());
+            hintWidget = mInactiveList;
+        }
+        else if (mActiveList->getIndexSelected() != MyGUI::ITEM_NONE)
+        {
+            hint = mActiveList->getItemNameAt(mActiveList->getIndexSelected());
+            hintWidget = mActiveList;
+        }
 
         mInactiveList->removeAllItems();
         mActiveList->removeAllItems();
@@ -478,13 +486,26 @@ namespace MWGui
             }
         };
 
-        // A script may have moved the selected shader to the other list. Without a selection the settings panel would
-        // keep editing a copy of the shader that is no longer in use.
-        if (!hint.empty())
+        if (!mOverrideHint.empty())
         {
-            tryFocus(mActiveList, hint);
-            tryFocus(mInactiveList, hint);
+            tryFocus(mActiveList, mOverrideHint);
+            tryFocus(mInactiveList, mOverrideHint);
+
+            mOverrideHint.clear();
         }
+        else if (hintWidget && !hint.empty())
+        {
+            // A script may have moved the selected shader to the other list.
+            if (hintWidget->findItemIndexWith(hint) == MyGUI::ITEM_NONE)
+                hintWidget = hintWidget == mActiveList ? mInactiveList : mActiveList;
+            tryFocus(hintWidget, hint);
+        }
+
+        // Nothing is selected, for example because the search text hides the shader. The panel still shows its settings,
+        // which must be the ones in use: compiling a shader again replaces them.
+        if (!mConfigPath.value().empty() && mActiveList->getIndexSelected() == MyGUI::ITEM_NONE
+            && mInactiveList->getIndexSelected() == MyGUI::ITEM_NONE)
+            updateConfigView(VFS::Path::Normalized(mConfigPath));
     }
 
     void PostProcessorHud::registerMyGUIComponents()

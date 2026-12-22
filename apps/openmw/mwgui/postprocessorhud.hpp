@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
 #ifndef MYGUI_POSTPROCESSOR_HUD_H
 #define MYGUI_POSTPROCESSOR_HUD_H
 
@@ -100,6 +101,9 @@ namespace MWGui
         Gui::AutoSizedEditBox* mShaderInfo;
 
         std::string mOverrideHint;
+
+        // The shader whose settings the panel shows.
+        VFS::Path::Normalized mConfigPath;
 
         int mOffset = 0;
 

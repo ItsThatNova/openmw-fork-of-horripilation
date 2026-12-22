@@ -38,7 +38,7 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | Record the time spent on CPU skinning in the frame stats | ItsThatNova | 2026-12 | Extra lines in the file named by `OPENMW_OSG_STATS_FILE`; nothing is timed without it |
 | Speed up CPU skinning with SIMD instructions | ItsThatNova | 2026-12 | Characters and creatures from NIF models; `.dae` models are skinned by OpenSceneGraph as before. The results are equal, apart from the sign of some zeros. Also keeps skinned and morphed meshes from being rewritten while the previous frame may still be drawing them |
 | Add skinning tests and store its time with the right frame | ItsThatNova | 2026-12 | Tests in `apps/components_tests/sceneutil/skinning.cpp`; frames with a loading screen listed the skinning time under another frame number; no change to how the game runs |
-| Keep the selected shader in the post-processing menu | ItsThatNova | 2026-12 | A shader that a script switches on or off stays selected, so its settings keep working |
+| Keep the selected shader in the post-processing menu | ItsThatNova | 2026-12 | A shader that a script switches on or off stays selected, and the settings shown are always the ones in use, also when the search text hides the shader |
 
 Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
 default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and
