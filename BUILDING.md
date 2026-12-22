@@ -1,7 +1,7 @@
 Building OpenMW MOC Nova on Windows
 ===================================
 
-This fork builds the same way as OpenMW 0.52.0 RC2 (tag `openmw-52-rc2`, dated 4 December 2026).
+This fork builds the same way as OpenMW 0.52.0 (tag `openmw-0.52.0`, dated 21 December 2026).
 The steps below use OpenMW's own Windows build script, `CI/before_script.msvc.sh`, which downloads
 ready-made dependencies and sets up a Visual Studio build.
 

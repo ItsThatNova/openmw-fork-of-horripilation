@@ -1,18 +1,17 @@
 # Fork notes
 
-This is a modified version of OpenMW, based on the official **OpenMW 0.52.0 RC2** source
-(tag `openmw-52-rc2`, dated 4 December 2026), a release candidate rather than the final 0.52.0
-release. It is not an official OpenMW release and is not endorsed by the OpenMW
+This is a modified version of OpenMW, based on the official **OpenMW 0.52.0** source
+(tag `openmw-0.52.0`, dated 21 December 2026). Versions up to moc-8 were based on release candidate 2
+(tag `openmw-52-rc2`); the final release was then merged in. It is not an official OpenMW release and is not endorsed by the OpenMW
 project. Report problems with this fork here, not to the OpenMW bug tracker.
 
 ## What changed
 
-All changes are on top of the unmodified `openmw-52-rc2` tag, so `git diff openmw-52-rc2` shows
-every modification.
+`git diff openmw-0.52.0` shows every modification to OpenMW.
 
 Every file changed from OpenMW, or from kartoffels123's original commit, has a comment near the top
 saying who modified it and the date of the latest change. When a file is changed again, that date
-needs updating. `git log openmw-52-rc2.. -- <file>` shows a file's full history.
+needs updating. `git log openmw-0.52.0.. -- <file>` shows a file's full history.
 
 The translation files are the exception: the build rewrites them and drops comments, so their notice is
 here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, fr, pl, ru, sv) on

@@ -1,13 +1,13 @@
-<!-- Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md. -->
+<!-- Modified by ItsThatNova, 2026-12-22. See FORK-NOTES.md. -->
 
 OpenMW MOC Nova
 ===============
 
-**A modified version of OpenMW 0.52.0 RC2 that aims for smoother, faster play in busy outdoor areas.**
+**A modified version of OpenMW 0.52.0 that aims for smoother, faster play in busy outdoor areas.**
 
 It skips drawing things you can't see, and avoids a cause of stutter when new areas come into view. It does not change gameplay, and uses the same saves, mods and settings folder as regular OpenMW. This is not an official OpenMW release: please report problems with it [here](https://github.com/ItsThatNova/openmw-moc-nova/issues), not to the OpenMW project.
 
-**Based on a release candidate.** This build is made from OpenMW 0.52.0 RC2 (release candidate 2, tagged 4 December 2026), not the final 0.52.0 release. Anything that is still unfinished or broken in RC2 is the same here.
+**Based on OpenMW 0.52.0**, the final release (tagged 21 December 2026). Versions up to moc-8 were based on release candidate 2.
 
 Download
 --------
@@ -16,18 +16,20 @@ A ready-made build for **Windows x64** is on the [Releases page](https://github.
 
 It uses the same settings and saves as any other OpenMW 0.52 installation on the same PC (`Documents\My Games\OpenMW` on Windows). Saves made with 0.52 can't be loaded by 0.51 or older, so consider backing up that folder first. To build it yourself, see [BUILDING.md](BUILDING.md).
 
-What is different from OpenMW 0.52.0 RC2
-----------------------------------------
+What is different from OpenMW 0.52.0
+------------------------------------
 
 | Feature | What it does | By default |
 |---|---|---|
 | **Occlusion culling** | Skips objects that are completely hidden behind terrain or buildings. Works outdoors only. | On |
 | **Hidden shadow skipping** | Skips the sun shadows of objects when the whole shadow is out of sight. Only matters if you play with shadows on, including terrain shadows. OpenMW has them off by default. | On |
 | **Smooth model loading** | Stores models on the graphics card in a different way (vertex buffers and vertex array objects). With some graphics drivers, the original way causes stutter whenever new models appear. | On |
+| **Faster character animation** | Moves the bodies of characters and creatures with the processor's SIMD instructions. Helps most in crowds and on slower processors. | Always on |
 | **Shader cache** | Saves compiled shaders to disk, so they load faster the next time you play. Most graphics drivers already do this themselves, so try it only if the game still stutters after loading a save. | Off |
 | **Shadow Split Ratio** | A slider in the game's menu for how shadow detail is shared between near and far. | 0.5 (OpenMW's usual value) |
 | **Distant terrain options** | Two controls in the game's menu that keep far-off hills sharp, instead of switching them to a blurry texture. | 0 and 512 (OpenMW's usual values) |
 | **Clustered lighting fix** | Fixes a bug that could make shaders compile again each time the game starts when OpenMW's clustered lighting is on. | Always on |
+| **Shader menu fix** | The F2 menu keeps showing the right settings when a script switches a shader on or off. | Always on |
 
 What you may notice in game
 ---------------------------
@@ -45,8 +47,9 @@ Measured on a walk of about two minutes through a modded Old Ebonheart:
 | Objects drawn per frame, with culling | about 4,200 | about 2,900 (30% fewer) |
 | Average FPS, with culling | 80 | 87 (about 9% higher) |
 | Stutters longer than 50 ms, with smooth model loading | 13 to 14 | 3 |
+| Time per frame spent on character animation | 0.68 ms | 0.27 ms |
 
-The first two rows compare OpenMW 0.52.0 RC2 with an early version of this build. The last row compares this build with smooth model loading off and on. These are single walks on one Windows PC with an AMD graphics card, so your results will differ.
+The first two rows compare OpenMW 0.52.0 RC2 with an early version of this build. The third compares this build with smooth model loading off and on, and the last compares two versions on similar walks. These are single walks on one Windows PC with an AMD graphics card, so your results will differ.
 
 **Where you may see little or no FPS gain:** indoors, in open country with little to hide things, when your FPS is already at its limit (such as V-Sync), or when the graphics card is held back by something else, such as heavy post-processing effects. The game can also take several seconds longer to start, because it reads every static model first. You can turn that off (see below).
 
