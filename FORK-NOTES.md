@@ -1,9 +1,10 @@
 # Fork notes
 
-This is a modified version of OpenMW, based on the official **OpenMW 0.52.0** source
-(tag `openmw-0.52.0`, dated 21 December 2026). Versions up to moc-8 were based on release candidate 2
-(tag `openmw-52-rc2`); the final release was then merged in. It is not an official OpenMW release and is not endorsed by the OpenMW
-project. Report problems with this fork here, not to the OpenMW bug tracker.
+This is a modified version of OpenMW, based on the official **OpenMW 0.52.0** source (tag
+`openmw-0.52.0`, dated 21 December 2026). Versions up to moc-8 were based on release candidate 2
+(tag `openmw-52-rc2`); the final release was then merged in. It is not an official OpenMW release
+and is not endorsed by the OpenMW project. Report problems with this fork here, not to the OpenMW
+bug tracker.
 
 ## What changed
 

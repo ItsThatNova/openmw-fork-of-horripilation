@@ -116,7 +116,7 @@ failed. To run only the skinning tests, add `--gtest_filter='SkinningTest.*'`.
 The tests do not check how the game looks or how fast it runs, and occlusion culling, shadow culling
 and the shader cache have no tests of their own. Those need checking in the game.
 
-Last full run: all 1,628 tests passed on 21 December 2026, on Windows x64 (commit `412fef7586`).
+Last full run: all 1,629 tests passed on 22 December 2026, on Windows x64 (commit `ad1aecd67b`).
 
 How the published builds were made
 ----------------------------------
