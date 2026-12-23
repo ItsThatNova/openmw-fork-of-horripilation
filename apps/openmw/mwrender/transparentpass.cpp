@@ -5,6 +5,7 @@
 
 #include <osg/AlphaFunc>
 #include <osg/BlendFunc>
+#include <osg/PolygonOffset>
 #include <osg/Texture2D>
 #include <osg/Texture2DArray>
 
@@ -48,6 +49,14 @@ namespace MWRender
         };
         mStateSet = createStateSet(false);
         mNormalStateSet = createStateSet(true);
+
+        // Draws into the multisampled scene buffers, whose depth must stay as it is. The offset makes up for drivers
+        // that compute the depth of the same object differently in another shader. Objects with an offset keep theirs.
+        mMsaaNormalStateSet = createStateSet(true);
+        mMsaaNormalStateSet->setAttributeAndModes(
+            new SceneUtil::AutoDepth(osg::Depth::LEQUAL, 0.0, 1.0, false), modeOn);
+        const float offset = SceneUtil::AutoDepth::isReversed() ? 1.f : -1.f;
+        mMsaaNormalStateSet->setAttributeAndModes(new osg::PolygonOffset(offset, offset), osg::StateAttribute::ON);
     }
 
     void TransparentDepthBinCallback::drawImplementation(
@@ -85,18 +94,37 @@ namespace MWRender
             return;
 
         // Blended objects do not write normals when they are drawn, as those would be blended too. Without the normals
-        // written here, post-processing would combine the depth of such an object with the normals of what is behind it.
+        // written here, post-processing would combine the depth of such an object with the normals of what is behind.
         const auto& normalFbo = mNormalFbo[frameId];
-        (normalFbo ? normalFbo : opaqueFbo)->apply(state, osg::FrameBufferObject::DRAW_FRAMEBUFFER);
+        const bool normalsWithDepth = normalFbo && !msaaFbo;
+        (normalsWithDepth ? normalFbo : opaqueFbo)->apply(state, osg::FrameBufferObject::DRAW_FRAMEBUFFER);
 
         // draw transparent post-pass to populate a postprocess friendly depth texture with alpha-clipped geometry
+        drawPostPass(bin, renderInfo, previous, normalsWithDepth ? mNormalStateSet : mStateSet);
+
+        // With antialiasing the normals are resolved after the whole scene is drawn, so add these before that happens.
+        if (normalFbo && msaaFbo)
+        {
+            normalFbo->apply(state, osg::FrameBufferObject::DRAW_FRAMEBUFFER);
+            drawPostPass(bin, renderInfo, previous, mMsaaNormalStateSet);
+        }
+
+        msaaFbo ? msaaFbo->apply(state, osg::FrameBufferObject::DRAW_FRAMEBUFFER)
+                : fbo->apply(state, osg::FrameBufferObject::DRAW_FRAMEBUFFER);
+        state.checkGLErrors("after TransparentDepthBinCallback::drawImplementation");
+    }
+
+    void TransparentDepthBinCallback::drawPostPass(osgUtil::RenderBin* bin, osg::RenderInfo& renderInfo,
+        osgUtil::RenderLeaf*& previous, osg::StateSet* stateSet) const
+    {
+        osg::State& state = *renderInfo.getState();
 
         unsigned int numToPop = previous ? osgUtil::StateGraph::numToPop(previous->_parent) : 0;
         if (numToPop > 1)
             numToPop--;
         unsigned int insertStateSetPosition = state.getStateSetStackSize() - numToPop;
 
-        state.insertStateSet(insertStateSetPosition, normalFbo ? mNormalStateSet : mStateSet);
+        state.insertStateSet(insertStateSetPosition, stateSet);
         for (auto rit = bin->getRenderLeafList().begin(); rit != bin->getRenderLeafList().end(); rit++)
         {
             osgUtil::RenderLeaf* rl = *rit;
@@ -120,9 +148,5 @@ namespace MWRender
             previous = rl;
         }
         state.removeStateSet(insertStateSetPosition);
-
-        msaaFbo ? msaaFbo->apply(state, osg::FrameBufferObject::DRAW_FRAMEBUFFER)
-                : fbo->apply(state, osg::FrameBufferObject::DRAW_FRAMEBUFFER);
-        state.checkGLErrors("after TransparentDepthBinCallback::drawImplementation");
     }
 }

@@ -36,14 +36,19 @@ namespace MWRender
         std::array<osg::ref_ptr<osg::FrameBufferObject>, 2> mFbo;
         std::array<osg::ref_ptr<osg::FrameBufferObject>, 2> mMsaaFbo;
         std::array<osg::ref_ptr<osg::FrameBufferObject>, 2> mOpaqueFbo;
-        /// The depth buffer of mOpaqueFbo together with the normals post-processing reads. Null if they are not needed.
+        /// Holds the normals post-processing reads, with the depth buffer of mMsaaFbo if there is one, otherwise with
+        /// that of mOpaqueFbo. Null if the normals are not needed.
         std::array<osg::ref_ptr<osg::FrameBufferObject>, 2> mNormalFbo;
 
         std::array<std::unique_ptr<Stereo::MultiviewFramebufferResolve>, 2> mMultiviewResolve;
 
     private:
+        void drawPostPass(osgUtil::RenderBin* bin, osg::RenderInfo& renderInfo, osgUtil::RenderLeaf*& previous,
+            osg::StateSet* stateSet) const;
+
         osg::ref_ptr<osg::StateSet> mStateSet;
         osg::ref_ptr<osg::StateSet> mNormalStateSet;
+        osg::ref_ptr<osg::StateSet> mMsaaNormalStateSet;
         bool mPostPass;
         const Water* mWater = nullptr;
     };

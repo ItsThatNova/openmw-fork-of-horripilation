@@ -531,6 +531,10 @@ namespace MWRender
         fbos[FBO_FirstPerson]->setAttachment(osg::FrameBufferObject::BufferComponent::PACKED_DEPTH_STENCIL_BUFFER,
             osg::FrameBufferAttachment(fpDepthRb));
 
+        fbos[FBO_TransparentNormals] = nullptr;
+        if (mNormals && mNormalsSupported)
+            fbos[FBO_TransparentNormals] = new osg::FrameBufferObject;
+
         if (mSamples > 0)
         {
             fbos[FBO_Multisample] = new osg::FrameBufferObject;
@@ -543,6 +547,8 @@ namespace MWRender
                     Usage::RENDER_BUFFER, width, height, textures[Tex_Normal], mSamples);
                 fbos[FBO_Multisample]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER1, normalRB);
                 fbos[FBO_FirstPerson]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER1, normalRB);
+                fbos[FBO_TransparentNormals]->setAttachment(
+                    osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0, normalRB);
                 fbos[FBO_Intercept]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER1,
                     Stereo::createMultiviewCompatibleAttachment(textures[Tex_Normal]));
             }
@@ -551,6 +557,9 @@ namespace MWRender
             fbos[FBO_Multisample]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0, colorRB);
             fbos[FBO_Multisample]->setAttachment(
                 osg::FrameBufferObject::BufferComponent::PACKED_DEPTH_STENCIL_BUFFER, depthRB);
+            if (const auto& normalsFbo = fbos[FBO_TransparentNormals])
+                normalsFbo->setAttachment(
+                    osg::FrameBufferObject::BufferComponent::PACKED_DEPTH_STENCIL_BUFFER, depthRB);
             fbos[FBO_FirstPerson]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0, colorRB);
 
             fbos[FBO_Intercept]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0,
@@ -561,8 +570,15 @@ namespace MWRender
             fbos[FBO_FirstPerson]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0,
                 Stereo::createMultiviewCompatibleAttachment(textures[Tex_Scene]));
             if (mNormals && mNormalsSupported)
+            {
                 fbos[FBO_FirstPerson]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER1,
                     Stereo::createMultiviewCompatibleAttachment(textures[Tex_Normal]));
+                fbos[FBO_TransparentNormals]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0,
+                    Stereo::createMultiviewCompatibleAttachment(textures[Tex_Normal]));
+                fbos[FBO_TransparentNormals]->setAttachment(
+                    osg::FrameBufferObject::BufferComponent::PACKED_DEPTH_STENCIL_BUFFER,
+                    Stereo::createMultiviewCompatibleAttachment(textures[Tex_OpaqueDepth]));
+            }
         }
 
         fbos[FBO_OpaqueDepth] = new osg::FrameBufferObject;
@@ -570,18 +586,6 @@ namespace MWRender
             Stereo::createMultiviewCompatibleAttachment(textures[Tex_OpaqueDepth]));
         fbos[FBO_OpaqueDepth]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0,
             Stereo::createMultiviewCompatibleAttachment(textures[Tex_OpaqueColor]));
-
-        // With antialiasing the normals are resolved from another buffer later, which would undo what is written here.
-        fbos[FBO_TransparentNormals] = nullptr;
-        if (mNormals && mNormalsSupported && mSamples == 0)
-        {
-            fbos[FBO_TransparentNormals] = new osg::FrameBufferObject;
-            fbos[FBO_TransparentNormals]->setAttachment(
-                osg::FrameBufferObject::BufferComponent::PACKED_DEPTH_STENCIL_BUFFER,
-                Stereo::createMultiviewCompatibleAttachment(textures[Tex_OpaqueDepth]));
-            fbos[FBO_TransparentNormals]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0,
-                Stereo::createMultiviewCompatibleAttachment(textures[Tex_Normal]));
-        }
 
         fbos[FBO_Distortion] = new osg::FrameBufferObject;
         fbos[FBO_Distortion]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0,
