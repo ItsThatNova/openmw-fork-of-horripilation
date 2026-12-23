@@ -125,6 +125,10 @@ namespace MWRender
         unsigned int insertStateSetPosition = state.getStateSetStackSize() - numToPop;
 
         state.insertStateSet(insertStateSetPosition, stateSet);
+        // RenderLeaf::render only applies the state if the state graph changes, so the first object would be drawn with
+        // its ordinary shader if it shares the graph of the last one drawn.
+        if (previous)
+            state.apply(previous->_parent->getStateSet());
         for (auto rit = bin->getRenderLeafList().begin(); rit != bin->getRenderLeafList().end(); rit++)
         {
             osgUtil::RenderLeaf* rl = *rit;
