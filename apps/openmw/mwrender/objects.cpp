@@ -179,7 +179,7 @@ namespace MWRender
             base->accept(visitor);
             if (visitor.mParticles || visitor.mUnreliableSolids)
                 base->setUserValue("skipOcclusion", true);
-            // Particles cast no shadows, so shadow maps can still go by the bounds (see CellOcclusionCallback).
+            // Particles normally cast no shadows, so shadow maps can still go by the bounds (see CellOcclusionCallback).
             if (visitor.mParticles && !visitor.mUnreliableSolids)
                 base->setUserValue("shadowBounds", true);
         }

@@ -671,10 +671,12 @@ namespace MWRender
         if (!mCuller->isFrameActive() || !camera || camera->getName() != Constants::SceneCamera)
         {
             // Shadow caster tests: test the casters this shadow map reaches. Children are visited as
-            // Group::traverse would, in the same order, except that with shadow caster culling on a child the ground
-            // rule hides is not visited, as if it were outside this shadow map. Actors and doors (bypassOcclusion)
-            // are never tested, so they always cast. Sample frames time the visits that could be skipped.
-            // The main view has already run this frame's particle emitters, so shadow maps need not visit them.
+            // Group::traverse would, in the same order, with two exceptions while shadow caster culling is on: a child
+            // the ground rule hides is not visited, as if it were outside this shadow map, and neither is an object
+            // with particles that is outside it (isOutsideShadowMap). Actors and doors (bypassOcclusion) are never
+            // tested by the ground rule. Sample frames time the visits that could be skipped.
+            // Skipping emitters is safe because the main view has already run them this frame: objects with particles
+            // always have skipOcclusion, so it never hides them.
             if (mCuller->shadowPassActive() && getNestedCallback() == nullptr
                 && cv->getTraversalMode() == osg::NodeVisitor::TRAVERSE_ACTIVE_CHILDREN)
             {

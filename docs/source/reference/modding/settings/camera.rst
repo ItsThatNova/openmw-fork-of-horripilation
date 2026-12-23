@@ -200,6 +200,7 @@ Camera Settings
    :location: :bdg-success:`Launcher > Settings > Visuals > Performance`
 
    Skips shadow casters whose whole shadow is hidden from the camera. Actors and doors always cast shadows.
+   Also leaves lights and other objects with particles out of the shadow maps they are outside of.
    Needs shadows, terrain shadows and :ref:`occlusion culling terrain` to be on when the game starts.
 
 .. omw-setting::
