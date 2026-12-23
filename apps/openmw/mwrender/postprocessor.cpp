@@ -327,7 +327,8 @@ namespace MWRender
         mTransparentDepthPostPass->mFbo[frameId] = mFbos[frameId][FBO_Primary];
         mTransparentDepthPostPass->mMsaaFbo[frameId] = mFbos[frameId][FBO_Multisample];
         mTransparentDepthPostPass->mOpaqueFbo[frameId] = mFbos[frameId][FBO_OpaqueDepth];
-        mTransparentDepthPostPass->mNormalFbo[frameId] = mFbos[frameId][FBO_TransparentNormals];
+        mTransparentDepthPostPass->mNormalFbo[frameId]
+            = mUsePostProcessing ? mFbos[frameId][FBO_TransparentNormals] : nullptr;
         mOpaqueColorResolve->mFbo[frameId] = mFbos[frameId][FBO_Primary];
         mOpaqueColorResolve->mMsaaFbo[frameId] = mFbos[frameId][FBO_Multisample];
         mOpaqueColorResolve->mOpaqueFbo[frameId] = mFbos[frameId][FBO_OpaqueDepth];
