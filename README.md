@@ -1,18 +1,20 @@
 <!-- Modified by ItsThatNova, 2026-12-22. See FORK-NOTES.md. -->
 
-OpenMW MOC Nova
-===============
+OpenMW: Fork of Horripilation Edition
+=====================================
 
 **A modified version of OpenMW 0.52.0 that aims for smoother, faster play in busy outdoor areas.**
 
-It skips drawing things you can't see, and avoids a cause of stutter when new areas come into view. It does not change gameplay, and uses the same saves, mods and settings folder as regular OpenMW. This is not an official OpenMW release: please report problems with it [here](https://github.com/ItsThatNova/openmw-moc-nova/issues), not to the OpenMW project.
+It skips drawing things you can't see, and avoids a cause of stutter when new areas come into view. It does not change gameplay, and uses the same saves, mods and settings folder as regular OpenMW. This is not an official OpenMW release: please report problems with it [here](https://github.com/ItsThatNova/openmw-fork-of-horripilation/issues), not to the OpenMW project.
 
 **Based on OpenMW 0.52.0**, the final release (tagged 21 December 2026). Versions up to moc-8 were based on release candidate 2.
+
+**New name:** this project used to be called OpenMW MOC Nova. Versions up to moc-9 still show that name in the game's menu and in their file names.
 
 Download
 --------
 
-A ready-made build for **Windows x64** is on the [Releases page](https://github.com/ItsThatNova/openmw-moc-nova/releases). Download `openmw-moc-nova-<version>-win64.zip`, extract it to a new folder (not over an existing OpenMW installation) and run `openmw-launcher.exe` from there. Each release also has the source code, and a separate download with the source code of the LGPL libraries the build contains.
+A ready-made build for **Windows x64** is on the [Releases page](https://github.com/ItsThatNova/openmw-fork-of-horripilation/releases). Download the file ending in `-win64.zip`, extract it to a new folder (not over an existing OpenMW installation) and run `openmw-launcher.exe` from there. Each release also has the source code, and a separate download with the source code of the LGPL libraries the build contains.
 
 It uses the same settings and saves as any other OpenMW 0.52 installation on the same PC (`Documents\My Games\OpenMW` on Windows). Saves made with 0.52 can't be loaded by 0.51 or older, so consider backing up that folder first. To build it yourself, see [BUILDING.md](BUILDING.md).
 

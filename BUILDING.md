@@ -1,5 +1,5 @@
-Building OpenMW MOC Nova on Windows
-===================================
+Building the Fork of Horripilation Edition on Windows
+=====================================================
 
 This fork builds the same way as OpenMW 0.52.0 (tag `openmw-0.52.0`, dated 21 December 2026).
 The steps below use OpenMW's own Windows build script, `CI/before_script.msvc.sh`, which downloads
@@ -27,8 +27,8 @@ Steps
    to run from such a path. In Git Bash:
 
    ```bash
-   git clone https://github.com/ItsThatNova/openmw-moc-nova.git /c/openmw-moc-nova
-   cd /c/openmw-moc-nova
+   git clone https://github.com/ItsThatNova/openmw-fork-of-horripilation.git /c/openmw-fork-of-horripilation
+   cd /c/openmw-fork-of-horripilation
    ```
 
    To build a particular release, check out the tag named on its release page, with
@@ -63,7 +63,7 @@ Steps
 5. **Make a folder you can play from:**
 
    ```bash
-   cmake --install MSVC2022_64 --config Release --prefix /c/openmw-moc-nova-build
+   cmake --install MSVC2022_64 --config Release --prefix /c/openmw-fork-of-horripilation-build
    ```
 
    This copies the programs, DLLs, resources and the license files (`share/doc/OpenMW`) into that
@@ -77,7 +77,7 @@ Steps
    [download.qt.io](https://download.qt.io/archive/qt/6.6/6.6.3/submodules/)):
 
    ```powershell
-   pwsh CI/collect-third-party-notices.ps1 -Package C:\openmw-moc-nova-build -BuildDir MSVC2022_64 `
+   pwsh CI/collect-third-party-notices.ps1 -Package C:\openmw-fork-of-horripilation-build -BuildDir MSVC2022_64 `
        -Source . -VcpkgRoot deps\vcpkg-x64-windows-2022-2026-11-05 -Fetched MSVC2022_64\extern\fetched `
        -QtSource <folder with qtbase and qtsvg>
    ```
