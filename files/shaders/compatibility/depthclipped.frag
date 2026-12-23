@@ -20,8 +20,11 @@ void main()
         discard;
 
 #if @writeNormals
+    // Models without normals face the camera.
+    vec3 normal = dot(passViewNormal, passViewNormal) > 0.0 ? normalize(passViewNormal) : vec3(0.0, 0.0, 1.0);
+
     // The only color attachment is the normal buffer.
-    gl_FragData[0] = vec4(normalize(passViewNormal) * 0.5 + 0.5, 1.0);
+    gl_FragData[0] = vec4(normal * 0.5 + 0.5, 1.0);
 #else
     // DO NOT write to color!
     // This is in charge of only updating depth buffer.
