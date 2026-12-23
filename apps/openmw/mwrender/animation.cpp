@@ -1,4 +1,4 @@
-// Modified by ItsThatNova, 2026-12-15. See FORK-NOTES.md.
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "animation.hpp"
 
 #include <algorithm>
@@ -1710,6 +1710,7 @@ namespace MWRender
 
         // Effects are mostly particles, whose bounds occlusion culling cannot rely on (see Objects::insertModel).
         mInsert->setUserValue("skipOcclusion", true);
+        mInsert->setUserValue("shadowBounds", false);
 
         EffectParams params;
         params.mModelName = model;

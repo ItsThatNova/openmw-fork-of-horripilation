@@ -21,7 +21,7 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | Commit | Author | Date | Change |
 |---|---|---|---|
 | Add software occlusion culling via Intel MOC | kartoffels123 | 2026-02-11 | Original implementation from [OpenMW merge request !5150](https://gitlab.com/OpenMW/openmw/-/merge_requests/5150) (commit `5b6208f6`), applied to RC2 with three merge conflicts resolved |
-| Occlusion culling: correctness fixes, more occluders, shadow caster culling | ItsThatNova | 2026-12 | Camera-pass-only culling, conservative tests, building and terrain occluders, paged chunk culling, optional shadow caster culling, adapted to RC2 |
+| Occlusion culling: correctness fixes, more occluders, shadow caster culling | ItsThatNova | 2026-12 | Camera-pass-only culling, conservative tests, building and terrain occluders, paged chunk culling, optional shadow caster culling (also leaves lights and other particle objects outside a shadow map out of it), adapted to RC2 |
 | Fix unset light count when clustered lighting is on | ItsThatNova | 2026-12 | One-line fix for an uninitialised value in `components/sceneutil/lightmanager.cpp` |
 | Add optional saved shader program cache | ItsThatNova | 2026-12 | `[Shaders] program cache` setting |
 | Occlusion culling: x86-64 build guard, defaults on, clean-up | ItsThatNova | 2026-12 | Builds without the occlusion library on other processors; settings defaults and documentation |

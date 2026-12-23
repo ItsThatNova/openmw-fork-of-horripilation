@@ -1,4 +1,4 @@
-// Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-15. See FORK-NOTES.md.
+// Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "objects.hpp"
 
 #include <chrono>
@@ -63,22 +63,26 @@ namespace MWRender
 
             void apply(osg::Node& node) override
             {
-                if (dynamic_cast<const osgParticle::ParticleProcessor*>(&node)
-                    || dynamic_cast<const osg::Billboard*>(&node) || dynamic_cast<const NifOsg::AutoTransform*>(&node))
-                    mFound = true;
-                if (!mFound)
+                if (dynamic_cast<const osgParticle::ParticleProcessor*>(&node))
+                    mParticles = true;
+                else if (dynamic_cast<const osg::Billboard*>(&node)
+                    || dynamic_cast<const NifOsg::AutoTransform*>(&node))
+                    mUnreliableSolids = true;
+                if (!mUnreliableSolids)
                     traverse(node);
             }
 
             void apply(osg::Drawable& drawable) override
             {
-                if (dynamic_cast<const osgParticle::ParticleSystem*>(&drawable)
-                    || dynamic_cast<const SceneUtil::RigGeometryHolder*>(&drawable)
+                if (dynamic_cast<const osgParticle::ParticleSystem*>(&drawable))
+                    mParticles = true;
+                else if (dynamic_cast<const SceneUtil::RigGeometryHolder*>(&drawable)
                     || dynamic_cast<const osgAnimation::RigGeometry*>(&drawable))
-                    mFound = true;
+                    mUnreliableSolids = true;
             }
 
-            bool mFound = false;
+            bool mParticles = false;
+            bool mUnreliableSolids = false; // Something other than particles; the visit stops at the first
         };
     }
 
@@ -173,8 +177,11 @@ namespace MWRender
             UnreliableBoundsVisitor visitor;
             osg::Group* const base = ptr.getRefData().getBaseNode();
             base->accept(visitor);
-            if (visitor.mFound)
+            if (visitor.mParticles || visitor.mUnreliableSolids)
                 base->setUserValue("skipOcclusion", true);
+            // Particles cast no shadows, so shadow maps can still go by the bounds (see CellOcclusionCallback).
+            if (visitor.mParticles && !visitor.mUnreliableSolids)
+                base->setUserValue("shadowBounds", true);
         }
 
         mObjects.emplace(ptr.mRef, std::move(anim));

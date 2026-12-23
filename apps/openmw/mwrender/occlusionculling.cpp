@@ -1,4 +1,4 @@
-// Added by kartoffels123, 2026-02-11. Modified by ItsThatNova, 2026-12-15. See FORK-NOTES.md.
+// Added by kartoffels123, 2026-02-11. Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "occlusionculling.hpp"
 
 #include <osg/BoundingBox>
@@ -637,6 +637,27 @@ namespace MWRender
     {
     }
 
+    namespace
+    {
+        /// Whether an object is outside the current shadow map. A particle emitter turns off OSG's own bounds test
+        /// for everything above it, which would put every lantern and fire nearby into every shadow map.
+        bool isOutsideShadowMap(const osg::Node& object, osgUtil::CullVisitor& cv)
+        {
+            if (cv.isCulled(object))
+                return true;
+            if (object.isCullingActive())
+                return false;
+            bool shadowBounds = false;
+            object.getUserValue("shadowBounds", shadowBounds);
+            osg::BoundingSphere bound = object.getBound();
+            if (!shadowBounds || !bound.valid())
+                return false;
+            constexpr float margin = 128.f;
+            bound.radius() += margin;
+            return cv.isCulled(bound);
+        }
+    }
+
     void CellOcclusionCallback::operator()(osg::Group* node, osgUtil::CullVisitor* cv)
     {
         const auto bypassOcclusion = [](osg::Node* child) {
@@ -653,6 +674,7 @@ namespace MWRender
             // Group::traverse would, in the same order, except that with shadow caster culling on a child the ground
             // rule hides is not visited, as if it were outside this shadow map. Actors and doors (bypassOcclusion)
             // are never tested, so they always cast. Sample frames time the visits that could be skipped.
+            // The main view has already run this frame's particle emitters, so shadow maps need not visit them.
             if (mCuller->shadowPassActive() && getNestedCallback() == nullptr
                 && cv->getTraversalMode() == osg::NodeVisitor::TRAVERSE_ACTIVE_CHILDREN)
             {
@@ -660,8 +682,12 @@ namespace MWRender
                 for (unsigned int i = 0; i < node->getNumChildren(); ++i)
                 {
                     osg::Node* child = node->getChild(i);
+                    if (!cv->validNodeMask(*child))
+                        continue;
+                    if (mCuller->shadowCasterCullingEnabled() && isOutsideShadowMap(*child, *cv))
+                        continue;
                     SceneUtil::ShadowCasterVerdict verdict;
-                    if (cv->validNodeMask(*child) && !bypassOcclusion(child) && !cv->isCulled(*child))
+                    if (!bypassOcclusion(child) && !cv->isCulled(*child))
                     {
                         const osg::BoundingSphere& bs = child->getBound();
                         if (bs.valid())
