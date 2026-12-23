@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "precipitationocclusion.hpp"
 
 #include <cassert>
@@ -57,7 +58,7 @@ namespace
 
             Shader::ShaderManager& shaderMgr
                 = MWBase::Environment::get().getResourceSystem()->getSceneManager()->getShaderManager();
-            mProgram = shaderMgr.getProgram("depthclipped");
+            mProgram = shaderMgr.getProgram("depthclipped", { { "writeNormals", "0" } });
         }
 
     private:

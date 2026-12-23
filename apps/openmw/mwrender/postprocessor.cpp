@@ -1,4 +1,4 @@
-// Modified by ItsThatNova, 2026-12-13. See FORK-NOTES.md.
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "postprocessor.hpp"
 
 #include <SDL_opengl_glext.h>
@@ -327,6 +327,7 @@ namespace MWRender
         mTransparentDepthPostPass->mFbo[frameId] = mFbos[frameId][FBO_Primary];
         mTransparentDepthPostPass->mMsaaFbo[frameId] = mFbos[frameId][FBO_Multisample];
         mTransparentDepthPostPass->mOpaqueFbo[frameId] = mFbos[frameId][FBO_OpaqueDepth];
+        mTransparentDepthPostPass->mNormalFbo[frameId] = mFbos[frameId][FBO_TransparentNormals];
         mOpaqueColorResolve->mFbo[frameId] = mFbos[frameId][FBO_Primary];
         mOpaqueColorResolve->mMsaaFbo[frameId] = mFbos[frameId][FBO_Multisample];
         mOpaqueColorResolve->mOpaqueFbo[frameId] = mFbos[frameId][FBO_OpaqueDepth];
@@ -569,6 +570,18 @@ namespace MWRender
             Stereo::createMultiviewCompatibleAttachment(textures[Tex_OpaqueDepth]));
         fbos[FBO_OpaqueDepth]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0,
             Stereo::createMultiviewCompatibleAttachment(textures[Tex_OpaqueColor]));
+
+        // With antialiasing the normals are resolved from another buffer later, which would undo what is written here.
+        fbos[FBO_TransparentNormals] = nullptr;
+        if (mNormals && mNormalsSupported && mSamples == 0)
+        {
+            fbos[FBO_TransparentNormals] = new osg::FrameBufferObject;
+            fbos[FBO_TransparentNormals]->setAttachment(
+                osg::FrameBufferObject::BufferComponent::PACKED_DEPTH_STENCIL_BUFFER,
+                Stereo::createMultiviewCompatibleAttachment(textures[Tex_OpaqueDepth]));
+            fbos[FBO_TransparentNormals]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0,
+                Stereo::createMultiviewCompatibleAttachment(textures[Tex_Normal]));
+        }
 
         fbos[FBO_Distortion] = new osg::FrameBufferObject;
         fbos[FBO_Distortion]->setAttachment(osg::FrameBufferObject::BufferComponent::COLOR_BUFFER0,

@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #ifndef OPENMW_MWRENDER_POSTPROCESSOR_H
 #define OPENMW_MWRENDER_POSTPROCESSOR_H
 
@@ -58,7 +59,7 @@ namespace MWRender
     class PostProcessor : public osg::Group
     {
     public:
-        using FBOArray = std::array<osg::ref_ptr<osg::FrameBufferObject>, 6>;
+        using FBOArray = std::array<osg::ref_ptr<osg::FrameBufferObject>, 7>;
         using TextureArray = std::array<osg::ref_ptr<osg::Texture>, 7>;
         using TechniqueList = std::vector<std::shared_ptr<Fx::Technique>>;
 
@@ -81,6 +82,7 @@ namespace MWRender
             FBO_OpaqueDepth,
             FBO_Intercept,
             FBO_Distortion,
+            FBO_TransparentNormals,
         };
 
         enum TextureUnits

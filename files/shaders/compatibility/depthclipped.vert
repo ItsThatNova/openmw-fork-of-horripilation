@@ -1,7 +1,12 @@
 #version 120
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 
 varying vec2 diffuseMapUV;
 varying float alphaPassthrough;
+
+#if @writeNormals
+varying vec3 passViewNormal;
+#endif
 
 uniform mat4 texMat0;
 uniform float alpha;
@@ -26,4 +31,8 @@ void main()
     alphaPassthrough *= alpha;
 
     diffuseMapUV = (texMat0 * gl_MultiTexCoord0).xy;
+
+#if @writeNormals
+    passViewNormal = gl_NormalMatrix * gl_Normal;
+#endif
 }

@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "transparentpass.hpp"
 
 #include "water.hpp"
@@ -20,8 +21,7 @@
 namespace MWRender
 {
     TransparentDepthBinCallback::TransparentDepthBinCallback(Shader::ShaderManager& shaderManager, bool postPass)
-        : mStateSet(new osg::StateSet)
-        , mPostPass(postPass)
+        : mPostPass(postPass)
     {
         osg::ref_ptr<osg::Image> image = new osg::Image;
         image->allocateImage(1, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE);
@@ -34,14 +34,20 @@ namespace MWRender
         constexpr osg::StateAttribute::OverrideValue modeOff = osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE;
         constexpr osg::StateAttribute::OverrideValue modeOn = osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE;
 
-        mStateSet->setTextureAttribute(0, dummyTexture);
+        const auto createStateSet = [&](bool writeNormals) {
+            Shader::ShaderManager::DefineMap defines;
+            Stereo::shaderStereoDefines(defines);
+            defines["writeNormals"] = writeNormals ? "1" : "0";
 
-        Shader::ShaderManager::DefineMap defines;
-        Stereo::shaderStereoDefines(defines);
-
-        mStateSet->setAttributeAndModes(new osg::BlendFunc, modeOff);
-        mStateSet->setAttributeAndModes(shaderManager.getProgram("depthclipped", defines), modeOn);
-        mStateSet->setAttributeAndModes(new SceneUtil::AutoDepth, modeOn);
+            osg::ref_ptr<osg::StateSet> stateSet = new osg::StateSet;
+            stateSet->setTextureAttribute(0, dummyTexture);
+            stateSet->setAttributeAndModes(new osg::BlendFunc, modeOff);
+            stateSet->setAttributeAndModes(shaderManager.getProgram("depthclipped", defines), modeOn);
+            stateSet->setAttributeAndModes(new SceneUtil::AutoDepth, modeOn);
+            return stateSet;
+        };
+        mStateSet = createStateSet(false);
+        mNormalStateSet = createStateSet(true);
     }
 
     void TransparentDepthBinCallback::drawImplementation(
@@ -78,7 +84,10 @@ namespace MWRender
         if (!mPostPass)
             return;
 
-        opaqueFbo->apply(state, osg::FrameBufferObject::DRAW_FRAMEBUFFER);
+        // Blended objects do not write normals when they are drawn, as those would be blended too. Without the normals
+        // written here, post-processing would combine the depth of such an object with the normals of what is behind it.
+        const auto& normalFbo = mNormalFbo[frameId];
+        (normalFbo ? normalFbo : opaqueFbo)->apply(state, osg::FrameBufferObject::DRAW_FRAMEBUFFER);
 
         // draw transparent post-pass to populate a postprocess friendly depth texture with alpha-clipped geometry
 
@@ -87,7 +96,7 @@ namespace MWRender
             numToPop--;
         unsigned int insertStateSetPosition = state.getStateSetStackSize() - numToPop;
 
-        state.insertStateSet(insertStateSetPosition, mStateSet);
+        state.insertStateSet(insertStateSetPosition, normalFbo ? mNormalStateSet : mStateSet);
         for (auto rit = bin->getRenderLeafList().begin(); rit != bin->getRenderLeafList().end(); rit++)
         {
             osgUtil::RenderLeaf* rl = *rit;

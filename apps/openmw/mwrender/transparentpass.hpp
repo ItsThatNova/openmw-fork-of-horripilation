@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #ifndef OPENMW_MWRENDER_TRANSPARENTPASS_H
 #define OPENMW_MWRENDER_TRANSPARENTPASS_H
 
@@ -35,11 +36,14 @@ namespace MWRender
         std::array<osg::ref_ptr<osg::FrameBufferObject>, 2> mFbo;
         std::array<osg::ref_ptr<osg::FrameBufferObject>, 2> mMsaaFbo;
         std::array<osg::ref_ptr<osg::FrameBufferObject>, 2> mOpaqueFbo;
+        /// The depth buffer of mOpaqueFbo together with the normals post-processing reads. Null if they are not needed.
+        std::array<osg::ref_ptr<osg::FrameBufferObject>, 2> mNormalFbo;
 
         std::array<std::unique_ptr<Stereo::MultiviewFramebufferResolve>, 2> mMultiviewResolve;
 
     private:
         osg::ref_ptr<osg::StateSet> mStateSet;
+        osg::ref_ptr<osg::StateSet> mNormalStateSet;
         bool mPostPass;
         const Water* mWater = nullptr;
     };
