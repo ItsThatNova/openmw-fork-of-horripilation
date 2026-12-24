@@ -40,6 +40,7 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | Add skinning tests and store its time with the right frame | ItsThatNova | 2026-12 | Tests in `apps/components_tests/sceneutil/skinning.cpp`; frames with a loading screen listed the skinning time under another frame number; no change to how the game runs |
 | Keep the selected shader in the post-processing menu | ItsThatNova | 2026-12 | A shader that a script switches on or off stays selected, and the settings shown are always the ones in use, also when the search text hides the shader |
 | Give post-processing the normals of blended objects | ItsThatNova | 2026-12 | Solid-looking objects that use transparency blending had their own depth but the normals of what was behind them, so shapes behind them could show through in ambient occlusion and bounce light. Uses vertex normals. With antialiasing on, these objects are drawn once more for this. Not covered: parts less than half solid, blended objects that are not depth sorted, blended first-person parts and, with antialiasing on, objects seen through fainter blended ones |
+| Leave out vertex array objects with NVIDIA's driver | ItsThatNova | 2026-12 | After a report of a very low frame rate with *Smooth Model Loading* on. Models still use vertex buffers there |
 
 Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
 default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and
@@ -90,7 +91,9 @@ Three existing OpenMW settings also have controls in the game's own menu (Option
   very low shadow map resolution, or replacement shaders that blur shadows widely. Turn off
   `occlusion culling shadow casters` if you see that.
 - Vertex buffers and vertex array objects have only been tested on an AMD graphics card under Windows.
-  NVIDIA and Intel are untested.
+  With NVIDIA's driver, vertex array objects are never used, because a user reported a very low frame
+  rate that went away with *Smooth Model Loading* off. Whether vertex buffers alone run well there is
+  not known. If the game runs slowly, turn *Smooth Model Loading* off.
 - On Linux and macOS, do not run two copies of the game at once with the shader program cache on: each
   can delete the other's saved programs.
 

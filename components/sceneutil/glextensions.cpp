@@ -1,4 +1,7 @@
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "glextensions.hpp"
+
+#include <string_view>
 
 #include <osg/GraphicsContext>
 
@@ -7,6 +10,7 @@ namespace SceneUtil
     namespace
     {
         std::set<osg::observer_ptr<osg::GLExtensions>> sGLExtensions;
+        bool sIsNvidiaDriver = false;
 
         class GLExtensionsObserver : public osg::Observer
         {
@@ -47,6 +51,11 @@ namespace SceneUtil
         return **sGLExtensions.begin();
     }
 
+    bool isNvidiaDriver()
+    {
+        return sIsNvidiaDriver;
+    }
+
     GetGLExtensionsOperation::GetGLExtensionsOperation()
         : GraphicsOperation("GetGLExtensionsOperation", false)
     {
@@ -56,5 +65,9 @@ namespace SceneUtil
     {
         auto [itr, _] = sGLExtensions.emplace(graphicsContext->getState()->get<osg::GLExtensions>());
         (*itr)->addObserver(&GLExtensionsObserver::sInstance);
+
+        const GLubyte* const vendor = glGetString(GL_VENDOR);
+        sIsNvidiaDriver = vendor != nullptr
+            && std::string_view(reinterpret_cast<const char*>(vendor)).find("NVIDIA") != std::string_view::npos;
     }
 }

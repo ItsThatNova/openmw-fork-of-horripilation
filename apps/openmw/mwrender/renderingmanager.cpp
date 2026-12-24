@@ -1,4 +1,4 @@
-// Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-16. See FORK-NOTES.md.
+// Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "renderingmanager.hpp"
 
 #include <algorithm>
@@ -37,6 +37,7 @@
 
 #include <components/sceneutil/cullsafeboundsvisitor.hpp>
 #include <components/sceneutil/depth.hpp>
+#include <components/sceneutil/glextensions.hpp>
 #include <components/sceneutil/lightmanager.hpp>
 #include <components/sceneutil/material.hpp>
 #include <components/sceneutil/occlusionculling.hpp>
@@ -255,11 +256,14 @@ namespace MWRender
         bool reverseZ = SceneUtil::AutoDepth::isReversed();
 
         resourceSystem->getSceneManager()->setParticleSystemMask(MWRender::Mask_ParticleSystem);
+        // A very low frame rate was reported with NVIDIA's driver, which went away with both of these settings off.
+        // Vertex array objects are the likelier cause, and only save some processor time.
+        const bool useVertexArrayObjects = Settings::models().mUseVertexArrayObjects && !SceneUtil::isNvidiaDriver();
         resourceSystem->getSceneManager()->setUseVertexBuffers(
-            Settings::models().mUseVertexBuffers, Settings::models().mUseVertexArrayObjects);
+            Settings::models().mUseVertexBuffers, useVertexArrayObjects);
         if (Settings::models().mUseVertexBuffers)
             Log(Debug::Info) << "Models use vertex buffers instead of display lists"
-                             << (Settings::models().mUseVertexArrayObjects ? ", with vertex array objects" : "");
+                             << (useVertexArrayObjects ? ", with vertex array objects" : "");
         resourceSystem->getSceneManager()->setAutoUseNormalMaps(Settings::shaders().mAutoUseObjectNormalMaps);
         resourceSystem->getSceneManager()->setNormalMapPattern(Settings::shaders().mNormalMapPattern);
         resourceSystem->getSceneManager()->setNormalHeightMapPattern(Settings::shaders().mNormalHeightMapPattern);

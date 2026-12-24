@@ -1,4 +1,4 @@
-.. Modified by ItsThatNova, 2026-12-16. See FORK-NOTES.md.
+.. Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 
 Models Settings
 ###############
@@ -160,4 +160,5 @@ Models Settings
    Also give the geometry of models a vertex array object each, which can lower the processor time of drawing.
    Has no effect unless "use vertex buffers" is on.
    Not used for the sky, groundcover, or skinned and morphed models.
+   Has no effect with NVIDIA's driver.
    Takes effect after a restart.
