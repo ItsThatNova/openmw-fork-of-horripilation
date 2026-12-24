@@ -41,6 +41,7 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | Keep the selected shader in the post-processing menu | ItsThatNova | 2026-12 | A shader that a script switches on or off stays selected, and the settings shown are always the ones in use, also when the search text hides the shader |
 | Give post-processing the normals of blended objects | ItsThatNova | 2026-12 | Solid-looking objects that use transparency blending had their own depth but the normals of what was behind them, so shapes behind them could show through in ambient occlusion and bounce light. Uses vertex normals. With antialiasing on, these objects are drawn once more for this. Not covered: parts less than half solid, blended objects that are not depth sorted, blended first-person parts and, with antialiasing on, objects seen through fainter blended ones |
 | Leave out vertex array objects with NVIDIA's driver | ItsThatNova | 2026-12 | After a report of a very low frame rate with *Smooth Model Loading* on. Models still use vertex buffers there |
+| Draw merged objects without vertex array objects | ItsThatNova | 2026-12 | Paged objects that are merged into one are drawn as in OpenMW, which uses vertex buffers for them |
 
 Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
 default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and

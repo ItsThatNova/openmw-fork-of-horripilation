@@ -159,6 +159,6 @@ Models Settings
 
    Also give the geometry of models a vertex array object each, which can lower the processor time of drawing.
    Has no effect unless "use vertex buffers" is on.
-   Not used for the sky, groundcover, or skinned and morphed models.
+   Not used for the sky, groundcover, merged objects, or skinned and morphed models.
    Has no effect with NVIDIA's driver.
    Takes effect after a restart.

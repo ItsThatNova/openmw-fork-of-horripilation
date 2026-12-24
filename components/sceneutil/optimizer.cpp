@@ -13,8 +13,10 @@
 */
 
 /* Modified for OpenMW */
+/* Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md. */
 
 #include "optimizer.hpp"
+#include "vertexarrayobject.hpp"
 
 #include <osg/Transform>
 #include <osg/MatrixTransform>
@@ -1658,6 +1660,8 @@ bool Optimizer::MergeGeometryVisitor::mergeGroup(osg::Group& group)
                     // prefer to use vbo for merged geometries as vbo uses less memory than display lists.
                     geom->setUseVertexBufferObjects(true);
                     geom->setUseDisplayList(false);
+                    // Not inherited from the model it was cloned from
+                    SceneUtil::disableVertexArrayObject(*geom);
                 }
                 if (_alphaBlendingActive && _mergeAlphaBlending && !geom->getStateSet())
                 {
