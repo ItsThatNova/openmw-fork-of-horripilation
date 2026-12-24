@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 #ifndef COMPONENTS_SCENEUTIL_SHADOW_H
 #define COMPONENTS_SCENEUTIL_SHADOW_H
 
@@ -38,6 +39,8 @@ namespace SceneUtil
         void setupShadowSettings(const Settings::ShadowsCategory& settings, Shader::ShaderManager& shaderManager);
         void setOutdoorShadowCastingMask(unsigned int mask);
         void setIndoorShadowCastingMask(unsigned int mask);
+        /// Nodes left out of the farthest shadow map outdoors. Takes effect with the next enableOutdoorMode().
+        void setFarthestMapExcludedMask(unsigned int mask);
 
         void setupShaders(Shader::ShaderManager& shaderManager) const;
 
@@ -60,6 +63,7 @@ namespace SceneUtil
 
         unsigned int mOutdoorShadowCastingMask;
         unsigned int mIndoorShadowCastingMask;
+        unsigned int mFarthestMapExcludedMask = 0;
     };
 }
 

@@ -1,4 +1,4 @@
-// Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-16. See FORK-NOTES.md.
+// Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 #include "renderingmanager.hpp"
 
 #include <algorithm>
@@ -167,6 +167,11 @@ namespace
         return mask;
     }
 
+    unsigned int getFarthestShadowMapExcludedMask()
+    {
+        return Settings::shadows().mDistantActorShadows ? 0u : MWRender::Mask_Actor;
+    }
+
     // Upper bound for the vertex LOD of any terrain drawn within range, by the quadtree's distance-to-LOD rule.
     int getCoarsestDrawnVertexLod(float range)
     {
@@ -294,6 +299,8 @@ namespace MWRender
         mShadowManager = std::make_unique<SceneUtil::ShadowManager>(sceneRoot, mRootNode, getOutdoorShadowCastingMask(),
             getIndoorShadowCastingMask(), Mask_Terrain | Mask_Object | Mask_Static, Settings::shadows(),
             mResourceSystem->getSceneManager()->getShaderManager());
+        mShadowManager->setFarthestMapExcludedMask(getFarthestShadowMapExcludedMask());
+        mShadowManager->enableOutdoorMode();
 
         Shader::ShaderManager::DefineMap globalDefines = Shader::getDefaultDefines();
         mAppliedShadowDefines = mShadowManager->getShadowDefines(Settings::shadows());
@@ -1659,6 +1666,7 @@ namespace MWRender
                 }
                 mShadowManager->setIndoorShadowCastingMask(getIndoorShadowCastingMask());
                 mShadowManager->setOutdoorShadowCastingMask(getOutdoorShadowCastingMask());
+                mShadowManager->setFarthestMapExcludedMask(getFarthestShadowMapExcludedMask());
                 if (mSky->isEnabled())
                     mShadowManager->enableOutdoorMode();
                 else

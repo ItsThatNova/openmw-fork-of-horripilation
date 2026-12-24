@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 #ifndef OPENMW_COMPONENTS_SETTINGS_CATEGORIES_SHADOWS_H
 #define OPENMW_COMPONENTS_SETTINGS_CATEGORIES_SHADOWS_H
 
@@ -38,6 +39,7 @@ namespace Settings
         SettingValue<float> mNormalOffsetDistance{ mIndex, "Shadows", "normal offset distance" };
         SettingValue<bool> mUseFrontFaceCulling{ mIndex, "Shadows", "use front face culling" };
         SettingValue<bool> mActorShadows{ mIndex, "Shadows", "actor shadows" };
+        SettingValue<bool> mDistantActorShadows{ mIndex, "Shadows", "distant actor shadows" };
         SettingValue<bool> mPlayerShadows{ mIndex, "Shadows", "player shadows" };
         SettingValue<bool> mTerrainShadows{ mIndex, "Shadows", "terrain shadows" };
         SettingValue<bool> mObjectShadows{ mIndex, "Shadows", "object shadows" };

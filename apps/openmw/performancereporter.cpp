@@ -1,4 +1,4 @@
-// Added by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
+// Added by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 #include "performancereporter.hpp"
 
 #include <components/debug/debuglog.hpp>
@@ -235,6 +235,7 @@ namespace OMW
         facts.emplace_back("Shadows of actors, player, objects, terrain, indoors",
             std::format("{}, {}, {}, {}, {}", onOff(shadows.mActorShadows), onOff(shadows.mPlayerShadows),
                 onOff(shadows.mObjectShadows), onOff(shadows.mTerrainShadows), onOff(shadows.mEnableIndoorShadows)));
+        facts.emplace_back("Shadows of distant actors", onOff(shadows.mDistantActorShadows));
         facts.emplace_back("Shadow maps",
             std::format("{}, {} pixels wide", shadows.mNumberOfShadowMaps.get(), shadows.mShadowMapResolution.get()));
         facts.emplace_back("Shadow distance", std::format("{:.0f}", shadows.mMaximumShadowMapDistance.get()));

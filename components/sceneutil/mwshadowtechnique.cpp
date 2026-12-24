@@ -1,4 +1,5 @@
 // clang-format off
+// Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 /* This file is based on OpenSceneGraph's src/osgShadow/ViewDependentShadowMap.cpp.
  * Where applicable, any changes made are covered by OpenMW's GPL 3 license, not the OSGPL.
  * The original copyright notice is listed below.
@@ -1563,7 +1564,13 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
 
             cv.pushStateSet(_shadowCastingStateSet.get());
 
+            const unsigned int traversalMask = cv.getTraversalMask();
+            if (sm_i > 0 && sm_i + 1 == numShadowMapsPerLight)
+                cv.setTraversalMask(traversalMask & ~_farthestMapExcludedMask);
+
             cullShadowCastingScene(&cv, camera.get());
+
+            cv.setTraversalMask(traversalMask);
 
             cv.popStateSet();
 

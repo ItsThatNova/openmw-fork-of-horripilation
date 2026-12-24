@@ -1,4 +1,4 @@
-# Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
+# Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 # Console
 
 ConsoleWindow: "Console"
@@ -239,6 +239,8 @@ WobblyShores: "Wobbly Shores"
 Shadows: "Shadows"
 ActorShadows: "Enable Actor Shadows"
 ActorShadowsTooltip: "Enable shadows for NPCs and creatures besides the player character. May have a minor performance impact."
+DistantActorShadows: "Enable Distant Actor Shadows"
+DistantActorShadowsTooltip: "Default: On\nShadows of NPCs and creatures that are far away outdoors.\n\nTurning this off can improve the frame rate in crowded places. It has no effect without actor shadows, indoors, or with only one shadow map."
 PlayerShadows: "Enable Player Shadows"
 PlayerShadowsTooltip: "Enable shadows exclusively for the player character. May have a very minor performance impact."
 TerrainShadows: "Enable Terrain Shadows"

@@ -43,6 +43,7 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | Turn vertex array objects off by default and give them their own launcher option | ItsThatNova | 2026-12 | *Faster Model Drawing*. After a report of a very low frame rate with an NVIDIA card while *Smooth Model Loading* was on, which then controlled both settings |
 | Add an optional performance report | ItsThatNova | 2026-12 | `[General] performance report`, off by default, in the game's menu under Options > Preferences. Writes `performance-report.txt` with frame times, hitches and performance settings, picked one by one so that nothing personal gets in. The F3 display (`components/resource/stats.cpp`) no longer resets the engine times every frame. Tests in `apps/components_tests/misc/performancereport.cpp` |
 | Draw merged objects without vertex array objects | ItsThatNova | 2026-12 | Paged objects that are merged into one use vertex buffers only, as they usually do in OpenMW |
+| Add an option for the shadows of distant actors | ItsThatNova | 2026-12 | `[Shadows] distant actor shadows`, on by default, in the game's menu under Options > Video > Shadows. Off leaves NPCs and creatures out of the farthest shadow map outdoors |
 
 Occlusion culling, shadow caster culling and vertex buffers are **on by default**. To get stock
 behaviour back, set `occlusion culling = false` under `[Camera]` and `use vertex buffers = false` under

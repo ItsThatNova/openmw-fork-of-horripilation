@@ -1,4 +1,4 @@
-.. Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md.
+.. Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 
 Shadows Settings
 ################
@@ -91,6 +91,17 @@ Shadows Settings
 
    Enable shadows cast by NPCs and creatures.
    May reduce performance.
+
+.. omw-setting::
+   :title: distant actor shadows
+   :type: boolean
+   :range: true, false
+   :default: true
+   :location: :bdg-info:`In Game > Settings > Options > Video > Shadows`
+
+   Draw NPCs and creatures into the farthest shadow map outdoors.
+   Turning this off removes their shadows in the distance and may improve performance in crowded places.
+   It has no effect with a single shadow map.
 
 .. omw-setting::
    :title: player shadows

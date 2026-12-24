@@ -1,4 +1,5 @@
 // clang-format off
+// Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 /* This file is based on OpenSceneGraph's include/osgShadow/ViewDependentShadowMap.
  * Where applicable, any changes made are covered by OpenMW's GPL 3 license, not the OSGPL.
  * The original copyright notice is listed below.
@@ -276,6 +277,9 @@ namespace SceneUtil {
 
         void setWorldMask(unsigned int worldMask) { _worldMask = worldMask; }
 
+        /// Nodes left out of the last of several shadow maps.
+        void setFarthestMapExcludedMask(unsigned int mask) { _farthestMapExcludedMask = mask; }
+
         osg::ref_ptr<osg::StateSet> getOrCreateShadowsBinStateSet();
 
     protected:
@@ -313,6 +317,7 @@ namespace SceneUtil {
         float                                   _shadowFadeStart = 0.0f;
 
         unsigned int                            _worldMask = ~0u;
+        unsigned int                            _farthestMapExcludedMask = 0;
 
         class DebugHUD final : public osg::Referenced
         {

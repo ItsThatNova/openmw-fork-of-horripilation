@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 #include "shadow.hpp"
 
 #include <limits>
@@ -95,6 +96,11 @@ namespace SceneUtil
     void ShadowManager::setIndoorShadowCastingMask(unsigned int mask)
     {
         mIndoorShadowCastingMask = mask;
+    }
+
+    void ShadowManager::setFarthestMapExcludedMask(unsigned int mask)
+    {
+        mFarthestMapExcludedMask = mask;
     }
 
     void ShadowManager::setupShaders(Shader::ShaderManager& shaderManager) const
@@ -214,6 +220,7 @@ namespace SceneUtil
 
     void ShadowManager::enableIndoorMode(const Settings::ShadowsCategory& settings)
     {
+        mShadowTechnique->setFarthestMapExcludedMask(0);
         if (settings.mEnableIndoorShadows)
             mShadowSettings->setCastsShadowTraversalMask(mIndoorShadowCastingMask);
         else
@@ -225,5 +232,6 @@ namespace SceneUtil
         if (mEnableShadows)
             mShadowTechnique->enableShadows();
         mShadowSettings->setCastsShadowTraversalMask(mOutdoorShadowCastingMask);
+        mShadowTechnique->setFarthestMapExcludedMask(mFarthestMapExcludedMask);
     }
 }
