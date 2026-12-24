@@ -280,6 +280,11 @@ namespace SceneUtil {
         /// Nodes left out of the last of several shadow maps.
         void setFarthestMapExcludedMask(unsigned int mask) { _farthestMapExcludedMask = mask; }
 
+        /// Name of the shadow camera's float user value with the radius below which casters should be left out.
+        /// The scene's cull callbacks apply it. It is zero for all but the last of several shadow maps.
+        static constexpr const char* sMinCasterRadius = "minCasterRadius";
+        void setFarthestMapMinCasterRadius(float radius) { _farthestMapMinCasterRadius = radius; }
+
         osg::ref_ptr<osg::StateSet> getOrCreateShadowsBinStateSet();
 
     protected:
@@ -318,6 +323,7 @@ namespace SceneUtil {
 
         unsigned int                            _worldMask = ~0u;
         unsigned int                            _farthestMapExcludedMask = 0;
+        float                                   _farthestMapMinCasterRadius = 0.0f;
 
         class DebugHUD final : public osg::Referenced
         {

@@ -103,6 +103,11 @@ namespace SceneUtil
         mFarthestMapExcludedMask = mask;
     }
 
+    void ShadowManager::setFarthestMapMinCasterRadius(float radius)
+    {
+        mFarthestMapMinCasterRadius = radius;
+    }
+
     void ShadowManager::setupShaders(Shader::ShaderManager& shaderManager) const
     {
         mShadowTechnique->setupCastingShader(shaderManager);
@@ -221,6 +226,7 @@ namespace SceneUtil
     void ShadowManager::enableIndoorMode(const Settings::ShadowsCategory& settings)
     {
         mShadowTechnique->setFarthestMapExcludedMask(0);
+        mShadowTechnique->setFarthestMapMinCasterRadius(0.f);
         if (settings.mEnableIndoorShadows)
             mShadowSettings->setCastsShadowTraversalMask(mIndoorShadowCastingMask);
         else
@@ -233,5 +239,6 @@ namespace SceneUtil
             mShadowTechnique->enableShadows();
         mShadowSettings->setCastsShadowTraversalMask(mOutdoorShadowCastingMask);
         mShadowTechnique->setFarthestMapExcludedMask(mFarthestMapExcludedMask);
+        mShadowTechnique->setFarthestMapMinCasterRadius(mFarthestMapMinCasterRadius);
     }
 }

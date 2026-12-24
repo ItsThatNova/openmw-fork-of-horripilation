@@ -236,6 +236,8 @@ namespace OMW
             std::format("{}, {}, {}, {}, {}", onOff(shadows.mActorShadows), onOff(shadows.mPlayerShadows),
                 onOff(shadows.mObjectShadows), onOff(shadows.mTerrainShadows), onOff(shadows.mEnableIndoorShadows)));
         facts.emplace_back("Shadows of distant actors", onOff(shadows.mDistantActorShadows));
+        facts.emplace_back(
+            "Smallest distant shadow caster", std::format("{:.0f}", shadows.mDistantShadowMinimumSize.get()));
         facts.emplace_back("Shadow maps",
             std::format("{}, {} pixels wide", shadows.mNumberOfShadowMaps.get(), shadows.mShadowMapResolution.get()));
         facts.emplace_back("Shadow distance", std::format("{:.0f}", shadows.mMaximumShadowMapDistance.get()));

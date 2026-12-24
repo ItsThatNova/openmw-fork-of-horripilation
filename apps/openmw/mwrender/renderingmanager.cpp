@@ -300,6 +300,7 @@ namespace MWRender
             getIndoorShadowCastingMask(), Mask_Terrain | Mask_Object | Mask_Static, Settings::shadows(),
             mResourceSystem->getSceneManager()->getShaderManager());
         mShadowManager->setFarthestMapExcludedMask(getFarthestShadowMapExcludedMask());
+        mShadowManager->setFarthestMapMinCasterRadius(Settings::shadows().mDistantShadowMinimumSize);
         mShadowManager->enableOutdoorMode();
 
         Shader::ShaderManager::DefineMap globalDefines = Shader::getDefaultDefines();
@@ -1667,6 +1668,7 @@ namespace MWRender
                 mShadowManager->setIndoorShadowCastingMask(getIndoorShadowCastingMask());
                 mShadowManager->setOutdoorShadowCastingMask(getOutdoorShadowCastingMask());
                 mShadowManager->setFarthestMapExcludedMask(getFarthestShadowMapExcludedMask());
+                mShadowManager->setFarthestMapMinCasterRadius(Settings::shadows().mDistantShadowMinimumSize);
                 if (mSky->isEnabled())
                     mShadowManager->enableOutdoorMode();
                 else

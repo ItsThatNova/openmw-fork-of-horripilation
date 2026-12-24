@@ -1,4 +1,4 @@
-// Added by kartoffels123, 2026-02-11. Modified by ItsThatNova, 2026-12-15. See FORK-NOTES.md.
+// Added by kartoffels123, 2026-02-11. Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 #ifndef OPENMW_MWRENDER_OCCLUSIONCULLING_H
 #define OPENMW_MWRENDER_OCCLUSIONCULLING_H
 
@@ -158,7 +158,8 @@ namespace MWRender
 
     /// Installed on each Cell Root group. Live statics with plane sets are rasterized first, then every child is
     /// tested against the buffer. Actors, exempt nodes (see Objects), early sources, invalid bounds and very large
-    /// objects are drawn without a test.
+    /// objects are drawn without a test. In shadow passes it also applies the shadow map's size limit for casters,
+    /// which is all it does without a culler.
     class CellOcclusionCallback
         : public SceneUtil::NodeCallback<CellOcclusionCallback, osg::Group*, osgUtil::CullVisitor*>
     {

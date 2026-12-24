@@ -1,4 +1,4 @@
-// Added by kartoffels123, 2026-02-11. Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
+// Added by kartoffels123, 2026-02-11. Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 #include "occlusionculling.hpp"
 
 #include <osg/BoundingBox>
@@ -11,6 +11,7 @@
 #include <osg/Shader>
 #include <osg/Uniform>
 #include <osg/UserDataContainer>
+#include <osg/ValueObject>
 #include <osg/Viewport>
 #include <osgUtil/CullVisitor>
 
@@ -18,6 +19,7 @@
 #include <cmath>
 #include <components/debug/debuglog.hpp>
 #include <components/misc/constants.hpp>
+#include <components/sceneutil/mwshadowtechnique.hpp>
 #include <components/sceneutil/occlusionculling.hpp>
 #include <components/sceneutil/occlusionplanes.hpp>
 #include <components/sceneutil/positionattitudetransform.hpp>
@@ -656,6 +658,15 @@ namespace MWRender
             bound.radius() += margin;
             return cv.isCulled(bound);
         }
+
+        /// Whether an object is too small for the current shadow map. Actors have their own option.
+        bool isBelowCasterSize(const osg::Node& object, float minRadius)
+        {
+            if (minRadius <= 0.f || (object.getNodeMask() & (Mask_Actor | Mask_Player)) != 0)
+                return false;
+            const osg::BoundingSphere& bound = object.getBound();
+            return bound.valid() && bound.radius() < minRadius;
+        }
     }
 
     void CellOcclusionCallback::operator()(osg::Group* node, osgUtil::CullVisitor* cv)
@@ -668,8 +679,13 @@ namespace MWRender
 
         // If occlusion is not active this frame (interior, shadow camera, etc.), traverse normally
         osg::Camera* camera = cv->getCurrentCamera();
-        if (!mCuller->isFrameActive() || !camera || camera->getName() != Constants::SceneCamera)
+        if (!mCuller || !mCuller->isFrameActive() || !camera || camera->getName() != Constants::SceneCamera)
         {
+            float minCasterRadius = 0.f;
+            if (camera)
+                camera->getUserValue(SceneUtil::MWShadowTechnique::sMinCasterRadius, minCasterRadius);
+            const bool testCasters = mCuller && mCuller->shadowPassActive();
+
             // Shadow caster tests: test the casters this shadow map reaches. Children are visited as
             // Group::traverse would, in the same order, with two exceptions while shadow caster culling is on: a child
             // the ground rule hides is not visited, as if it were outside this shadow map, and neither is an object
@@ -677,15 +693,23 @@ namespace MWRender
             // tested by the ground rule. Sample frames time the visits that could be skipped.
             // Skipping emitters is safe because the main view has already run them this frame: objects with particles
             // always have skipOcclusion, so it never hides them.
-            if (mCuller->shadowPassActive() && getNestedCallback() == nullptr
+            // Objects below the shadow map's size limit are not visited either, with or without those tests.
+            if ((testCasters || minCasterRadius > 0.f) && getNestedCallback() == nullptr
                 && cv->getTraversalMode() == osg::NodeVisitor::TRAVERSE_ACTIVE_CHILDREN)
             {
-                const bool sampling = mCuller->shadowSampling();
+                const bool sampling = testCasters && mCuller->shadowSampling();
                 for (unsigned int i = 0; i < node->getNumChildren(); ++i)
                 {
                     osg::Node* child = node->getChild(i);
                     if (!cv->validNodeMask(*child))
                         continue;
+                    if (isBelowCasterSize(*child, minCasterRadius))
+                        continue;
+                    if (!testCasters)
+                    {
+                        child->accept(*cv);
+                        continue;
+                    }
                     if (mCuller->shadowCasterCullingEnabled() && isOutsideShadowMap(*child, *cv))
                         continue;
                     SceneUtil::ShadowCasterVerdict verdict;

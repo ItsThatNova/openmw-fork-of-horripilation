@@ -26,6 +26,7 @@
 #include <osg/io_utils>
 #include <osg/Depth>
 #include <osg/ClipControl>
+#include <osg/ValueObject>
 
 #include <sstream>
 #include <vector>
@@ -1565,8 +1566,10 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             cv.pushStateSet(_shadowCastingStateSet.get());
 
             const unsigned int traversalMask = cv.getTraversalMask();
-            if (sm_i > 0 && sm_i + 1 == numShadowMapsPerLight)
+            const bool isFarthestMap = sm_i > 0 && sm_i + 1 == numShadowMapsPerLight;
+            if (isFarthestMap)
                 cv.setTraversalMask(traversalMask & ~_farthestMapExcludedMask);
+            camera->setUserValue(sMinCasterRadius, isFarthestMap ? _farthestMapMinCasterRadius : 0.0f);
 
             cullShadowCastingScene(&cv, camera.get());
 

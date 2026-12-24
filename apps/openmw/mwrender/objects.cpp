@@ -1,4 +1,4 @@
-// Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
+// Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 #include "objects.hpp"
 
 #include <chrono>
@@ -114,8 +114,7 @@ namespace MWRender
         {
             cellnode = new osg::Group;
             cellnode->setName("Cell Root");
-            if (mOcclusionCuller)
-                cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller));
+            cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller));
             mRootNode->addChild(cellnode);
             mCellSceneNodes[ptr.getCell()] = cellnode;
         }
@@ -310,8 +309,7 @@ namespace MWRender
         if (mCellSceneNodes.find(newCell) == mCellSceneNodes.end())
         {
             cellnode = new osg::Group;
-            if (mOcclusionCuller)
-                cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller));
+            cellnode->addCullCallback(new CellOcclusionCallback(mOcclusionCuller));
             mRootNode->addChild(cellnode);
             mCellSceneNodes[newCell] = cellnode;
         }

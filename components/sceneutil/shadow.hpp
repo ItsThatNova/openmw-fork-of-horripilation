@@ -41,6 +41,8 @@ namespace SceneUtil
         void setIndoorShadowCastingMask(unsigned int mask);
         /// Nodes left out of the farthest shadow map outdoors. Takes effect with the next enableOutdoorMode().
         void setFarthestMapExcludedMask(unsigned int mask);
+        /// Objects with a smaller radius are left out of the farthest shadow map outdoors. Takes effect as above.
+        void setFarthestMapMinCasterRadius(float radius);
 
         void setupShaders(Shader::ShaderManager& shaderManager) const;
 
@@ -64,6 +66,7 @@ namespace SceneUtil
         unsigned int mOutdoorShadowCastingMask;
         unsigned int mIndoorShadowCastingMask;
         unsigned int mFarthestMapExcludedMask = 0;
+        float mFarthestMapMinCasterRadius = 0.f;
     };
 }
 

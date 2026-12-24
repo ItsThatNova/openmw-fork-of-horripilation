@@ -40,6 +40,8 @@ namespace Settings
         SettingValue<bool> mUseFrontFaceCulling{ mIndex, "Shadows", "use front face culling" };
         SettingValue<bool> mActorShadows{ mIndex, "Shadows", "actor shadows" };
         SettingValue<bool> mDistantActorShadows{ mIndex, "Shadows", "distant actor shadows" };
+        SettingValue<float> mDistantShadowMinimumSize{ mIndex, "Shadows", "distant shadow minimum size",
+            makeMaxSanitizerFloat(0) };
         SettingValue<bool> mPlayerShadows{ mIndex, "Shadows", "player shadows" };
         SettingValue<bool> mTerrainShadows{ mIndex, "Shadows", "terrain shadows" };
         SettingValue<bool> mObjectShadows{ mIndex, "Shadows", "object shadows" };
