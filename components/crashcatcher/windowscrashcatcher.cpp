@@ -1,4 +1,4 @@
-// Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md.
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "windowscrashcatcher.hpp"
 
 #include <cassert>
@@ -255,7 +255,7 @@ namespace Crash
         {
             std::string message = "OpenMW has encountered a fatal error.\nCrash dump saved to '"
                 + Misc::StringUtils::u8StringToString(getCrashDumpPath(*mShm).u8string())
-                + "'.\nPlease report this to https://github.com/ItsThatNova/openmw-moc-nova/issues !";
+                + "'.\nPlease report this to https://github.com/ItsThatNova/openmw-fork-of-horripilation/issues !";
             SDL_ShowSimpleMessageBox(0, "Fatal Error", message.c_str(), nullptr);
         }
         else if (monitorStatus == CrashSHM::Status::Dumping)

@@ -1,4 +1,4 @@
-// Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md.
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "windowscrashmonitor.hpp"
 
 #include <Psapi.h>
@@ -221,7 +221,7 @@ namespace Crash
                 TerminateProcess(mAppProcessHandle, 0xDEAD);
                 std::string message = "OpenMW has frozen.\nCrash dump saved to '"
                     + Misc::StringUtils::u8StringToString(getFreezeDumpPath(*mShm).u8string())
-                    + "'.\nPlease report this to https://github.com/ItsThatNova/openmw-moc-nova/issues !";
+                    + "'.\nPlease report this to https://github.com/ItsThatNova/openmw-fork-of-horripilation/issues !";
                 SDL_ShowSimpleMessageBox(0, "Fatal Error", message.c_str(), nullptr);
             }
         }

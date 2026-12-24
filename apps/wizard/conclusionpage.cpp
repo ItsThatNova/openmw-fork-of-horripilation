@@ -1,4 +1,4 @@
-// Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md.
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "conclusionpage.hpp"
 
 #include <QDebug>
@@ -46,7 +46,8 @@ void Wizard::ConclusionPage::initializePage()
         textLabel->setText(
             tr("<html><head/><body><p>The OpenMW Wizard failed to install Morrowind on your computer.</p>"
                "<p>Please report any bugs you might have encountered to our "
-               "<a href=\"https://github.com/ItsThatNova/openmw-moc-nova/issues\">bug tracker</a>.<br/>Make sure to include the "
+               "<a href=\"https://github.com/ItsThatNova/openmw-fork-of-horripilation/issues\">bug tracker</a>"
+               ".<br/>Make sure to include the "
                "installation log.</p><br/></body></html>"));
     }
 }

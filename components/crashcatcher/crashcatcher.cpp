@@ -1,4 +1,4 @@
-// Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md.
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include <algorithm>
 #include <cstring>
 #include <filesystem>
@@ -543,7 +543,7 @@ static void crash_catcher(int signum, siginfo_t* siginfo, void* /*context*/)
     usleep(100000);
 
     const std::string message = "OpenMW has encountered a fatal error.\nCrash log saved to '" + std::string(logfile)
-        + "'.\n Please report this to https://github.com/ItsThatNova/openmw-moc-nova/issues !";
+        + "'.\n Please report this to https://github.com/ItsThatNova/openmw-fork-of-horripilation/issues !";
     SDL_ShowSimpleMessageBox(0, "Fatal Error", message.c_str(), nullptr);
 
     exit(0);

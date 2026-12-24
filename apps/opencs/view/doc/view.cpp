@@ -1,4 +1,4 @@
-// Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md.
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "view.hpp"
 
 #include <QApplication>
@@ -822,7 +822,8 @@ void CSVDoc::View::infoAbout()
         "<tr><td>%4</td><td><a href=\"https://openmw.org\">https://openmw.org</a></td></tr>"
         "<tr><td>%5</td><td><a href=\"https://forum.openmw.org\">https://forum.openmw.org</a></td></tr>"
         "<tr><td>%6</td><td><a "
-        "href=\"https://github.com/ItsThatNova/openmw-moc-nova/issues\">https://github.com/ItsThatNova/openmw-moc-nova/issues</a></td></tr>"
+        "href=\"https://github.com/ItsThatNova/openmw-fork-of-horripilation/issues\">"
+        "https://github.com/ItsThatNova/openmw-fork-of-horripilation/issues</a></td></tr>"
         "<tr><td>%7</td><td><a href=\"https://web.libera.chat/#openmw\">ircs://irc.libera.chat/#openmw</a></td></tr>"
         "</table>"
         "</p>")
