@@ -26,7 +26,7 @@ What is different from OpenMW 0.52.0
 | **Occlusion culling** | Skips objects that are completely hidden behind terrain or buildings. Works outdoors only. | On |
 | **Hidden shadow skipping** | Skips the sun shadows of objects when the whole shadow is out of sight. Only matters if you play with shadows on, including terrain shadows. OpenMW has them off by default. | On |
 | **Smooth model loading** | Stores models on the graphics card in a different way (vertex buffers). With some graphics drivers, the original way causes stutter whenever new models appear. | On |
-| **Faster model drawing** | Lowers the processor time of drawing models (vertex array objects). Worth trying if your processor is what limits your frame rate, for example in busy towns. Only tested with AMD graphics cards so far. | Off |
+| **Faster model drawing** | Lowers the processor time of drawing models (vertex array objects). Worth trying if your processor is what limits your frame rate, for example in busy towns. Only tested with AMD graphics cards so far. [More about it](#should-you-turn-on-faster-model-drawing). | Off |
 | **Faster character animation** | Moves the bodies of characters and creatures with the processor's SIMD instructions. Helps most in crowds and on slower processors. | Always on |
 | **Shader cache** | Saves compiled shaders to disk, so they load faster the next time you play. Most graphics drivers already do this themselves, so try it only if the game still stutters after loading a save. | Off |
 | **Shadow Split Ratio** | A slider in the game's menu for how shadow detail is shared between near and far. | 0.5 (OpenMW's usual value) |
@@ -108,6 +108,30 @@ program cache = false
 If a section such as `[Camera]` is already in your file, add the lines to it instead of adding the section again.
 
 </details>
+
+Should you turn on Faster Model Drawing?
+----------------------------------------
+
+It is off by default because the safest choice for every PC matters more than the last bit of speed. Version moc-9 had it on for everyone, as part of Smooth Model Loading. It ran well on the AMD graphics card used for testing, but one player with an NVIDIA RTX 5070 dropped to 3 to 5 FPS in busy towns until they turned Smooth Model Loading off. Whether this part caused it is not known, and other graphics cards may react in the same way.
+
+**What to expect:** a little less work for the processor in every frame, most of all when many objects are in view. It does not change how the game should look, and it does not reduce stutter; Smooth Model Loading does that on its own. Measured outdoors on a walk of about two minutes through a modded Old Ebonheart:
+
+| Time per frame | Off (default) | On |
+|---|---|---|
+| Processor time to draw, typical | 6.6 ms | 5.4 ms |
+| Processor time to draw, slowest 1% of frames | 9.6 ms | 7.6 ms |
+| Graphics card, typical | 10.2 ms | 10.3 ms |
+| Frames longer than 33 ms | 0 | 0 |
+
+These are single walks on one Windows PC with an AMD graphics card, limited to 60 FPS by V-Sync. Both held 60 FPS, so there the saving was spare time rather than extra frames.
+
+**Try it if** your processor is what limits your FPS. That is likely if lowering the resolution barely raises the FPS.
+
+**Turn it off again if** the FPS drops, the game stutters more, or models flicker, look distorted or are missing. If that does not help, turn off Smooth Model Loading as well.
+
+If you try it with an NVIDIA or Intel graphics card, a short report on the [issues page](https://github.com/ItsThatNova/openmw-fork-of-horripilation/issues) is welcome, whether it went well or badly.
+
+Some stutter is normal the first time you play after installing a new version, with either setting, while the graphics driver prepares its shaders.
 
 Good to know
 ------------

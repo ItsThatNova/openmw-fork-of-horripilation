@@ -72,7 +72,8 @@ Changes apply the next time the game starts.
 - `[Models] use vertex array objects` lowers the processor time of drawing those models. It is off by
   default and has no effect with vertex buffers off. Turn it off again if the frame rate drops, or if
   models flicker, look distorted or go missing. In versions up to moc-9, *Smooth Model Loading* set this
-  too, so a `settings.cfg` where that option was turned off and on again still has it on.
+  too, so a `settings.cfg` where that option was turned off and on again still has it on. The README has
+  measurements and the reasons for the default.
 - `[Shaders] program cache` turns on the saved shader cache (see
   `docs/source/reference/modding/settings/shaders.rst`).
 

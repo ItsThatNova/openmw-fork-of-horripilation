@@ -162,5 +162,6 @@ Models Settings
    Not used for the sky, groundcover, merged objects, or skinned and morphed models.
    Worth trying when the processor limits the frame rate, for example in busy towns.
    Turn it off if the frame rate drops, or if models flicker, look distorted or are missing.
-   Only tested with AMD graphics cards.
+   Off by default because it has only been tested with AMD graphics cards, and a very low frame rate was reported
+   with an NVIDIA card while both this and "use vertex buffers" were on.
    Takes effect after a restart.
