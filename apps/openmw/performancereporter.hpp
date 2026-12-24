@@ -4,6 +4,7 @@
 
 #include <components/misc/performancereport.hpp>
 
+#include <array>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -45,9 +46,22 @@ namespace OMW
     private:
         using Clock = std::chrono::steady_clock;
 
+        struct FrameStart
+        {
+            double mTime = 0; // Seconds since the report was started
+            std::string_view mPlace;
+        };
+
+        // Graphics card times arrive a few frames late. OSG keeps the last 25 frames.
+        static constexpr unsigned int sFrameDelay = 8;
+
         void start();
         void stop();
         void addFrame(unsigned int frameNumber);
+        const FrameStart& getFrameStart(unsigned int frameNumber) const
+        {
+            return mFrameStarts[frameNumber % mFrameStarts.size()];
+        }
         Misc::PerformanceReport::Facts getFacts() const;
 
         osgViewer::Viewer& mViewer;
@@ -62,7 +76,7 @@ namespace OMW
         Clock::time_point mLastFacts;
         unsigned int mLastFrame = 0;
         unsigned int mNextFrame = 0;
-        double mEnd = 0;
+        std::array<FrameStart, sFrameDelay + 1> mFrameStarts;
     };
 }
 

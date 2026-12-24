@@ -1399,7 +1399,8 @@ void OMW::Engine::go()
 
         std::string_view place = "main menu";
         if (mStateManager->getState() == MWState::StateManager::State_Running)
-            place = mWorld->isCellExterior() || mWorld->isCellQuasiExterior() ? "outdoors" : "indoors";
+            place = mWindowManager->isGuiMode() ? "in a menu"
+                : mWorld->isCellExterior() || mWorld->isCellQuasiExterior() ? "outdoors" : "indoors";
         performanceReporter.update(Settings::general().mPerformanceReport, place);
 
         if (!frame(frameNumber, static_cast<float>(dt)))

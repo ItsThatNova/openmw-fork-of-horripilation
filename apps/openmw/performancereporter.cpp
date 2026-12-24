@@ -19,9 +19,6 @@ namespace OMW
 {
     namespace
     {
-        // Graphics card times arrive a few frames late. OSG keeps the last 25 frames.
-        constexpr unsigned int sFrameDelay = 8;
-
         constexpr std::array<std::pair<std::string_view, const char*>, 11> sGameParts{ {
             { "input", "input_time_taken" },
             { "sound", "sound_time_taken" },
@@ -33,7 +30,7 @@ namespace OMW
             { "world", "world_time_taken" },
             { "interface", "gui_time_taken" },
             { "scene update", "Update traversal time taken" },
-            { "focus", "focusobject_time_taken" },
+            { "crosshair target", "focusobject_time_taken" },
         } };
 
         std::array<std::pair<osg::Stats*, const char*>, 5> getSwitches(osgViewer::Viewer& viewer)
@@ -131,12 +128,13 @@ namespace OMW
 
         const Clock::time_point now = Clock::now();
         const unsigned int frame = mViewer.getFrameStamp()->getFrameNumber();
-        mEnd = std::chrono::duration<double>(now - mStart).count();
+        const double time = std::chrono::duration<double>(now - mStart).count();
+        mFrameStarts[frame % mFrameStarts.size()] = { time, place };
 
         // Loading screens draw frames of their own in between
         if (frame > mLastFrame + 1)
         {
-            mReport->addLoading(mEnd, std::chrono::duration<double>(now - mLastUpdate).count());
+            mReport->addLoading(time, std::chrono::duration<double>(now - mLastUpdate).count());
             mNextFrame = frame;
         }
         mLastFrame = frame;
@@ -147,7 +145,6 @@ namespace OMW
             mReport->setFacts(getFacts());
             mLastFacts = now;
         }
-        mReport->setPlace(place);
         for (; mNextFrame + sFrameDelay <= frame; ++mNextFrame)
             addFrame(mNextFrame);
     }
@@ -162,7 +159,7 @@ namespace OMW
             return;
 
         Misc::PerformanceFrame frame;
-        frame.mEnd = mEnd;
+        frame.mEnd = getFrameStart(frameNumber + 1).mTime;
         frame.mDuration = *duration;
         frame.mCull = getMilliseconds(cameraStats, frameNumber, "Cull traversal time taken");
         frame.mDraw = getMilliseconds(cameraStats, frameNumber, "Draw traversal time taken");
@@ -176,6 +173,7 @@ namespace OMW
             frame.mGame = frame.mGame.value_or(0) + *value;
             frame.mParts.emplace_back(name, *value);
         }
+        mReport->setPlace(getFrameStart(frameNumber).mPlace);
         mReport->addFrame(std::move(frame));
     }
 
@@ -220,7 +218,7 @@ namespace OMW
             std::format("{}, {}, {}, {}, {}", onOff(shadows.mActorShadows), onOff(shadows.mPlayerShadows),
                 onOff(shadows.mObjectShadows), onOff(shadows.mTerrainShadows), onOff(shadows.mEnableIndoorShadows)));
         facts.emplace_back("Shadow maps",
-            std::format("{} of {}", shadows.mNumberOfShadowMaps.get(), shadows.mShadowMapResolution.get()));
+            std::format("{}, {} pixels wide", shadows.mNumberOfShadowMaps.get(), shadows.mShadowMapResolution.get()));
         facts.emplace_back("Shadow distance", std::format("{:.0f}", shadows.mMaximumShadowMapDistance.get()));
         facts.emplace_back("Clustered lighting", onOff(shaders.mClusteredLighting));
         facts.emplace_back("Per pixel lighting", onOff(shaders.mForcePerPixelLighting));
