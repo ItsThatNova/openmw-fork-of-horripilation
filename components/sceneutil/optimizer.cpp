@@ -1437,6 +1437,10 @@ bool Optimizer::MergeGeometryVisitor::mergeGroup(osg::Group& group)
                     for (auto it = ditr; it != duplicateList.end(); ++it)
                         addArraysSizes(*lhs, **it, sizes);
 
+                    // Merged geometry is drawn without the vertex array object of the model it was cloned from
+                    if (ditr != duplicateList.end())
+                        SceneUtil::disableVertexArrayObject(*lhs);
+
                     group.addChild(lhs.get());
                     for(;
                         ditr != duplicateList.end();
@@ -1660,8 +1664,6 @@ bool Optimizer::MergeGeometryVisitor::mergeGroup(osg::Group& group)
                     // prefer to use vbo for merged geometries as vbo uses less memory than display lists.
                     geom->setUseVertexBufferObjects(true);
                     geom->setUseDisplayList(false);
-                    // Not inherited from the model it was cloned from
-                    SceneUtil::disableVertexArrayObject(*geom);
                 }
                 if (_alphaBlendingActive && _mergeAlphaBlending && !geom->getStateSet())
                 {

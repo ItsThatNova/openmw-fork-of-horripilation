@@ -1,4 +1,4 @@
-<!-- Modified by ItsThatNova, 2026-12-22. See FORK-NOTES.md. -->
+<!-- Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md. -->
 
 OpenMW: Fork of Horripilation Edition
 =====================================
@@ -25,7 +25,7 @@ What is different from OpenMW 0.52.0
 |---|---|---|
 | **Occlusion culling** | Skips objects that are completely hidden behind terrain or buildings. Works outdoors only. | On |
 | **Hidden shadow skipping** | Skips the sun shadows of objects when the whole shadow is out of sight. Only matters if you play with shadows on, including terrain shadows. OpenMW has them off by default. | On |
-| **Smooth model loading** | Stores models on the graphics card in a different way (vertex buffers and vertex array objects). With some graphics drivers, the original way causes stutter whenever new models appear. | On |
+| **Smooth model loading** | Stores models on the graphics card in a different way (vertex buffers, and vertex array objects except with NVIDIA's driver). With some graphics drivers, the original way causes stutter whenever new models appear. | On |
 | **Faster character animation** | Moves the bodies of characters and creatures with the processor's SIMD instructions. Helps most in crowds and on slower processors. | Always on |
 | **Shader cache** | Saves compiled shaders to disk, so they load faster the next time you play. Most graphics drivers already do this themselves, so try it only if the game still stutters after loading a save. | Off |
 | **Shadow Split Ratio** | A slider in the game's menu for how shadow detail is shared between near and far. | 0.5 (OpenMW's usual value) |

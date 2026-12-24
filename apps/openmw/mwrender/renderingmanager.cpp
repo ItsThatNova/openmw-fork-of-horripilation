@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <sstream>
+#include <string_view>
 
 #include <osg/ClipControl>
 #include <osg/ComputeBoundsVisitor>
@@ -257,13 +258,19 @@ namespace MWRender
 
         resourceSystem->getSceneManager()->setParticleSystemMask(MWRender::Mask_ParticleSystem);
         // A very low frame rate was reported with NVIDIA's driver, which went away with both of these settings off.
-        // Vertex array objects are the likelier cause, and only save some processor time.
+        // Vertex array objects may be the cause, and only save some processor time, so they are left out there.
         const bool useVertexArrayObjects = Settings::models().mUseVertexArrayObjects && !SceneUtil::isNvidiaDriver();
         resourceSystem->getSceneManager()->setUseVertexBuffers(
             Settings::models().mUseVertexBuffers, useVertexArrayObjects);
         if (Settings::models().mUseVertexBuffers)
-            Log(Debug::Info) << "Models use vertex buffers instead of display lists"
-                             << (useVertexArrayObjects ? ", with vertex array objects" : "");
+        {
+            std::string_view arrays;
+            if (useVertexArrayObjects)
+                arrays = ", with vertex array objects";
+            else if (Settings::models().mUseVertexArrayObjects)
+                arrays = ", without vertex array objects because of NVIDIA's driver";
+            Log(Debug::Info) << "Models use vertex buffers instead of display lists" << arrays;
+        }
         resourceSystem->getSceneManager()->setAutoUseNormalMaps(Settings::shaders().mAutoUseObjectNormalMaps);
         resourceSystem->getSceneManager()->setNormalMapPattern(Settings::shaders().mNormalMapPattern);
         resourceSystem->getSceneManager()->setNormalHeightMapPattern(Settings::shaders().mNormalHeightMapPattern);
