@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md. -->
+<!-- Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md. -->
 
 <MyGUI type="Layout">
     <!-- The entire screen -->
-    <Widget type="Widget" layer="MainMenu" position="0 0 300 300" name="_Main">
-        <Widget type="EditBox" skin="MW_TextBoxEdit" position="0 220 360 80" align="Bottom Right" name="VersionText">
+    <Widget type="Widget" layer="MainMenu" position="0 0 400 300" name="_Main">
+        <Widget type="EditBox" skin="MW_TextBoxEdit" position="20 220 360 80" align="Bottom Right" name="VersionText">
             <Property key="TextAlign" value="Right"/>
             <Property key="TextShadow" value="true"/>
             <Property key="TextShadowColour" value="0 0 0"/>
