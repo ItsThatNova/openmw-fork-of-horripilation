@@ -101,7 +101,10 @@ Shadows Settings
 
    Draw NPCs and creatures into the farthest shadow map outdoors.
    Turning this off removes their shadows in the distance and may improve performance in crowded places.
-   It has no effect with a single shadow map.
+   Where the shadows stop is not a fixed distance. It depends on the view, the split settings,
+   the maximum shadow map distance and the number of shadow maps.
+   A high split ratio or a low maximum distance brings it close to the camera.
+   It has no effect without actor shadows or with a single shadow map.
 
 .. omw-setting::
    :title: player shadows
