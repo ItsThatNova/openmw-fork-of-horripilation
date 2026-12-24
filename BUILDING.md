@@ -98,7 +98,7 @@ Running the tests
 
 Optional, and only useful when changing the code. OpenMW comes with a suite of automated tests for
 the code its programs share: loading game data and settings, Lua scripting, pathfinding and more.
-This fork adds tests for character skinning to it. They use
+This fork adds tests for character skinning and the performance report to it. They use
 [GoogleTest](https://github.com/google/googletest) and need no Morrowind files.
 
 After steps 1 and 2, in Git Bash from the source folder:
@@ -116,7 +116,7 @@ failed. To run only the skinning tests, add `--gtest_filter='SkinningTest.*'`.
 The tests do not check how the game looks or how fast it runs, and occlusion culling, shadow culling
 and the shader cache have no tests of their own. Those need checking in the game.
 
-Last full run: all 1,629 tests passed on 22 December 2026, on Windows x64 (commit `ad1aecd67b`).
+Last full run: all 1,653 tests passed on 24 December 2026, on Windows x64 (commit `3c2eea8b94`).
 
 How the published builds were made
 ----------------------------------

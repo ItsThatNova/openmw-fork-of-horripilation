@@ -15,8 +15,8 @@ saying who modified it and the date of the latest change. When a file is changed
 needs updating. `git log openmw-0.52.0.. -- <file>` shows a file's full history.
 
 The translation files are the exception: the build rewrites them and drops comments, so their notice is
-here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, fr, pl, ru, sv) on
-2026-12-16, and `files/lang/wizard_*.ts` (the same seven languages) on 2026-12-17.
+here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, fr, pl, ru, sv) and
+`files/lang/wizard_*.ts` (the same seven languages), both on 2026-12-23.
 
 | Commit | Author | Date | Change |
 |---|---|---|---|
