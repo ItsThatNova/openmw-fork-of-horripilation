@@ -12,7 +12,7 @@ namespace Misc
         constexpr std::string_view sHeader
             = "Performance report\n"
               "\n"
-              "This file stays on this PC unless you share it. It has no user name, folder paths, mod names, saves or\n"
+              "The game never sends this file anywhere. It has no user name, folder paths, mod names, saves or\n"
               "character details.\n"
               "\n"
               "Times are in milliseconds, as typical / slowest 1% of the frames.\n"
@@ -23,6 +23,7 @@ namespace Misc
               "  GPU    the graphics card's own work\n"
               "  Lua    Lua scripts of the game and of mods, usually at the same time as cull\n"
               "A hitch is a frame that took much longer than usual. Its cause can be in the frame before it.\n"
+              "Loading screens, saving, videos and message boxes are listed as pauses.\n"
               "\n";
 
         constexpr double sMinHitch = 33;
@@ -124,10 +125,10 @@ namespace Misc
             writeSummary();
     }
 
-    void PerformanceReport::addLoading(double end, double seconds)
+    void PerformanceReport::addPause(double end, double seconds)
     {
         writeSummary();
-        write(std::format("{:.1f} s: loading for {:.1f} s\n", end, seconds));
+        write(std::format("{:.1f} s: pause of {:.1f} s\n", end, seconds));
     }
 
     void PerformanceReport::writeSummary()
@@ -179,5 +180,10 @@ namespace Misc
         std::string result(text.substr(0, maxLength));
         std::replace_if(result.begin(), result.end(), [](char c) { return c < ' ' || c > '~'; }, '?');
         return result;
+    }
+
+    std::string getGraphicsCardName(std::string_view renderer)
+    {
+        return sanitizeDriverText(renderer.substr(0, renderer.find(" (")));
     }
 }

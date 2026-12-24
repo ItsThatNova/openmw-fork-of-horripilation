@@ -976,7 +976,7 @@ void OMW::Engine::createWindow()
     PerformanceReporter::prepare(*mViewer);
     mViewer->realize();
     mGlMaxTextureImageUnits = identifyOp->getMaxTextureImageUnits();
-    mGlRenderer = Misc::sanitizeDriverText(identifyOp->getRenderer());
+    mGlRenderer = Misc::getGraphicsCardName(identifyOp->getRenderer());
     mGlVersion = Misc::sanitizeDriverText(identifyOp->getVersion());
 
     mViewer->getEventQueue()->getCurrentEventState()->setWindowRectangle(
@@ -1398,9 +1398,11 @@ void OMW::Engine::go()
         const unsigned frameNumber = mViewer->getFrameStamp()->getFrameNumber();
 
         std::string_view place = "main menu";
-        if (mStateManager->getState() == MWState::StateManager::State_Running)
+        if (mStateManager->getState() != MWState::StateManager::State_NoGame)
             place = mWindowManager->isGuiMode() ? "in a menu"
                 : mWorld->isCellExterior() || mWorld->isCellQuasiExterior() ? "outdoors" : "indoors";
+        if (!mWindowManager->isWindowVisible())
+            place = "minimized";
         performanceReporter.update(Settings::general().mPerformanceReport, place);
 
         if (!frame(frameNumber, static_cast<float>(dt)))

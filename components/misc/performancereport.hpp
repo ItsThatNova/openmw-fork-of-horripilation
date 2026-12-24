@@ -27,6 +27,7 @@ namespace Misc
 
     /// Writes a short, readable summary of frame times. Players may post it in public, so it must never contain
     /// anything personal: pass it only values picked one by one, never paths, file names or names from game data.
+    /// Names are kept as views, so they have to be literals.
     class PerformanceReport
     {
     public:
@@ -44,7 +45,8 @@ namespace Misc
         void setPlace(std::string_view place);
 
         void addFrame(PerformanceFrame frame);
-        void addLoading(double end, double seconds);
+        /// Time without frames of the main loop, such as a loading screen.
+        void addPause(double end, double seconds);
 
         /// Summarizes the frames since the last summary. Done by itself every sSummarySeconds.
         void writeSummary();
@@ -62,6 +64,10 @@ namespace Misc
 
     /// Printable ASCII only and of limited length, for text that comes from a graphics driver.
     std::string sanitizeDriverText(std::string_view text);
+
+    /// The OpenGL renderer without the details in brackets. On Linux these can include the name of the kernel, which
+    /// may be a custom one.
+    std::string getGraphicsCardName(std::string_view renderer);
 }
 
 #endif

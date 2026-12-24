@@ -113,6 +113,8 @@ General
    :location: :bdg-info:`In Game > Options > Preferences`
 
    Write a summary of the frame times every ten seconds to "performance-report.txt", in the same folder as openmw.log.
-   It also lists the longest hitches, the graphics card and driver, and the settings that affect performance.
-   It has no user name, folder paths, mod names, saves or character details, and is never sent anywhere.
+   It also has the longest hitches, pauses such as loading, whether the player was indoors, outdoors or in a menu,
+   the version of the game, the graphics card and driver, the number of processor threads and content files, and the
+   settings that affect performance.
+   It has no user name, folder paths, mod names, saves or character details, and the game never sends it anywhere.
    Takes effect immediately. Each start of the game with this on replaces the previous file.

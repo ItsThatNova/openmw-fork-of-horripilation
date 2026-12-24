@@ -70,8 +70,8 @@ namespace OMW
 
     PerformanceReporter::~PerformanceReporter()
     {
-        if (mReport.has_value())
-            mReport->writeSummary();
+        if (mEnabled)
+            stop();
     }
 
     void PerformanceReporter::start()
@@ -101,7 +101,10 @@ namespace OMW
     void PerformanceReporter::stop()
     {
         if (mReport.has_value())
+        {
+            addFramesBefore(mLastFrame);
             mReport->writeSummary();
+        }
         std::size_t i = 0;
         for (const auto& [stats, name] : getSwitches(mViewer))
             stats->collectStats(name, mPreviousSwitches[i++]);
@@ -122,21 +125,29 @@ namespace OMW
             return;
 
         // Every time, because closing the F3 display switches them off
+        std::size_t i = 0;
         for (const auto& [stats, name] : getSwitches(mViewer))
+        {
             if (!stats->collectStats(name))
+            {
                 stats->collectStats(name, true);
+                mPreviousSwitches[i] = false;
+            }
+            ++i;
+        }
 
         const Clock::time_point now = Clock::now();
         const unsigned int frame = mViewer.getFrameStamp()->getFrameNumber();
         const double time = std::chrono::duration<double>(now - mStart).count();
-        mFrameStarts[frame % mFrameStarts.size()] = { time, place };
 
-        // Loading screens draw frames of their own in between
+        // Loading screens and the like draw frames of their own in between
         if (frame > mLastFrame + 1)
         {
-            mReport->addLoading(time, std::chrono::duration<double>(now - mLastUpdate).count());
+            addFramesBefore(mLastFrame);
+            mReport->addPause(time, std::chrono::duration<double>(now - mLastUpdate).count());
             mNextFrame = frame;
         }
+        mFrameStarts[frame % mFrameStarts.size()] = { time, place };
         mLastFrame = frame;
         mLastUpdate = now;
 
@@ -145,7 +156,13 @@ namespace OMW
             mReport->setFacts(getFacts());
             mLastFacts = now;
         }
-        for (; mNextFrame + sFrameDelay <= frame; ++mNextFrame)
+        if (frame >= sFrameDelay)
+            addFramesBefore(frame - sFrameDelay + 1);
+    }
+
+    void PerformanceReporter::addFramesBefore(unsigned int frameNumber)
+    {
+        for (; mNextFrame < frameNumber; ++mNextFrame)
             addFrame(mNextFrame);
     }
 

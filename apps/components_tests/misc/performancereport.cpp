@@ -95,11 +95,11 @@ namespace
         addFrames(10, 20);
         mReport.setPlace("indoors");
         addFrames(10, 40);
-        mReport.addLoading(3, 1.5);
+        mReport.addPause(3, 1.5);
         EXPECT_EQ(mStream.str(),
             "0.2 s, outdoors: 50 FPS, frame 20.0 / 20.0\n"
             "0.6 s, indoors: 25 FPS, frame 40.0 / 40.0\n"
-            "3.0 s: loading for 1.5 s\n");
+            "3.0 s: pause of 1.5 s\n");
     }
 
     TEST_F(PerformanceReportTest, shouldWriteOnlyChangedFacts)
@@ -113,9 +113,16 @@ namespace
     TEST_F(PerformanceReportTest, shouldStopAtSizeLimit)
     {
         for (int i = 0; i < 100000; ++i)
-            mReport.addLoading(i, 1);
+            mReport.addPause(i, 1);
         EXPECT_LT(mStream.str().size(), PerformanceReport::sMaxSize + 200);
         EXPECT_THAT(mStream.str(), EndsWith("ends here.\n"));
+    }
+
+    TEST(GetGraphicsCardNameTest, shouldLeaveOutDetailsInBrackets)
+    {
+        EXPECT_EQ(Misc::getGraphicsCardName("AMD Radeon RX 6800 (radeonsi, navi21, DRM 3.57, 6.8.0-jane-pc)"),
+            "AMD Radeon RX 6800");
+        EXPECT_EQ(Misc::getGraphicsCardName("Intel(R) UHD Graphics 630"), "Intel(R) UHD Graphics 630");
     }
 
     TEST(SanitizeDriverTextTest, shouldKeepPrintableAsciiAndLimitLength)

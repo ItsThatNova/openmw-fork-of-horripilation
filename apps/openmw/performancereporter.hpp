@@ -6,11 +6,13 @@
 
 #include <array>
 #include <chrono>
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace osgViewer
 {
@@ -58,6 +60,7 @@ namespace OMW
         void start();
         void stop();
         void addFrame(unsigned int frameNumber);
+        void addFramesBefore(unsigned int frameNumber);
         const FrameStart& getFrameStart(unsigned int frameNumber) const
         {
             return mFrameStarts[frameNumber % mFrameStarts.size()];

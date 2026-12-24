@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "stats.hpp"
 
 #include <algorithm>
@@ -294,6 +295,7 @@ namespace Resource
     {
         osgViewer::ViewerBase* viewer = nullptr;
 
+        const int previousStatsType = _statsType;
         bool handled = StatsHandler::handle(ea, aa);
         if (_initialized && !mInitFonts)
             setUpFonts();
@@ -304,8 +306,10 @@ namespace Resource
 
         if (viewer != nullptr)
         {
-            // Add/remove openmw stats to the osd as necessary
-            viewer->getViewerStats()->collectStats("engine", _statsType >= StatsHandler::StatsType::VIEWER_STATS);
+            // Add/remove openmw stats to the osd as necessary. Only on a change, because the performance report
+            // collects them too and this is called in the middle of every frame.
+            if (_statsType != previousStatsType)
+                viewer->getViewerStats()->collectStats("engine", _statsType >= StatsHandler::StatsType::VIEWER_STATS);
 
             if (mOfflineCollect)
                 collectStatistics(*viewer);
