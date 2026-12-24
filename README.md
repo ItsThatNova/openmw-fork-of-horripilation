@@ -25,7 +25,8 @@ What is different from OpenMW 0.52.0
 |---|---|---|
 | **Occlusion culling** | Skips objects that are completely hidden behind terrain or buildings. Works outdoors only. | On |
 | **Hidden shadow skipping** | Skips the sun shadows of objects when the whole shadow is out of sight. Only matters if you play with shadows on, including terrain shadows. OpenMW has them off by default. | On |
-| **Smooth model loading** | Stores models on the graphics card in a different way (vertex buffers, and vertex array objects except with NVIDIA's driver). With some graphics drivers, the original way causes stutter whenever new models appear. | On |
+| **Smooth model loading** | Stores models on the graphics card in a different way (vertex buffers). With some graphics drivers, the original way causes stutter whenever new models appear. | On |
+| **Faster model drawing** | Lowers the processor time of drawing models (vertex array objects). Worth trying if your processor is what limits your frame rate, for example in busy towns. Only tested with AMD graphics cards so far. | Off |
 | **Faster character animation** | Moves the bodies of characters and creatures with the processor's SIMD instructions. Helps most in crowds and on slower processors. | Always on |
 | **Shader cache** | Saves compiled shaders to disk, so they load faster the next time you play. Most graphics drivers already do this themselves, so try it only if the game still stutters after loading a save. | Off |
 | **Shadow Split Ratio** | A slider in the game's menu for how shadow detail is shared between near and far. | 0.5 (OpenMW's usual value) |
@@ -69,7 +70,7 @@ If something looks wrong or runs badly, try this:
 |---|---|
 | Objects disappear when you should see them | Occlusion Culling |
 | Shadows are missing or cut off | Skip Hidden Shadows |
-| Models flicker or are missing, or the game runs worse | Smooth Model Loading |
+| Models flicker, look distorted or are missing, or the game runs worse | Faster Model Drawing if you turned it on, then Smooth Model Loading |
 | The game takes long to start, especially with many mods | Buildings Hide Objects Behind Them |
 
 To draw everything the way regular OpenMW does, turn off **Occlusion Culling**, **Smooth Model Loading** and **Shader Cache**.
@@ -94,9 +95,10 @@ occlusion culling planes = true
 occlusion culling shadow casters = true
 
 [Models]
-# Smooth Model Loading changes both of these
+# Smooth Model Loading
 use vertex buffers = true
-use vertex array objects = true
+# Faster Model Drawing
+use vertex array objects = false
 
 [Shaders]
 # Shader Cache
@@ -110,7 +112,7 @@ If a section such as `[Camera]` is already in your file, add the lines to it ins
 Good to know
 ------------
 
-* **Tested on:** Windows with an AMD graphics card. NVIDIA and Intel graphics cards, Linux and macOS are untested.
+* **Tested on:** Windows with an AMD graphics card. Not tested by the developer on NVIDIA or Intel graphics cards, Linux or macOS. One player with an NVIDIA card had very low FPS in version moc-9 until they turned off **Smooth Model Loading**, so try that if the game runs badly.
 * **Automated tests:** the code is checked with OpenMW's own test suite, plus added tests for character skinning. These cover the engine's inner workings, not how the game looks or performs. See [BUILDING.md](BUILDING.md#running-the-tests).
 * **ARM processors**, such as Apple Silicon, cannot use occlusion culling or hidden shadow skipping. The game is meant to run without them there.
 * Very rarely, an object seen only through a very narrow gap can disappear.

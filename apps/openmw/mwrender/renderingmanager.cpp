@@ -1,11 +1,10 @@
-// Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
+// Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-16. See FORK-NOTES.md.
 #include "renderingmanager.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <sstream>
-#include <string_view>
 
 #include <osg/ClipControl>
 #include <osg/ComputeBoundsVisitor>
@@ -38,7 +37,6 @@
 
 #include <components/sceneutil/cullsafeboundsvisitor.hpp>
 #include <components/sceneutil/depth.hpp>
-#include <components/sceneutil/glextensions.hpp>
 #include <components/sceneutil/lightmanager.hpp>
 #include <components/sceneutil/material.hpp>
 #include <components/sceneutil/occlusionculling.hpp>
@@ -257,20 +255,11 @@ namespace MWRender
         bool reverseZ = SceneUtil::AutoDepth::isReversed();
 
         resourceSystem->getSceneManager()->setParticleSystemMask(MWRender::Mask_ParticleSystem);
-        // A very low frame rate was reported with NVIDIA's driver, which went away with both of these settings off.
-        // Vertex array objects may be the cause, and only save some processor time, so they are left out there.
-        const bool useVertexArrayObjects = Settings::models().mUseVertexArrayObjects && !SceneUtil::isNvidiaDriver();
         resourceSystem->getSceneManager()->setUseVertexBuffers(
-            Settings::models().mUseVertexBuffers, useVertexArrayObjects);
+            Settings::models().mUseVertexBuffers, Settings::models().mUseVertexArrayObjects);
         if (Settings::models().mUseVertexBuffers)
-        {
-            std::string_view arrays;
-            if (useVertexArrayObjects)
-                arrays = ", with vertex array objects";
-            else if (Settings::models().mUseVertexArrayObjects)
-                arrays = ", without vertex array objects because of NVIDIA's driver";
-            Log(Debug::Info) << "Models use vertex buffers instead of display lists" << arrays;
-        }
+            Log(Debug::Info) << "Models use vertex buffers instead of display lists"
+                             << (Settings::models().mUseVertexArrayObjects ? ", with vertex array objects" : "");
         resourceSystem->getSceneManager()->setAutoUseNormalMaps(Settings::shaders().mAutoUseObjectNormalMaps);
         resourceSystem->getSceneManager()->setNormalMapPattern(Settings::shaders().mNormalMapPattern);
         resourceSystem->getSceneManager()->setNormalHeightMapPattern(Settings::shaders().mNormalHeightMapPattern);

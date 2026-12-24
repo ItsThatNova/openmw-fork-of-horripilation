@@ -1,4 +1,4 @@
-// Modified by ItsThatNova, 2026-12-16. See FORK-NOTES.md.
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "settingspage.hpp"
 
 #include <array>
@@ -298,7 +298,10 @@ bool Launcher::SettingsPage::loadSettings()
         slotOcclusionCullingToggled(occlusionCullingCheckBox->isChecked());
         loadSettingBool(Settings::camera().mOcclusionCullingPlanes, *occlusionCullingPlanesCheckBox);
         loadSettingBool(Settings::camera().mOcclusionCullingShadowCasters, *occlusionCullingShadowCastersCheckBox);
+        connect(vertexBuffersCheckBox, &QCheckBox::toggled, vertexArrayObjectsCheckBox, &QWidget::setEnabled);
         loadSettingBool(Settings::models().mUseVertexBuffers, *vertexBuffersCheckBox);
+        vertexArrayObjectsCheckBox->setEnabled(vertexBuffersCheckBox->isChecked());
+        loadSettingBool(Settings::models().mUseVertexArrayObjects, *vertexArrayObjectsCheckBox);
         loadSettingBool(Settings::shaders().mProgramCache, *programCacheCheckBox);
     }
 
@@ -545,14 +548,8 @@ void Launcher::SettingsPage::saveSettings()
         saveSettingBool(*occlusionCullingPlanesCheckBox, Settings::camera().mOcclusionCullingPlanes);
         saveSettingBool(*occlusionCullingShadowCastersCheckBox, Settings::camera().mOcclusionCullingShadowCasters);
         saveSettingBool(*programCacheCheckBox, Settings::shaders().mProgramCache);
-
-        // One checkbox for both settings. Leave them alone unless it was changed, to keep a manual combination.
-        const bool wantVertexBuffers = vertexBuffersCheckBox->checkState() == Qt::Checked;
-        if (wantVertexBuffers != Settings::models().mUseVertexBuffers)
-        {
-            Settings::models().mUseVertexBuffers.set(wantVertexBuffers);
-            Settings::models().mUseVertexArrayObjects.set(wantVertexBuffers);
-        }
+        saveSettingBool(*vertexBuffersCheckBox, Settings::models().mUseVertexBuffers);
+        saveSettingBool(*vertexArrayObjectsCheckBox, Settings::models().mUseVertexArrayObjects);
     }
 
     // Audio

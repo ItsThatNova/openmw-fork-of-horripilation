@@ -40,21 +40,20 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | Add skinning tests and store its time with the right frame | ItsThatNova | 2026-12 | Tests in `apps/components_tests/sceneutil/skinning.cpp`; frames with a loading screen listed the skinning time under another frame number; no change to how the game runs |
 | Keep the selected shader in the post-processing menu | ItsThatNova | 2026-12 | A shader that a script switches on or off stays selected, and the settings shown are always the ones in use, also when the search text hides the shader |
 | Give post-processing the normals of blended objects | ItsThatNova | 2026-12 | Solid-looking objects that use transparency blending had their own depth but the normals of what was behind them, so shapes behind them could show through in ambient occlusion and bounce light. Uses vertex normals. With antialiasing on, these objects are drawn once more for this. Not covered: parts less than half solid, blended objects that are not depth sorted, blended first-person parts and, with antialiasing on, objects seen through fainter blended ones |
-| Leave out vertex array objects with NVIDIA's driver | ItsThatNova | 2026-12 | After a report of a very low frame rate with *Smooth Model Loading* on. Models still use vertex buffers there |
+| Turn vertex array objects off by default and give them their own launcher option | ItsThatNova | 2026-12 | *Faster Model Drawing*. After a report of a very low frame rate with an NVIDIA card while *Smooth Model Loading* was on, which then controlled both settings |
 | Draw merged objects without vertex array objects | ItsThatNova | 2026-12 | Paged objects that are merged into one use vertex buffers only, as they usually do in OpenMW |
 
-Occlusion culling, shadow caster culling, vertex buffers and vertex array objects are **on by
-default**. To get stock behaviour back, set `occlusion culling = false` under `[Camera]` and
-`use vertex buffers = false` under `[Models]` in `settings.cfg`. The shader program cache is off by
-default.
+Occlusion culling, shadow caster culling and vertex buffers are **on by default**. To get stock
+behaviour back, set `occlusion culling = false` under `[Camera]` and `use vertex buffers = false` under
+`[Models]` in `settings.cfg`. Vertex array objects and the shader program cache are off by default.
 Shadow caster culling only does anything when shadows and terrain shadows are on, which stock
 OpenMW leaves off.
 
 ### Settings
 
 The main switches are in the OpenMW Launcher under Settings > Visuals > Performance. *Smooth Model
-Loading* there turns vertex buffers and vertex array objects on or off together. Changes apply the next
-time the game starts.
+Loading* there controls vertex buffers, and *Faster Model Drawing* controls vertex array objects.
+Changes apply the next time the game starts.
 
 - `[Camera] occlusion culling` turns occlusion culling on or off. The other `occlusion ...` settings
   default to the tested combination (terrain, mesh planes, early planes, supplemental meshes,
@@ -70,8 +69,10 @@ time the game starts.
 - `[Camera] occlusion culling diagnostics` logs statistics and timings every few seconds.
 - `[Models] use vertex buffers` keeps model geometry in vertex buffers instead of display lists. On the
   tested AMD driver, building display lists caused hitches whenever new models came into range.
-- `[Models] use vertex array objects` lowers the processor time of drawing those models. It has no
-  effect with vertex buffers off or with NVIDIA's driver. If models flicker, look distorted or go missing, turn this off first.
+- `[Models] use vertex array objects` lowers the processor time of drawing those models. It is off by
+  default and has no effect with vertex buffers off. Turn it off again if the frame rate drops, or if
+  models flicker, look distorted or go missing. In versions up to moc-9, *Smooth Model Loading* set this
+  too, so a `settings.cfg` where that option was turned off and on again still has it on.
 - `[Shaders] program cache` turns on the saved shader cache (see
   `docs/source/reference/modding/settings/shaders.rst`).
 
@@ -92,9 +93,9 @@ Three existing OpenMW settings also have controls in the game's own menu (Option
   very low shadow map resolution, or replacement shaders that blur shadows widely. Turn off
   `occlusion culling shadow casters` if you see that.
 - Vertex buffers and vertex array objects have only been tested on an AMD graphics card under Windows.
-  With NVIDIA's driver, vertex array objects are never used, because a user reported a very low frame
-  rate that went away with *Smooth Model Loading* off. Whether vertex buffers alone run well there is
-  not known. If the game runs slowly, turn *Smooth Model Loading* off.
+  With an NVIDIA card, a user reported a very low frame rate with both on, which went away with both
+  off. Which of the two caused it is not known. If the game runs slowly, turn *Faster Model Drawing* off
+  first, then *Smooth Model Loading*.
 - On Linux and macOS, do not run two copies of the game at once with the shader program cache on: each
   can delete the other's saved programs.
 

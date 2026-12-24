@@ -1446,11 +1446,19 @@ Logi i ustawienia zmienione za pomocą programu uruchamiającego i w grze zostan
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Keep models in vertex buffers instead of display lists, and use vertex array objects to draw them. This avoids stutter with some graphics drivers when new models appear. Try turning this off if models flicker or are missing, or if the game runs worse.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Keep models in vertex buffers instead of display lists. This avoids stutter with some graphics drivers when new models appear. Try turning this off if models flicker or are missing, or if the game runs worse.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Smooth Model Loading</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Use vertex array objects to lower the processor time of drawing models. Only tested with AMD graphics cards so far.&lt;/p&gt;&lt;p&gt;Worth trying if your processor is what limits your frame rate, for example in busy towns. That is likely if lowering the resolution barely raises the frame rate.&lt;/p&gt;&lt;p&gt;Turn this off if the frame rate drops, the game stutters more, or models flicker, look distorted or are missing.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Faster Model Drawing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

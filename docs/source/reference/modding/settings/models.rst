@@ -154,11 +154,13 @@ Models Settings
    :title: use vertex array objects
    :type: boolean
    :range: true, false
-   :default: true
+   :default: false
    :location: :bdg-success:`Launcher > Settings > Visuals > Performance`
 
    Also give the geometry of models a vertex array object each, which can lower the processor time of drawing.
    Has no effect unless "use vertex buffers" is on.
    Not used for the sky, groundcover, merged objects, or skinned and morphed models.
-   Has no effect with NVIDIA's driver.
+   Worth trying when the processor limits the frame rate, for example in busy towns.
+   Turn it off if the frame rate drops, or if models flicker, look distorted or are missing.
+   Only tested with AMD graphics cards.
    Takes effect after a restart.
