@@ -11,6 +11,11 @@ namespace Version
         return "@OPENMW_VERSION@";
     }
 
+    std::string_view getForkVersion()
+    {
+        return "10";
+    }
+
     std::string_view getCommitHash()
     {
         return "@OPENMW_VERSION_COMMITHASH@";
@@ -33,9 +38,11 @@ namespace Version
 
     std::string getOpenmwVersionDescription()
     {
-        std::string str = "OpenMW version ";
+        std::string str = "OpenMW FoH Edition ";
+        str += getForkVersion();
+        str += "\nBased on OpenMW ";
         str += getVersion();
-        str += "\nFork of Horripilation Edition (unofficial)";
+        str += " (unofficial)";
         if (!getCommitHash().empty())
         {
             str += "\nRevision: ";

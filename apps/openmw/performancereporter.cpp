@@ -211,8 +211,9 @@ namespace OMW
         const int windowMode = static_cast<int>(video.mWindowMode.get());
 
         Misc::PerformanceReport::Facts facts;
-        facts.emplace_back(
-            "Version", std::format("{} {}", Version::getVersion(), Version::getCommitHash().substr(0, 10)));
+        facts.emplace_back("Version",
+            std::format("FoH Edition {}, OpenMW {}, {}", Version::getForkVersion(), Version::getVersion(),
+                Version::getCommitHash().substr(0, 10)));
         facts.emplace_back("Graphics card", mSystem.mRenderer);
         facts.emplace_back("Graphics driver", mSystem.mDriver);
         facts.emplace_back("Processor threads", std::to_string(std::thread::hardware_concurrency()));
