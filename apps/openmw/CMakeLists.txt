@@ -1,7 +1,8 @@
-# Modified by kartoffels123, 2026-02-11. See FORK-NOTES.md.
+# Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 set(OPENMW_SOURCES
     engine.cpp
     options.cpp
+    performancereporter.cpp
 )
 
 set(OPENMW_RESOURCES
@@ -13,6 +14,7 @@ set(OPENMW_HEADERS
     doc.hpp
     engine.hpp
     options.hpp
+    performancereporter.hpp
     profile.hpp
 )
 

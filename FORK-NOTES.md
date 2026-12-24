@@ -41,6 +41,7 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | Keep the selected shader in the post-processing menu | ItsThatNova | 2026-12 | A shader that a script switches on or off stays selected, and the settings shown are always the ones in use, also when the search text hides the shader |
 | Give post-processing the normals of blended objects | ItsThatNova | 2026-12 | Solid-looking objects that use transparency blending had their own depth but the normals of what was behind them, so shapes behind them could show through in ambient occlusion and bounce light. Uses vertex normals. With antialiasing on, these objects are drawn once more for this. Not covered: parts less than half solid, blended objects that are not depth sorted, blended first-person parts and, with antialiasing on, objects seen through fainter blended ones |
 | Turn vertex array objects off by default and give them their own launcher option | ItsThatNova | 2026-12 | *Faster Model Drawing*. After a report of a very low frame rate with an NVIDIA card while *Smooth Model Loading* was on, which then controlled both settings |
+| Add an optional performance report | ItsThatNova | 2026-12 | `[General] performance report`, off by default, in the game's menu under Options > Preferences. Writes `performance-report.txt` with frame times, hitches and performance settings, picked one by one so that nothing personal gets in. Tests in `apps/components_tests/misc/performancereport.cpp` |
 | Draw merged objects without vertex array objects | ItsThatNova | 2026-12 | Paged objects that are merged into one use vertex buffers only, as they usually do in OpenMW |
 
 Occlusion culling, shadow caster culling and vertex buffers are **on by default**. To get stock
@@ -76,6 +77,10 @@ Changes apply the next time the game starts.
   measurements and the reasons for the default.
 - `[Shaders] program cache` turns on the saved shader cache (see
   `docs/source/reference/modding/settings/shaders.rst`).
+
+- `[General] performance report` writes `performance-report.txt` next to `openmw.log`, for problem reports.
+  It stops at 1 MB. Anything added to it must be free of personal data: no paths, and no names of files, mods
+  or shaders.
 
 Three existing OpenMW settings also have controls in the game's own menu (Options > Video):
 

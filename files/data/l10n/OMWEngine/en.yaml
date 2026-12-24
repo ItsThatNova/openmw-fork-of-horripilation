@@ -1,4 +1,4 @@
-# Modified by ItsThatNova, 2026-12-17. See FORK-NOTES.md.
+# Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 # Console
 
 ConsoleWindow: "Console"
@@ -170,6 +170,8 @@ MouseAndKeyboard: "Mouse/Keyboard"
 MouseEmulationCursor: "Mouse Emulation Cursor"
 ParticlePointLighting: "Particle Point Lighting"
 ParticlePointLightingTooltip: "Allows particle systems to be lit by point lights."
+PerformanceReport: "Performance Report"
+PerformanceReportTooltip: "Writes frame times, hitches and graphics settings to performance-report.txt, in the same folder as openmw.log, to help with reporting a slow game. The file stays on this PC unless you share it, and has no user name, folder paths or mod names in it. Each start of the game with this on replaces the previous file."
 PostProcessing: "Post Processing"
 PostProcessingIsNotEnabled: "Postprocessor is not enabled"
 PostProcessingTooltip: "Tweaked via Post Processor HUD, see input bindings."

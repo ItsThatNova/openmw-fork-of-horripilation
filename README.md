@@ -133,6 +133,15 @@ If you try it with an NVIDIA or Intel graphics card, a short report on the [issu
 
 Some stutter is normal the first time you play after installing a new version, with either setting, while the graphics driver prepares its shaders.
 
+Reporting a slow or stuttering game
+-----------------------------------
+
+1. In the game, turn on **Options > Preferences > Performance Report**. It takes effect straight away.
+2. Play for a few minutes, including the place where it runs badly. Stand still there for about 20 seconds.
+3. Quit the game and attach `performance-report.txt` to a post on the [issues page](https://github.com/ItsThatNova/openmw-fork-of-horripilation/issues). It is in the same folder as `openmw.log`; on Windows that is `Documents\My Games\OpenMW`. Copy it before starting the game again, because the next start replaces it while the option is on.
+
+The report is a short text file, and nothing is ever sent by itself. It lists the graphics card and driver, the settings that affect performance, how many content files are loaded, whether the player was indoors or outdoors, frame times and the longest hitches. It has no user name, folder paths, mod names, saves or character details. `openmw.log` does have folder paths, which can include your Windows user name.
+
 Good to know
 ------------
 

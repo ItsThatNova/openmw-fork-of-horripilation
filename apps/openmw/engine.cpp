@@ -1,4 +1,4 @@
-// Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #include "engine.hpp"
 
 #include <algorithm>
@@ -7,6 +7,7 @@
 #include <chrono>
 #include <fstream>
 #include <future>
+#include <string_view>
 #include <system_error>
 
 #include <osg/BlendFunc>
@@ -25,6 +26,7 @@
 #include <components/debug/gldebug.hpp>
 
 #include <components/misc/framestats.hpp>
+#include <components/misc/performancereport.hpp>
 #include <components/misc/rng.hpp>
 
 #include <components/vfs/manager.hpp>
@@ -102,6 +104,7 @@
 
 #include "mwstate/statemanagerimp.hpp"
 
+#include "performancereporter.hpp"
 #include "profile.hpp"
 
 namespace
@@ -368,7 +371,14 @@ namespace
             Log(Debug::Info) << "OpenGL Renderer: " << glGetString(GL_RENDERER);
             Log(Debug::Info) << "OpenGL Version: " << glGetString(GL_VERSION);
             glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &mMaxTextureImageUnits);
+            if (const GLubyte* const renderer = glGetString(GL_RENDERER))
+                mRenderer = reinterpret_cast<const char*>(renderer);
+            if (const GLubyte* const version = glGetString(GL_VERSION))
+                mVersion = reinterpret_cast<const char*>(version);
         }
+
+        const std::string& getRenderer() const { return mRenderer; }
+        const std::string& getVersion() const { return mVersion; }
 
         int getMaxTextureImageUnits() const
         {
@@ -379,6 +389,8 @@ namespace
 
     private:
         int mMaxTextureImageUnits = 0;
+        std::string mRenderer;
+        std::string mVersion;
     };
 
     class OsgFrameStats final : public Misc::FrameStats
@@ -961,8 +973,11 @@ void OMW::Engine::createWindow()
         realizeOperations->add(new Stereo::InitializeStereoOperation(settings));
     }
 
+    PerformanceReporter::prepare(*mViewer);
     mViewer->realize();
     mGlMaxTextureImageUnits = identifyOp->getMaxTextureImageUnits();
+    mGlRenderer = Misc::sanitizeDriverText(identifyOp->getRenderer());
+    mGlVersion = Misc::sanitizeDriverText(identifyOp->getVersion());
 
     mViewer->getEventQueue()->getCurrentEventState()->setWindowRectangle(
         0, 0, graphicsWindow->getTraits()->width, graphicsWindow->getTraits()->height);
@@ -1364,6 +1379,9 @@ void OMW::Engine::go()
         mWindowManager->executeInConsole(mStartupScript);
     }
 
+    PerformanceReporter performanceReporter(*mViewer, mCfgMgr.getLogPath() / "performance-report.txt",
+        { .mRenderer = mGlRenderer, .mDriver = mGlVersion, .mContentFiles = mContentFiles.size() });
+
     // Start the main rendering loop
     MWWorld::DateTimeManager& timeManager = *mWorld->getTimeManager();
     Misc::FrameRateLimiter frameRateLimiter = Misc::makeFrameRateLimiter(mEnvironment.getFrameRateLimit());
@@ -1378,6 +1396,11 @@ void OMW::Engine::go()
         mViewer->advance(timeManager.getRenderingSimulationTime());
 
         const unsigned frameNumber = mViewer->getFrameStamp()->getFrameNumber();
+
+        std::string_view place = "main menu";
+        if (mStateManager->getState() == MWState::StateManager::State_Running)
+            place = mWorld->isCellExterior() || mWorld->isCellQuasiExterior() ? "outdoors" : "indoors";
+        performanceReporter.update(Settings::general().mPerformanceReport, place);
 
         if (!frame(frameNumber, static_cast<float>(dt)))
         {

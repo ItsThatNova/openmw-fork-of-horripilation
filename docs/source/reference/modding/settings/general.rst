@@ -1,3 +1,5 @@
+.. Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
+
 General
 #######
 
@@ -102,3 +104,15 @@ General
    Number of console history entries retrieved from the previous session.
    Older entries are discarded when the file exceeds this value.
    See :doc:`../paths` for the location of the history file.
+
+.. omw-setting::
+   :title: performance report
+   :type: boolean
+   :range: true, false
+   :default: false
+   :location: :bdg-info:`In Game > Options > Preferences`
+
+   Write a summary of the frame times every ten seconds to "performance-report.txt", in the same folder as openmw.log.
+   It also lists the longest hitches, the graphics card and driver, and the settings that affect performance.
+   It has no user name, folder paths, mod names, saves or character details, and is never sent anywhere.
+   Takes effect immediately. Each start of the game with this on replaces the previous file.

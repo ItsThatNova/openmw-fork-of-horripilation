@@ -1,4 +1,4 @@
-// Modified by ItsThatNova, 2026-12-15. See FORK-NOTES.md.
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #ifndef ENGINE_H
 #define ENGINE_H
 
@@ -194,6 +194,8 @@ namespace OMW
 
         Files::ConfigurationManager& mCfgMgr;
         int mGlMaxTextureImageUnits;
+        std::string mGlRenderer;
+        std::string mGlVersion;
 
         // not implemented
         Engine(const Engine&);

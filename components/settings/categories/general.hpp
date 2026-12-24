@@ -1,3 +1,4 @@
+// Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 #ifndef OPENMW_COMPONENTS_SETTINGS_CATEGORIES_GENERAL_H
 #define OPENMW_COMPONENTS_SETTINGS_CATEGORIES_GENERAL_H
 
@@ -32,6 +33,7 @@ namespace Settings
         SettingValue<bool> mGmstOverridesL10n{ mIndex, "General", "gmst overrides l10n" };
         SettingValue<std::size_t> mLogBufferSize{ mIndex, "General", "log buffer size" };
         SettingValue<std::size_t> mConsoleHistoryBufferSize{ mIndex, "General", "console history buffer size" };
+        SettingValue<bool> mPerformanceReport{ mIndex, "General", "performance report" };
     };
 }
 

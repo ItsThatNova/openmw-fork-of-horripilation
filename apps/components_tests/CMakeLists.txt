@@ -1,4 +1,4 @@
-# Modified by ItsThatNova, 2026-12-21. See FORK-NOTES.md.
+# Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
 include_directories(SYSTEM ${GTEST_INCLUDE_DIRS})
 include_directories(SYSTEM ${GMOCK_INCLUDE_DIRS})
 
@@ -23,6 +23,7 @@ file(GLOB UNITTEST_SRC_FILES
     lua/testyaml.cpp
 
     misc/compression.cpp
+    misc/performancereport.cpp
     misc/progressreporter.cpp
     misc/testendianness.cpp
     misc/testmathutil.cpp
