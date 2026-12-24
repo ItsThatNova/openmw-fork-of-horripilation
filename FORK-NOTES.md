@@ -82,6 +82,8 @@ Changes apply the next time the game starts.
 - `[General] performance report` writes `performance-report.txt` next to `openmw.log`, for problem reports.
   It stops at 1 MB. Anything added to it must be free of personal data: no paths, and no names of files, mods
   or shaders.
+- `[Shadows] distant actor shadows` applies straight away. Off removes the actor bit from the traversal mask
+  of the last shadow map, outdoors and with more than one map. Where that map starts follows the split settings.
 
 Three existing OpenMW settings also have controls in the game's own menu (Options > Video):
 

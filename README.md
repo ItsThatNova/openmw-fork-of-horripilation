@@ -31,6 +31,7 @@ What is different from OpenMW 0.52.0
 | **Faster character animation** | Moves the bodies of characters and creatures with the processor's SIMD instructions. Helps most in crowds and on slower processors. | Always on |
 | **Shader cache** | Saves compiled shaders to disk, so they load faster the next time you play. Most graphics drivers already do this themselves, so try it only if the game still stutters after loading a save. | Off |
 | **Shadow Split Ratio** | A slider in the game's menu for how shadow detail is shared between near and far. | 0.5 (OpenMW's usual value) |
+| **Distant actor shadows** | An option in the game's menu to leave out the shadows of far-off people and creatures. Raises the frame rate in crowded places. | On (shadows as usual) |
 | **Distant terrain options** | Two controls in the game's menu that keep far-off hills sharp, instead of switching them to a blurry texture. | 0 and 512 (OpenMW's usual values) |
 | **Clustered lighting fix** | Fixes a bug that could make shaders compile again each time the game starts when OpenMW's clustered lighting is on. | Always on |
 | **Better data for shaders** | Ambient occlusion and bounce light shaders no longer show shapes behind solid objects that use transparency, such as some clay ovens. | Always on |
@@ -82,6 +83,7 @@ To draw everything the way regular OpenMW does, turn off **Occlusion Culling**, 
 The game's own menu also has a few additions:
 
 * **Shadow Split Ratio**, under **Options > Video > Shadows**. Higher values make nearby shadows sharper and distant ones coarser; lower values spread the detail more evenly. The default is OpenMW's usual 0.5.
+* **Enable Distant Actor Shadows**, on the same page. Turning it off leaves far-off people and creatures out of the farthest shadow map. In two crowded views of Tamriel Rebuilt's Narsis, that raised the frame rate from 41-45 to 46-49 FPS on the test PC. Their shadows appear without fading in as you get closer, and long shadows can be cut off. There is no gain in quiet places or at an FPS limit.
 * **Distant Terrain Detail** and **Distant Terrain Texture Size**, under **Options > Video > Detail Level**. Far-off terrain switches from its full ground textures to a blurrier pre-made texture; a higher detail level moves that switch further away, and a larger texture size makes the pre-made texture sharper. The defaults are OpenMW's usual 0 and 512; 1 and 1024 keep distant hills noticeably sharper. Both take effect after restarting the game.
 
 <details>
