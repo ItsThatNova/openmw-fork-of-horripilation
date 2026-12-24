@@ -119,7 +119,7 @@ Shadows Settings
    and may improve performance in crowded places.
    Scenery that object paging has merged keeps its shadows, and so does the terrain.
    Actors have their own option. Where the shadows stop varies as described for distant actor shadows.
-   It has no effect with a single shadow map. 0 turns it off.
+   It has no effect without object shadows or with a single shadow map. 0 turns it off.
 
 .. omw-setting::
    :title: player shadows
