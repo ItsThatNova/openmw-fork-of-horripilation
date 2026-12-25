@@ -118,6 +118,9 @@ Three existing OpenMW settings also have controls in the game's own menu (Option
 - Soft shadow edges of hidden casters can be cut off with a very long or unlimited shadow distance, a
   very low shadow map resolution, or replacement shaders that blur shadows widely. Turn off
   `occlusion culling shadow casters` if you see that.
+- Stable shadows need a shader that only reads each map inside its valid region (`shadowRegionCoords`), as
+  OpenMW's `shadows_fragment.glsl` does. The maps are larger than their part of the view, but only hold the
+  casters for that part. A replacement that blends overlapping maps without that check loses shadows in bands.
 - Vertex buffers and vertex array objects have only been tested on an AMD graphics card under Windows.
   With an NVIDIA card, a user reported a very low frame rate with both on, which went away with both
   off. Which of the two caused it is not known. If the game runs slowly, turn *Faster Model Drawing* off

@@ -119,6 +119,8 @@ Shadows Settings
    Normally each map is fitted to the view every frame, which gives more detail but moves its pixels over the ground.
    Stable maps are larger and spread their detail evenly, so shadows are coarser at the same resolution,
    most of all near the camera. Shadow edges can still creep slowly as the sun moves.
+   Leave it off with replacement shaders that blend between shadow maps: parts of the shadows go missing
+   at different distances.
    It has no effect in stereo with shared shadow maps.
 
 .. omw-setting::
