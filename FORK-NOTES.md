@@ -93,7 +93,8 @@ Changes apply the next time the game starts.
   bounds have a smaller radius. Merged scenery, terrain and actors are not affected.
 - `[Shadows] shadow softness` applies straight away, but compiles the shaders again. `shadows_fragment.glsl`
   weights the shadow map's texels with a tent that reaches 2, 3 or 4 texels, using 4, 9 or 16 bilinear lookups.
-  The polygon offset factor grows with it to keep sloped surfaces from shadowing themselves. The idea of placing
+  The polygon offset factor grows with it to keep sloped surfaces from shadowing themselves, and shadow caster
+  culling widens its test to cover the blur. The idea of placing
   bilinear lookups by weight is described in Ignacio Castaño's "Shadow Mapping Summary" (2013). The code is new.
   Shader packs that replace that file keep their own filter, but still get the larger polygon offset.
 

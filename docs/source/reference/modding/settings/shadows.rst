@@ -100,12 +100,13 @@ Shadows Settings
    :location: :bdg-info:`In Game > Settings > Options > Video > Shadows`
 
    Blend the edges of shadows, which hides their blocky look at a low shadow map resolution. 0 turns it off.
-   Reads the shadow map 4, 9 or 16 times per pixel instead of once, which adds work for the GPU,
+   Reads the shadow map at least 4, 9 or 16 times per pixel instead of once, which adds work for the GPU,
    above all at a high screen resolution. It does not change the work of the CPU.
    The blur is 2, 3 or 4 shadow map texels wide in each direction, so it looks wider at a lower resolution
-   and further away. Fine shadows fade, and shadows can start slightly further from what casts them,
+   and further away. Fine shadows fade, and shadows can start further from what casts them,
    because the polygon offset factor is multiplied by 2, 3 or 4.
-   It has no effect with shaders that replace OpenMW's shadow filter.
+   Leave it at 0 with shaders that replace OpenMW's shadow filter. They are not softened,
+   but still get the larger polygon offset.
 
 .. omw-setting::
    :title: distant actor shadows

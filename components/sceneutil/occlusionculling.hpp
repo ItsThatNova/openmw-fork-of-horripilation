@@ -261,6 +261,8 @@ namespace SceneUtil
         void setShadowFloorQuery(ShadowFloorQuery query) { mShadowFloorQuery = std::move(query); }
         /// Widening of every floor query, in world units: the vertex spacing of the coarsest terrain drawn in range.
         void setShadowFloorPadding(float padding) { mShadowFloorPadding = padding > 0.f ? padding : 0.f; }
+        /// Widening of every shadow, in world units: how far filtered shadow lookups reach past its edge.
+        void setShadowEdgePadding(float padding) { mShadowEdgePadding = padding; }
         /// Skip ground-rule casters in the main view's shadow maps. Set by the scene callback at the start of each
         /// frame, before endFrame(); the caller checks the settings the rule depends on (terrain shadows).
         void setShadowCasterCullingEnabled(bool enabled) { mShadowCasterCulling = enabled; }
@@ -329,6 +331,7 @@ namespace SceneUtil
         bool mShadowPassActive = false;
         ShadowFloorQuery mShadowFloorQuery;
         float mShadowFloorPadding = 0.f;
+        float mShadowEdgePadding = 64.f;
         struct CachedShadowVerdict
         {
             osg::BoundingBox mBounds;

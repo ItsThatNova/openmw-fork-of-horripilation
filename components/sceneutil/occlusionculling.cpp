@@ -578,9 +578,8 @@ namespace SceneUtil
             const osg::Vec3f offset = mShadowLightTravel * sweep;
             volume.expandBy(worldBB._min + offset);
             volume.expandBy(worldBB._max + offset);
-            constexpr float shadowEdgePadding = 64.f; // Several shadow-map texels at the default settings
             constexpr float shadowSidewaysSlope = 0.0045f; // sqrt(1 - 0.99999^2)
-            const float pad = shadowEdgePadding + sweep * shadowSidewaysSlope;
+            const float pad = mShadowEdgePadding + sweep * shadowSidewaysSlope;
             volume._min -= osg::Vec3f(pad, pad, pad);
             volume._max += osg::Vec3f(pad, pad, pad);
         }

@@ -189,13 +189,30 @@ namespace
     // drawn within shadow range plus the longest sweep, by the quadtree's distance-to-LOD rule (the viewing distance
     // stands in when shadows have no range limit). 1.5 spacings cover a diagonal edge. Both distances can change in
     // game, so this is recomputed when either setting changes.
+    float getShadowRange()
+    {
+        return Settings::shadows().mMaximumShadowMapDistance > 0.f
+            ? Settings::shadows().mMaximumShadowMapDistance.get()
+            : Settings::camera().mViewingDistance.get();
+    }
+
+    /// How far filtered lookups reach past a shadow's edge: several shadow-map texels at the default settings. Soft
+    /// shadows reach more texels, which are larger at a lower resolution or a longer range.
+    float getShadowEdgePadding()
+    {
+        constexpr float defaultPadding = 64.f;
+        const int softness = Settings::shadows().mShadowSoftness;
+        if (softness == 0)
+            return defaultPadding;
+        const float resolution = static_cast<float>(std::max(1, Settings::shadows().mShadowMapResolution.get()));
+        return defaultPadding * static_cast<float>(softness + 1) * std::max(1.f, 1024.f / resolution)
+            * std::max(1.f, getShadowRange() / 8192.f);
+    }
+
     float getShadowFloorPadding()
     {
         const float cellWorldSize = Constants::CellSizeInUnits;
-        const float shadowRange = Settings::shadows().mMaximumShadowMapDistance > 0.f
-            ? Settings::shadows().mMaximumShadowMapDistance.get()
-            : Settings::camera().mViewingDistance.get();
-        const float range = shadowRange + 16384.f;
+        const float range = getShadowRange() + 16384.f;
         return 1.5f * cellWorldSize / 64.f * static_cast<float>(1 << std::min(getCoarsestDrawnVertexLod(range), 8));
     }
 }
@@ -461,6 +478,7 @@ namespace MWRender
             {
                 const float floorPadding = getShadowFloorPadding();
                 mOcclusionCuller->setShadowFloorPadding(floorPadding);
+                mOcclusionCuller->setShadowEdgePadding(getShadowEdgePadding());
                 Log(Debug::Info) << "Occlusion culling: shadow caster culling " << (shadowCasterCulling ? "on" : "off")
                                  << (Settings::camera().mOcclusionCullingShadowCasters && !shadowCasterCulling
                                             ? " (needs shadows, terrain shadows and terrain occlusion)"
@@ -1586,9 +1604,12 @@ namespace MWRender
             else if (it->first == "Camera" && it->second == "viewing distance")
             {
                 setViewDistance(Settings::camera().mViewingDistance);
-                // The viewing distance sets the shadow floor padding range when shadows have no range limit.
+                // The viewing distance sets the range of the shadow padding when shadows have no range limit.
                 if (mOcclusionCuller)
+                {
                     mOcclusionCuller->setShadowFloorPadding(getShadowFloorPadding());
+                    mOcclusionCuller->setShadowEdgePadding(getShadowEdgePadding());
+                }
             }
             else if (it->first == "General"
                 && (it->second == "texture filter" || it->second == "texture mipmap" || it->second == "anisotropy"))
@@ -1663,6 +1684,7 @@ namespace MWRender
                 {
                     const float floorPadding = getShadowFloorPadding();
                     mOcclusionCuller->setShadowFloorPadding(floorPadding);
+                    mOcclusionCuller->setShadowEdgePadding(getShadowEdgePadding());
                     Log(Debug::Verbose) << "Occlusion culling: shadow floor-padding=" << floorPadding;
                 }
                 mShadowManager->setIndoorShadowCastingMask(getIndoorShadowCastingMask());
