@@ -45,6 +45,7 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | Draw merged objects without vertex array objects | ItsThatNova | 2026-12 | Paged objects that are merged into one use vertex buffers only, as they usually do in OpenMW |
 | Add an option for the shadows of distant actors | ItsThatNova | 2026-12 | `[Shadows] distant actor shadows`, on by default, in the game's menu under Options > Video > Shadows. Off leaves NPCs and creatures out of the farthest shadow map outdoors |
 | Add a size limit for distant shadows | ItsThatNova | 2026-12 | `[Shadows] distant shadow minimum size`, 128 by default (0 is off), in the game's menu under Options > Video > Shadows. Leaves smaller loose objects out of the farthest shadow map outdoors |
+| Add soft shadows | ItsThatNova | 2026-12 | `[Shadows] shadow softness`, 0 (off) by default, in the game's menu under Options > Video > Shadows. Blends shadow edges in the shader |
 
 Occlusion culling, shadow caster culling and vertex buffers are **on by default**. To get stock
 behaviour back, set `occlusion culling = false` under `[Camera]` and `use vertex buffers = false` under
@@ -90,6 +91,11 @@ Changes apply the next time the game starts.
 - `[Shadows] distant shadow minimum size` applies straight away. The shadow code puts the limit on the last
   shadow map's camera, outdoors and with more than one map, and `CellOcclusionCallback` skips whole objects whose
   bounds have a smaller radius. Merged scenery, terrain and actors are not affected.
+- `[Shadows] shadow softness` applies straight away, but compiles the shaders again. `shadows_fragment.glsl`
+  weights the shadow map's texels with a tent that reaches 2, 3 or 4 texels, using 4, 9 or 16 bilinear lookups.
+  The polygon offset factor grows with it to keep sloped surfaces from shadowing themselves. The idea of placing
+  bilinear lookups by weight is described in Ignacio Castaño's "Shadow Mapping Summary" (2013). The code is new.
+  Shader packs that replace that file keep their own filter, but still get the larger polygon offset.
 
 Three existing OpenMW settings also have controls in the game's own menu (Options > Video):
 

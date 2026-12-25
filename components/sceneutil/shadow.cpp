@@ -73,7 +73,9 @@ namespace SceneUtil
         mShadowTechnique->setSplitPointUniformLogarithmicRatio(settings.mSplitPointUniformLogarithmicRatio);
         mShadowTechnique->setSplitPointDeltaBias(settings.mSplitPointBias);
 
-        mShadowTechnique->setPolygonOffset(settings.mPolygonOffsetFactor, settings.mPolygonOffsetUnits);
+        // A softer shadow reads texels further away, so a sloped surface needs more offset to not shadow itself.
+        mShadowTechnique->setPolygonOffset(
+            settings.mPolygonOffsetFactor * (settings.mShadowSoftness + 1), settings.mPolygonOffsetUnits);
 
         if (settings.mUseFrontFaceCulling)
             mShadowTechnique->enableFrontFaceCulling();
@@ -199,6 +201,12 @@ namespace SceneUtil
 
         definesWithShadows["limitShadowMapDistance"] = settings.mMaximumShadowMapDistance > 0 ? "1" : "0";
 
+        definesWithShadows["shadowFilterSize"] = std::to_string(settings.mShadowSoftness + 1);
+
+        // Only soft shadows need it, so without them a new resolution does not compile the shaders again.
+        definesWithShadows["shadowFilterResolution"]
+            = settings.mShadowSoftness > 0 ? std::to_string(settings.mShadowMapResolution) : "1";
+
         return definesWithShadows;
     }
 
@@ -219,6 +227,10 @@ namespace SceneUtil
         definesWithoutShadows["shadowNormalOffset"] = "0.0";
 
         definesWithoutShadows["limitShadowMapDistance"] = "0";
+
+        definesWithoutShadows["shadowFilterSize"] = "1";
+
+        definesWithoutShadows["shadowFilterResolution"] = "1";
 
         return definesWithoutShadows;
     }

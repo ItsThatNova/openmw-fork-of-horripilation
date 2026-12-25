@@ -32,6 +32,7 @@ namespace Settings
         SettingValue<std::string> mComputeSceneBounds{ mIndex, "Shadows", "compute scene bounds",
             makeEnumSanitizerString({ "primitives", "bounds", "none" }) };
         SettingValue<int> mShadowMapResolution{ mIndex, "Shadows", "shadow map resolution" };
+        SettingValue<int> mShadowSoftness{ mIndex, "Shadows", "shadow softness", makeClampSanitizerInt(0, 3) };
         SettingValue<float> mMinimumLispsmNearFarRatio{ mIndex, "Shadows", "minimum lispsm near far ratio",
             makeMaxStrictSanitizerFloat(0) };
         SettingValue<float> mPolygonOffsetFactor{ mIndex, "Shadows", "polygon offset factor" };
