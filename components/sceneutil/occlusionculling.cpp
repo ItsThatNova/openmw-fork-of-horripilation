@@ -1,4 +1,4 @@
-// Added by kartoffels123, 2026-02-11. Modified by ItsThatNova, 2026-12-15. See FORK-NOTES.md.
+// Added by kartoffels123, 2026-02-11. Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 #include "occlusionculling.hpp"
 
 #include "occlusionplanes.hpp"
