@@ -92,7 +92,7 @@ Changes apply the next time the game starts.
   shadow map's camera, outdoors and with more than one map, and `CellOcclusionCallback` skips whole objects whose
   bounds have a smaller radius. Merged scenery, terrain and actors are not affected.
 - `[Shadows] shadow softness` applies straight away, but compiles the shaders again. `shadows_fragment.glsl`
-  weights the shadow map's texels with a tent that reaches 2, 3 or 4 texels, using 4, 9 or 16 bilinear lookups.
+  weights the shadow map's texels with a tent that reaches 2 or 3 texels, using 4 or 9 bilinear lookups.
   The polygon offset factor grows with it to keep sloped surfaces from shadowing themselves, and shadow caster
   culling widens its test to cover the blur. The idea of placing
   bilinear lookups by weight is described in Ignacio Castaño's "Shadow Mapping Summary" (2013). The code is new.

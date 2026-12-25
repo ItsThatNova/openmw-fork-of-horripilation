@@ -95,16 +95,16 @@ Shadows Settings
 .. omw-setting::
    :title: shadow softness
    :type: int
-   :range: 0 to 3
+   :range: 0 to 2
    :default: 0
    :location: :bdg-info:`In Game > Settings > Options > Video > Shadows`
 
    Blend the edges of shadows, which hides their blocky look at a low shadow map resolution. 0 turns it off.
-   Reads the shadow map at least 4, 9 or 16 times per pixel instead of once, which adds work for the GPU,
+   Reads the shadow map at least 4 or 9 times per pixel instead of once, which adds work for the GPU,
    above all at a high screen resolution. It does not change the work of the CPU.
-   The blur is 2, 3 or 4 shadow map texels wide in each direction, so it looks wider at a lower resolution
-   and further away. Fine shadows fade, and shadows can start further from what casts them,
-   because the polygon offset factor is multiplied by 2, 3 or 4.
+   The blur is 2 or 3 shadow map texels wide in each direction, so it looks wider at a lower resolution
+   and further away. 2 can be too blurry at a resolution of 512. Fine shadows fade, and shadows can start further from what casts them,
+   because the polygon offset factor is multiplied by 2 or 3.
    Leave it at 0 with shaders that replace OpenMW's shadow filter. They are not softened,
    but still get the larger polygon offset.
 
