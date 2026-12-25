@@ -9,7 +9,7 @@ It skips drawing things you can't see, and avoids a cause of stutter when new ar
 
 **Based on OpenMW 0.52.0**, the final release (tagged 21 December 2026). Versions up to moc-8 were based on release candidate 2.
 
-**New name:** this project used to be called OpenMW MOC Nova. Versions up to moc-9 still show that name in the game's menu and in their file names. The version after moc-9 is **OpenMW FoH Edition 10**.
+**New name:** this project used to be called OpenMW MOC Nova. Versions up to moc-9 still show that name in the game's menu and in their file names. Later versions are called **OpenMW FoH Edition**, starting with number 10.
 
 Download
 --------
@@ -61,6 +61,8 @@ Measured on a walk of about two minutes through a modded Old Ebonheart:
 | Processor time per frame to work out what to draw, with lighter shadows of lights | 6.0 ms | 5.3 ms |
 
 The first two rows compare OpenMW 0.52.0 RC2 with an early version of this build. The third compares this build with smooth model loading off and on, and the last two each compare two versions on similar walks. These are single walks on one Windows PC with an AMD graphics card, so your results will differ.
+
+In one very crowded view of Tamriel Rebuilt's Narsis, at 4K with post-processing effects, leaving out both the small distant shadows (the default) and the shadows of distant people and creatures (an option) raised the frame rate from 43 to 53-54 FPS. This was measured standing still, with object and actor shadows on.
 
 **Where you may see little or no FPS gain:** indoors, in open country with little to hide things, when your FPS is already at its limit (such as V-Sync), or when the graphics card is held back by something else, such as heavy post-processing effects. The game can also take several seconds longer to start, because it reads every static model first. You can turn that off (see below).
 
@@ -159,7 +161,7 @@ Good to know
 ------------
 
 * **Tested on:** Windows with an AMD graphics card. Not tested by the developer on NVIDIA or Intel graphics cards, Linux or macOS. One player with an NVIDIA card had very low FPS in version moc-9 until they turned off **Smooth Model Loading**, so try that if the game runs badly.
-* **Automated tests:** the code is checked with OpenMW's own test suite, plus added tests for character skinning and the performance report. These cover the engine's inner workings, not how the game looks or performs. See [BUILDING.md](BUILDING.md#running-the-tests).
+* **Automated tests:** the code is checked with OpenMW's own test suite, plus added tests for character skinning, stable shadows and the performance report. These cover the engine's inner workings, not how the game looks or performs. See [BUILDING.md](BUILDING.md#running-the-tests).
 * **ARM processors**, such as Apple Silicon, cannot use occlusion culling or hidden shadow skipping. The game is meant to run without them there.
 * Very rarely, an object seen only through a very narrow gap can disappear.
 * **Building it yourself:** see [BUILDING.md](BUILDING.md).

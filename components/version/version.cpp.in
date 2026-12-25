@@ -13,7 +13,7 @@ namespace Version
 
     std::string_view getForkVersion()
     {
-        return "10";
+        return "11";
     }
 
     std::string_view getCommitHash()
