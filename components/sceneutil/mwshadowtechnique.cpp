@@ -1233,13 +1233,13 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
     const bool useStableMaps = _stableShadowMaps && !orthographicViewFrustum && !frustum.useCustomClipSpace
         && settings->getMultipleShadowMapHint() == ShadowSettings::CASCADED
         && settings->getShadowMapProjectionHint() == ShadowSettings::PERSPECTIVE_SHADOW_MAP;
-    double splitNear = reducedNear;
-    double splitFar = reducedFar;
+    double stableNear = 0.0;
+    double stableFar = 0.0;
     if (useStableMaps)
     {
         double left, right, bottom, top;
-        viewProjectionMatrix.getFrustum(left, right, bottom, top, splitNear, splitFar);
-        splitFar = osg::maximum(splitNear, osg::minimum(splitFar, settings->getMaximumShadowMapDistance()));
+        viewProjectionMatrix.getFrustum(left, right, bottom, top, stableNear, stableFar);
+        stableFar = osg::maximum(stableNear, osg::minimum(stableFar, settings->getMaximumShadowMapDistance()));
         _stableGridPoints.resize(settings->getNumShadowMapsPerLight());
     }
 
@@ -1452,6 +1452,9 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             osg::Polytope local_polytope(polytope);
             local_polytope.transformProvidingInverse(invertModelView);
 
+            // reducedNear and reducedFar may have been changed for this light.
+            const double splitNear = useStableMaps ? stableNear : reducedNear;
+            const double splitFar = useStableMaps ? stableFar : reducedFar;
             double cascaseNear = splitNear;
             double cascadeFar = splitFar;
             if (numShadowMapsPerLight>1)
@@ -1566,9 +1569,13 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             {
                 // With stable maps, this only sets which casters are drawn and the region the shader may use.
                 const bool visible = cropShadowCameraToMainFrustum(frustum, camera, cascaseNear, cascadeFar, extraPlanes);
-                // Fixed splits can lie beyond everything in view. Such a map needs no casters.
                 if (useStableMaps && !visible)
+                {
+                    // Fixed splits can lie before or beyond everything in view. Such a map needs no casters,
+                    // and must have no valid region, or the shader would not look at the next map.
                     extraPlanes.emplace_back(0.0, 0.0, 1.0, -1e30);
+                    camera->setProjectionMatrix(camera->getProjectionMatrix() * osg::Matrixd::translate(0.0, 0.0, 4.0));
+                }
                 for (const auto& plane : extraPlanes)
                     local_polytope.getPlaneList().push_back(plane);
                 local_polytope.setupMask();
