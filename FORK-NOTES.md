@@ -46,7 +46,7 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | Add an option for the shadows of distant actors | ItsThatNova | 2026-12 | `[Shadows] distant actor shadows`, off by default, in the game's menu under Options > Video > Shadows. Off leaves NPCs and creatures out of the farthest shadow map outdoors |
 | Add a size limit for distant shadows | ItsThatNova | 2026-12 | `[Shadows] distant shadow minimum size`, 128 by default (0 is off), in the game's menu under Options > Video > Shadows. Leaves smaller loose objects out of the farthest shadow map outdoors |
 | Add soft shadows | ItsThatNova | 2026-12 | `[Shadows] shadow softness`, 0 (off) by default, in the game's menu under Options > Video > Shadows. Blends shadow edges in the shader |
-| Add stable shadows | ItsThatNova | 2026-12 | `[Shadows] stable shadow maps`, on by default, in the game's menu under Options > Video > Shadows. Keeps shadow map pixels in place while the camera moves |
+| Add stable shadows | ItsThatNova | 2026-12 | `[Shadows] stable shadow maps`, off by default, in the game's menu under Options > Video > Shadows. Keeps shadow map pixels in place while the camera moves |
 
 Occlusion culling, shadow caster culling and vertex buffers are **on by default**. To get stock
 behaviour back, set `occlusion culling = false` under `[Camera]` and `use vertex buffers = false` under
