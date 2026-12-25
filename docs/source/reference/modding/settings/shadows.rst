@@ -110,16 +110,16 @@ Shadows Settings
    :title: distant shadow minimum size
    :type: float32
    :range: ≥ 0
-   :default: 0.0
+   :default: 128.0
    :location: :bdg-info:`In Game > Settings > Options > Video > Shadows`
 
    Leave objects with a smaller radius, in game units, out of the farthest shadow map outdoors.
    A person has a radius of about 70, and a door of about 120.
-   Removes the distant shadows of small things such as clutter, plants, lamps and crates,
+   Removes the distant shadows of small things such as clutter, plants, lamps, crates and most doors,
    and may improve performance in crowded places.
    Scenery that object paging has merged keeps its shadows, and so does the terrain.
    Actors have their own option. Where the shadows stop varies as described for distant actor shadows.
-   It has no effect without object shadows or with a single shadow map. 0 turns it off.
+   It has no effect without object shadows or with a single shadow map. 0 keeps all shadows.
 
 .. omw-setting::
    :title: player shadows

@@ -32,6 +32,7 @@ What is different from OpenMW 0.52.0
 | **Shader cache** | Saves compiled shaders to disk, so they load faster the next time you play. Most graphics drivers already do this themselves, so try it only if the game still stutters after loading a save. | Off |
 | **Shadow Split Ratio** | A slider in the game's menu for how shadow detail is shared between near and far. | 0.5 (OpenMW's usual value) |
 | **Distant actor shadows** | An option in the game's menu to leave out the shadows of far-off people and creatures. Raises the frame rate in crowded places. | On (shadows as usual) |
+| **Smallest distant shadow** | Leaves out the far-off shadows of small objects such as clutter, plants, lamps and crates. Raises the frame rate in crowded places. Only matters if you play with object shadows on, which OpenMW has off by default. | 128 (0 keeps all shadows) |
 | **Distant terrain options** | Two controls in the game's menu that keep far-off hills sharp, instead of switching them to a blurry texture. | 0 and 512 (OpenMW's usual values) |
 | **Clustered lighting fix** | Fixes a bug that could make shaders compile again each time the game starts when OpenMW's clustered lighting is on. | Always on |
 | **Better data for shaders** | Ambient occlusion and bounce light shaders no longer show shapes behind solid objects that use transparency, such as some clay ovens. | Always on |
@@ -74,16 +75,17 @@ If something looks wrong or runs badly, try this:
 | Problem | Option to turn off |
 |---|---|
 | Objects disappear when you should see them | Occlusion Culling |
-| Shadows are missing or cut off | Skip Hidden Shadows |
+| Shadows are missing or cut off | Skip Hidden Shadows. For small objects in the distance, set Smallest Distant Shadow to 0 in the game's menu |
 | Models flicker, look distorted or are missing, or the game runs worse | Faster Model Drawing if you turned it on, then Smooth Model Loading |
 | The game takes long to start, especially with many mods | Buildings Hide Objects Behind Them |
 
-To draw everything the way regular OpenMW does, turn off **Occlusion Culling**, **Smooth Model Loading** and **Shader Cache**.
+To draw everything the way regular OpenMW does, turn off **Occlusion Culling**, **Smooth Model Loading** and **Shader Cache**, and set **Smallest Distant Shadow** to 0 in the game's menu.
 
 The game's own menu also has a few additions:
 
 * **Shadow Split Ratio**, under **Options > Video > Shadows**. Higher values make nearby shadows sharper and distant ones coarser; lower values spread the detail more evenly. The default is OpenMW's usual 0.5.
 * **Enable Distant Actor Shadows**, on the same page. Turning it off leaves far-off people and creatures out of the farthest shadow map. In two crowded views of Tamriel Rebuilt's Narsis, that raised the frame rate from 41-45 to 46-49 FPS on the test PC. Their shadows appear without fading in as you get closer, and long shadows can be cut off. There is no gain in quiet places or at an FPS limit.
+* **Smallest Distant Shadow**, on the same page. Objects smaller than this are left out of the farthest shadow map. In two crowded views of Narsis, the default of 128 raised the frame rate from 46-47 to 50-51 and from 54 to 59 FPS on the test PC. Buildings, trees and other large objects keep their shadows. The shadows that are left out appear without fading in as you get closer. There is no gain in open country or at an FPS limit. Set it to 0 to keep all shadows, as in regular OpenMW.
 * **Distant Terrain Detail** and **Distant Terrain Texture Size**, under **Options > Video > Detail Level**. Far-off terrain switches from its full ground textures to a blurrier pre-made texture; a higher detail level moves that switch further away, and a larger texture size makes the pre-made texture sharper. The defaults are OpenMW's usual 0 and 512; 1 and 1024 keep distant hills noticeably sharper. Both take effect after restarting the game.
 
 <details>
