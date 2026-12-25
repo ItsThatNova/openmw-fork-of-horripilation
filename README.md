@@ -31,10 +31,10 @@ What is different from OpenMW 0.52.0
 | **Faster character animation** | Moves the bodies of characters and creatures with the processor's SIMD instructions. Helps most in crowds and on slower processors. | Always on |
 | **Shader cache** | Saves compiled shaders to disk, so they load faster the next time you play. Most graphics drivers already do this themselves, so try it only if the game still stutters after loading a save. | Off |
 | **Shadow Split Ratio** | A slider in the game's menu for how shadow detail is shared between near and far. | 0.5 (OpenMW's usual value) |
-| **Distant actor shadows** | An option in the game's menu to leave out the shadows of far-off people and creatures. Raises the frame rate in crowded places. | On (shadows as usual) |
+| **Distant actor shadows** | An option in the game's menu for the shadows of far-off people and creatures. Leaving them out raises the frame rate in crowded places. Only matters if you play with actor shadows on, which OpenMW has off by default. | Off (left out) |
 | **Smallest distant shadow** | Leaves out the far-off shadows of small objects such as clutter, plants, lamps and crates. Raises the frame rate in crowded places. Only matters if you play with object shadows on, which OpenMW has off by default. | 128 (0 keeps all shadows) |
 | **Soft shadows** | A slider in the game's menu that blends the edges of shadows, which hides their blocky look at a low resolution. | 0 (off) |
-| **Stable shadows** | An option in the game's menu that makes shadow edges shimmer less while you move and look around. | Off |
+| **Stable shadows** | An option in the game's menu that makes shadow edges shimmer less while you move and look around. Shadows are less detailed at the same resolution. | On |
 | **Distant terrain options** | Two controls in the game's menu that keep far-off hills sharp, instead of switching them to a blurry texture. | 0 and 512 (OpenMW's usual values) |
 | **Clustered lighting fix** | Fixes a bug that could make shaders compile again each time the game starts when OpenMW's clustered lighting is on. | Always on |
 | **Better data for shaders** | Ambient occlusion and bounce light shaders no longer show shapes behind solid objects that use transparency, such as some clay ovens. | Always on |
@@ -62,7 +62,7 @@ Measured on a walk of about two minutes through a modded Old Ebonheart:
 
 The first two rows compare OpenMW 0.52.0 RC2 with an early version of this build. The third compares this build with smooth model loading off and on, and the last two each compare two versions on similar walks. These are single walks on one Windows PC with an AMD graphics card, so your results will differ.
 
-In one very crowded view of Tamriel Rebuilt's Narsis, at 4K with post-processing effects, leaving out both the small distant shadows (the default) and the shadows of distant people and creatures (an option) raised the frame rate from 43 to 53-54 FPS. This was measured standing still, with object and actor shadows on.
+In one very crowded view of Tamriel Rebuilt's Narsis, at 4K with post-processing effects, leaving out both the small distant shadows and the shadows of distant people and creatures, as this version does by default, raised the frame rate from 43 to 53-54 FPS. This was measured standing still, with object and actor shadows on.
 
 **Where you may see little or no FPS gain:** indoors, in open country with little to hide things, when your FPS is already at its limit (such as V-Sync), or when the graphics card is held back by something else, such as heavy post-processing effects. The game can also take several seconds longer to start, because it reads every static model first. You can turn that off (see below).
 
@@ -79,20 +79,20 @@ If something looks wrong or runs badly, try this:
 | Problem | Option to turn off |
 |---|---|
 | Objects disappear when you should see them | Occlusion Culling |
-| Shadows are missing or cut off | Stable Shadows in the game's menu if you turned it on, then Skip Hidden Shadows. For small objects in the distance, set Smallest Distant Shadow to 0 in the game's menu |
+| Shadows are missing or cut off | Stable Shadows in the game's menu, then Skip Hidden Shadows. For small objects in the distance, set Smallest Distant Shadow to 0 in the game's menu. For people and creatures in the distance, turn on Enable Distant Actor Shadows there |
 | Models flicker, look distorted or are missing, or the game runs worse | Faster Model Drawing if you turned it on, then Smooth Model Loading |
 | The game takes long to start, especially with many mods | Buildings Hide Objects Behind Them |
 
-To draw everything the way regular OpenMW does, turn off **Occlusion Culling**, **Smooth Model Loading** and **Shader Cache**, and set **Smallest Distant Shadow** to 0 in the game's menu.
+To draw everything the way regular OpenMW does, turn off **Occlusion Culling**, **Smooth Model Loading** and **Shader Cache**, then in the game's menu turn off **Stable Shadows**, turn on **Enable Distant Actor Shadows** and set **Smallest Distant Shadow** to 0.
 
 The game's own menu also has a few additions:
 
 * **Shadow Split Ratio**, under **Options > Video > Shadows**. Higher values make nearby shadows sharper and distant ones coarser; lower values spread the detail more evenly. The default is OpenMW's usual 0.5.
-* **Enable Distant Actor Shadows**, on the same page. Turning it off leaves far-off people and creatures out of the farthest shadow map. In two crowded views of Tamriel Rebuilt's Narsis, that raised the frame rate from 41-45 to 46-49 FPS on the test PC. Their shadows appear without fading in as you get closer, and long shadows can be cut off. There is no gain in quiet places or at an FPS limit.
+* **Enable Distant Actor Shadows**, on the same page. Off by default, which leaves far-off people and creatures out of the farthest shadow map. In two crowded views of Tamriel Rebuilt's Narsis, that raised the frame rate from 41-45 to 46-49 FPS on the test PC. Their shadows appear without fading in as you get closer, and long shadows can be cut off. There is no gain in quiet places or at an FPS limit. Turn it on to keep these shadows, as in regular OpenMW.
 * **Smallest Distant Shadow**, on the same page. Objects smaller than this are left out of the farthest shadow map. In two crowded views of Narsis, the default of 128 raised the frame rate from 46-47 to 50-51 and from 54 to 59 FPS on the test PC. Buildings, trees and other large objects keep their shadows. The shadows that are left out appear without fading in as you get closer. There is no gain in open country or at an FPS limit. Set it to 0 to keep all shadows, as in regular OpenMW.
 * **Shadow Softness**, on the same page. 1 suits a shadow map resolution of 512 or 1024, and 2 is softer. It gives the graphics card more work, above all at a high screen resolution, and does not soften shadows with shader packs that replace OpenMW's shadow filter.
-* **Stable Shadows**, on the same page. Shadows keep still on the ground while you move, but are less detailed at the same resolution, most of all close to you. Edges can still creep slowly as the sun moves. No measurable cost was found on the test PC, in views without large crowds. **Leave it off with shader packs that blend between shadow maps (cascade blending):** parts of the shadows go missing at different distances.
-* For smoother and calmer shadows at a low resolution, try a Shadow Map Resolution of 1024 with **Shadow Softness** at 1 and **Stable Shadows** on. This is meant for OpenMW's own shaders.
+* **Stable Shadows**, on the same page. On by default. Shadows keep still on the ground while you move, but are less detailed at the same resolution, most of all close to you. Edges can still creep slowly as the sun moves. For more detail, raise the Shadow Map Resolution or turn this off. No measurable cost was found on the test PC. **Turn it off with shader packs that blend between shadow maps (cascade blending):** parts of the shadows go missing at different distances.
+* For smoother and calmer shadows at a low resolution, try a Shadow Map Resolution of 1024 with **Shadow Softness** at 1, and leave **Stable Shadows** on. This is meant for OpenMW's own shaders.
 * **Distant Terrain Detail** and **Distant Terrain Texture Size**, under **Options > Video > Detail Level**. Far-off terrain switches from its full ground textures to a blurrier pre-made texture; a higher detail level moves that switch further away, and a larger texture size makes the pre-made texture sharper. The defaults are OpenMW's usual 0 and 512; 1 and 1024 keep distant hills noticeably sharper. Both take effect after restarting the game.
 
 <details>

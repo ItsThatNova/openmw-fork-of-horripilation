@@ -112,14 +112,14 @@ Shadows Settings
    :title: stable shadow maps
    :type: boolean
    :range: true, false
-   :default: false
+   :default: true
    :location: :bdg-info:`In Game > Settings > Options > Video > Shadows`
 
    Keep the shadow maps in place while the camera moves and turns, so shadow edges shimmer less.
    Normally each map is fitted to the view every frame, which gives more detail but moves its pixels over the ground.
    Stable maps are larger and spread their detail evenly, so shadows are coarser at the same resolution,
    most of all near the camera. Shadow edges can still creep slowly as the sun moves.
-   Leave it off with replacement shaders that blend between shadow maps: parts of the shadows go missing
+   Turn it off with replacement shaders that blend between shadow maps: parts of the shadows go missing
    at different distances.
    It has no effect in stereo with shared shadow maps.
 
@@ -127,11 +127,12 @@ Shadows Settings
    :title: distant actor shadows
    :type: boolean
    :range: true, false
-   :default: true
+   :default: false
    :location: :bdg-info:`In Game > Settings > Options > Video > Shadows`
 
    Draw NPCs and creatures into the farthest shadow map outdoors.
-   Turning this off removes their shadows in the distance and may improve performance in crowded places.
+   Off removes their shadows in the distance, which may improve performance in crowded places.
+   Turn it on to keep them, as in regular OpenMW.
    Where the shadows stop is not a fixed distance. It depends on the view, the split settings,
    the maximum shadow map distance and the number of shadow maps.
    A high split ratio or a low maximum distance brings it close to the camera.
