@@ -46,6 +46,7 @@ here instead. Modified by ItsThatNova: `files/lang/launcher_*.ts` (bg, de, en, f
 | Add an option for the shadows of distant actors | ItsThatNova | 2026-12 | `[Shadows] distant actor shadows`, on by default, in the game's menu under Options > Video > Shadows. Off leaves NPCs and creatures out of the farthest shadow map outdoors |
 | Add a size limit for distant shadows | ItsThatNova | 2026-12 | `[Shadows] distant shadow minimum size`, 128 by default (0 is off), in the game's menu under Options > Video > Shadows. Leaves smaller loose objects out of the farthest shadow map outdoors |
 | Add soft shadows | ItsThatNova | 2026-12 | `[Shadows] shadow softness`, 0 (off) by default, in the game's menu under Options > Video > Shadows. Blends shadow edges in the shader |
+| Add stable shadows | ItsThatNova | 2026-12 | `[Shadows] stable shadow maps`, off by default, in the game's menu under Options > Video > Shadows. Keeps shadow map pixels in place while the camera moves |
 
 Occlusion culling, shadow caster culling and vertex buffers are **on by default**. To get stock
 behaviour back, set `occlusion culling = false` under `[Camera]` and `use vertex buffers = false` under
@@ -91,6 +92,9 @@ Changes apply the next time the game starts.
 - `[Shadows] distant shadow minimum size` applies straight away. The shadow code puts the limit on the last
   shadow map's camera, outdoors and with more than one map, and `CellOcclusionCallback` skips whole objects whose
   bounds have a smaller radius. Merged scenery, terrain and actors are not affected.
+- `[Shadows] stable shadow maps` applies straight away. Each map covers a sphere around its part of the view, turns
+  only with the light, and moves by whole texels from its last position. Which casters are drawn is still decided by the
+  view, but the split distances are fixed, so the number of casters can differ.
 - `[Shadows] shadow softness` applies straight away, but compiles the shaders again. `shadows_fragment.glsl`
   weights the shadow map's texels with a tent that reaches 2 or 3 texels, using 4 or 9 bilinear lookups.
   The polygon offset factor grows with it to keep sloped surfaces from shadowing themselves, and shadow caster

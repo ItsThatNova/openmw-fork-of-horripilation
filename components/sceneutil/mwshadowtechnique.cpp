@@ -34,6 +34,7 @@
 #include "glextensions.hpp"
 #include "shadowsbin.hpp"
 #include "lightmanager.hpp"
+#include "stableshadowmaps.hpp"
 
 // NOLINTBEGIN(readability-identifier-naming)
 
@@ -1228,6 +1229,20 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
         reducedFar = maxZFar;
     }
  
+    // Stable maps need splits that don't depend on what is in view. A custom clip space is not centred on the view axis.
+    const bool useStableMaps = _stableShadowMaps && !orthographicViewFrustum && !frustum.useCustomClipSpace
+        && settings->getMultipleShadowMapHint() == ShadowSettings::CASCADED
+        && settings->getShadowMapProjectionHint() == ShadowSettings::PERSPECTIVE_SHADOW_MAP;
+    double splitNear = reducedNear;
+    double splitFar = reducedFar;
+    if (useStableMaps)
+    {
+        double left, right, bottom, top;
+        viewProjectionMatrix.getFrustum(left, right, bottom, top, splitNear, splitFar);
+        splitFar = osg::maximum(splitNear, osg::minimum(splitFar, settings->getMaximumShadowMapDistance()));
+        _stableGridPoints.resize(settings->getNumShadowMapsPerLight());
+    }
+
     // return compute near far mode back to it's original settings
     cv.setComputeNearFarMode(cachedNearFarMode);
 
@@ -1437,8 +1452,8 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             osg::Polytope local_polytope(polytope);
             local_polytope.transformProvidingInverse(invertModelView);
 
-            double cascaseNear = reducedNear;
-            double cascadeFar = reducedFar;
+            double cascaseNear = splitNear;
+            double cascadeFar = splitFar;
             if (numShadowMapsPerLight>1)
             {
                 // compute the start and end range in non-dimensional coords
@@ -1454,8 +1469,8 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
                 double r_start, r_end;
 
                 // split system based on the original Parallel Split Shadow Maps paper.
-                double n = reducedNear;
-                double f = reducedFar;
+                double n = splitNear;
+                double f = splitFar;
                 double i = double(sm_i);
                 double m = double(numShadowMapsPerLight);
                 if (sm_i == 0)
@@ -1549,7 +1564,11 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             std::vector<osg::Plane> extraPlanes;
             if (settings->getMultipleShadowMapHint() == ShadowSettings::CASCADED)
             {
-                cropShadowCameraToMainFrustum(frustum, camera, cascaseNear, cascadeFar, extraPlanes);
+                // With stable maps, this only sets which casters are drawn and the region the shader may use.
+                const bool visible = cropShadowCameraToMainFrustum(frustum, camera, cascaseNear, cascadeFar, extraPlanes);
+                // Fixed splits can lie beyond everything in view. Such a map needs no casters.
+                if (useStableMaps && !visible)
+                    extraPlanes.emplace_back(0.0, 0.0, 1.0, -1e30);
                 for (const auto& plane : extraPlanes)
                     local_polytope.getPlaneList().push_back(plane);
                 local_polytope.setupMask();
@@ -1581,7 +1600,16 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             {
                 assignValidRegionSettings(cv, camera, sm_i, vddUniforms);
 
-                if (settings->getMultipleShadowMapHint() == ShadowSettings::CASCADED)
+                if (useStableMaps)
+                {
+                    const ViewSliceSphere sphere = getViewSliceSphere(viewProjectionMatrix, cascaseNear, cascadeFar);
+                    const osg::Matrixd worldToMap = makeStableShadowMatrix(pl.lightDir,
+                        frustum.eye + frustum.frustumCenterLine * sphere.mDistance, sphere.mRadius,
+                        settings->getTextureSize().x(), _stableGridPoints[sm_i]);
+                    // The casters are already set up with the view matrix, so the projection undoes it.
+                    camera->setProjectionMatrix(osg::Matrixd::inverse(camera->getViewMatrix()) * worldToMap);
+                }
+                else if (settings->getMultipleShadowMapHint() == ShadowSettings::CASCADED)
                     adjustPerspectiveShadowMapCameraSettings(vdsmCallback->getRenderStage(), frustum, pl, camera.get(), cascaseNear, cascadeFar);
                 else
                     adjustPerspectiveShadowMapCameraSettings(vdsmCallback->getRenderStage(), frustum, pl, camera.get(), reducedNear, reducedFar);

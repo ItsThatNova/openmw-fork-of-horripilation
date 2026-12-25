@@ -1,4 +1,4 @@
-# Modified by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
+# Modified by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 include_directories(SYSTEM ${GTEST_INCLUDE_DIRS})
 include_directories(SYSTEM ${GMOCK_INCLUDE_DIRS})
 
@@ -95,6 +95,7 @@ file(GLOB UNITTEST_SRC_FILES
 
     sceneutil/osgacontroller.cpp
     sceneutil/skinning.cpp
+    sceneutil/stableshadowmaps.cpp
     sceneutil/userdata.cpp
 
     bsa/testbsafile.cpp

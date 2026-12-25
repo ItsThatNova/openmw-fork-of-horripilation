@@ -25,6 +25,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <vector>
 
 #include <osg/Camera>
 #include <osg/MatrixTransform>
@@ -285,6 +286,10 @@ namespace SceneUtil {
         static constexpr const char* sMinCasterRadius = "minCasterRadius";
         void setFarthestMapMinCasterRadius(float radius) { _farthestMapMinCasterRadius = radius; }
 
+        /// Keep the shadow maps' texels in place while the camera moves, instead of fitting the maps to the view.
+        /// Needs the perspective shadow map hint, which makes the shader check the region each map has casters for.
+        void setStableShadowMaps(bool enabled) { _stableShadowMaps = enabled; }
+
         osg::ref_ptr<osg::StateSet> getOrCreateShadowsBinStateSet();
 
     protected:
@@ -324,6 +329,9 @@ namespace SceneUtil {
         unsigned int                            _worldMask = ~0u;
         unsigned int                            _farthestMapExcludedMask = 0;
         float                                   _farthestMapMinCasterRadius = 0.0f;
+        bool                                    _stableShadowMaps = false;
+        // Per shadow map. Shared by all views, because the viewer alternates between two cull visitors.
+        std::vector<osg::Vec3d>                 _stableGridPoints;
 
         class DebugHUD final : public osg::Referenced
         {

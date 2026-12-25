@@ -1,4 +1,4 @@
-# Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-23. See FORK-NOTES.md.
+# Modified by kartoffels123, 2026-02-11 and by ItsThatNova, 2026-12-24. See FORK-NOTES.md.
 project (Components)
 
 if(APPLE)
@@ -143,7 +143,7 @@ add_component_dir (sceneutil
     detourdebugdraw navmesh agentpath animblendrules shadow mwshadowtechnique recastmesh shadowsbin osgacontroller rtt
     screencapture depth color riggeometryosgaextension extradata unrefqueue lightcommon clearcolor
     cullsafeboundsvisitor keyframe nodecallback templateref textkeymap userdata glextensions fog texmat material
-    occlusionculling occlusionplanes skinningstats
+    occlusionculling occlusionplanes skinningstats stableshadowmaps
     )
 
 add_component_dir (nif

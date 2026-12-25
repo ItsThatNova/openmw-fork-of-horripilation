@@ -109,6 +109,19 @@ Shadows Settings
    but still get the larger polygon offset.
 
 .. omw-setting::
+   :title: stable shadow maps
+   :type: boolean
+   :range: true, false
+   :default: false
+   :location: :bdg-info:`In Game > Settings > Options > Video > Shadows`
+
+   Keep the shadow maps in place while the camera moves and turns, so shadow edges shimmer less.
+   Normally each map is fitted to the view every frame, which gives more detail but moves its pixels over the ground.
+   Stable maps are larger and spread their detail evenly, so shadows are coarser at the same resolution,
+   most of all near the camera. Shadow edges can still creep slowly as the sun moves.
+   It has no effect in stereo.
+
+.. omw-setting::
    :title: distant actor shadows
    :type: boolean
    :range: true, false

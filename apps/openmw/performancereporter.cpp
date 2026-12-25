@@ -241,6 +241,7 @@ namespace OMW
         facts.emplace_back("Shadow maps",
             std::format("{}, {} pixels wide", shadows.mNumberOfShadowMaps.get(), shadows.mShadowMapResolution.get()));
         facts.emplace_back("Shadow softness", std::to_string(shadows.mShadowSoftness));
+        facts.emplace_back("Stable shadows", onOff(shadows.mStableShadowMaps));
         facts.emplace_back("Shadow distance", std::format("{:.0f}", shadows.mMaximumShadowMapDistance.get()));
         facts.emplace_back("Clustered lighting", onOff(shaders.mClusteredLighting));
         facts.emplace_back("Per pixel lighting", onOff(shaders.mForcePerPixelLighting));
